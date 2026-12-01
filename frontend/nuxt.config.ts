@@ -1,0 +1,56 @@
+import { defineNuxtConfig } from "nuxt/config";
+
+export default defineNuxtConfig({
+  compatibilityDate: "2026-09-01",
+  ssr: true,
+  css: ["~/assets/css/main.css", "~/assets/css/auth-ui.css"],
+  modules: ["@nuxtjs/tailwindcss", "@nuxtjs/i18n", "@nuxtjs/color-mode"],
+  colorMode: {
+    classSuffix: "",
+    preference: "system",
+    fallback: "light",
+    storageKey: "damghan-theme",
+  },
+  i18n: {
+    defaultLocale: "fa",
+    fallbackLocale: "fa",
+    strategy: "prefix_except_default",
+    lazy: true,
+    langDir: "locales",
+    bundle: { optimizeTranslationDirective: false },
+    detectBrowserLanguage: false,
+    locales: [
+      { code: "fa", language: "fa-IR", name: "فارسی", dir: "rtl", file: "fa.ts" },
+      { code: "en", language: "en-US", name: "English", dir: "ltr", file: "en.ts" },
+      { code: "ar", language: "ar", name: "العربية", dir: "rtl", file: "ar.ts" },
+      { code: "tr", language: "tr-TR", name: "Türkçe", dir: "ltr", file: "tr.ts" },
+    ],
+  },
+  runtimeConfig: {
+    apiBase: "",
+    public: {
+        apiBase: process.env.NUXT_PUBLIC_API_BASE || "http://localhost:8000",
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    },
+  },
+  app: {
+    head: {
+      titleTemplate: "%s",
+      meta: [
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        { name: "theme-color", content: "#6E3A42" },
+      ],
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/brand-mark.svg" },
+        {
+          rel: "stylesheet",
+          href: "/fonts/fonts.css",
+        },
+      ],
+    },
+    pageTransition: { name: "page", mode: "out-in" },
+  },
+  nitro: {
+    compressPublicAssets: true,
+  },
+});

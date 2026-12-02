@@ -1,8 +1,8 @@
-<div dir="rtl" align="right">
+<div align="center">
 
-# فروشگاه نگین سبز ایران
+# Negin Sabz Iran Shop
 
-### تجربه‌ای کامل برای فروش آنلاین باقلوای دامغانی؛ از ویترین چندزبانه تا مدیریت سفارش، پرداخت و مشتریان
+### A complete e-commerce experience for authentic Damghan baklava — from a multilingual storefront to order, payment, and customer management
 
 [![Nuxt](https://img.shields.io/badge/Nuxt_4-00DC82?style=for-the-badge&logo=nuxtdotjs&logoColor=white)](https://nuxt.com/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -10,54 +10,60 @@
 [![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
 
-![نمای محصول باقلوای دامغانی](frontend/public/images/product/damghan-baklava-gallery-v1.png)
+![Damghan Baklava product showcase](frontend/public/images/product/damghan-baklava-gallery-v1.png)
 
-## درباره پروژه
+</div>
 
-این پروژه یک فروشگاه Full-stack برای برند «نگین سبز ایران» است که با تمرکز بر فروش باقلوای دامغانی طراحی شده. رابط کاربری واکنش‌گرا، پشتیبانی از حالت روشن و تاریک، تجربه چندزبانه، پنل مدیریت جامع و زیرساخت Docker، پروژه را از یک ویترین ساده به یک سامانه فروش واقعی تبدیل می‌کند.
+## About the project
 
-## امکانات کلیدی
+This repository contains a production-oriented full-stack e-commerce application for **Negin Sabz Iran**, focused on selling authentic Damghan baklava. It combines a responsive multilingual storefront, light and dark themes, a complete customer journey, an extensive administration panel, and a Docker-based development stack.
 
-### تجربه مشتری
+The project goes beyond a simple product showcase: it covers authentication, checkout, receipt uploads, order tracking, wholesale and export workflows, support tickets, notifications, content management, and operational tooling.
 
-- صفحه محصول حرفه‌ای با گالری، وزن دلخواه، انتخاب بسته‌بندی و محاسبه قیمت
-- سبد خرید پایدار و فرایند کامل ثبت سفارش
-- پرداخت آزمایشی و پرداخت کارت‌به‌کارت همراه با بارگذاری رسید
-- ثبت‌نام، ورود، بازیابی و تغییر رمز عبور
-- ورود با حساب Google
-- حساب کاربری، تاریخچه سفارش‌ها و رهگیری سفارش
-- سیستم تیکت و اعلان‌های بلادرنگ
-- سفارش عمده و درخواست صادرات با گردش‌کار اختصاصی
-- صفحات محتوا، مقالات، تماس، پشتیبانی و راهنمای خرید
-- طراحی کاملاً Responsive برای موبایل، تبلت و دسکتاپ
-- حالت روشن و تاریک
-- پشتیبانی از فارسی، انگلیسی، عربی و ترکی
+## Highlights
 
-### پنل مدیریت
+### Customer experience
 
-- داشبورد مدیریتی و کنترل دسترسی مبتنی بر نقش
-- مدیریت کاربران، مشتریان، نقش‌ها و مجوزها
-- مدیریت محصولات، دسته‌بندی‌ها، بسته‌بندی و قیمت‌گذاری
-- مدیریت سفارش‌ها، پرداخت‌ها، ارسال و رسیدها
-- مدیریت درخواست‌های عمده و صادرات
-- مدیریت مقالات، صفحات، FAQ و محتوای صفحه اصلی
-- مدیریت تیکت‌ها، اعلان‌ها، ایمیل و Telegram
-- گزارش رویدادها و تاریخچه تغییر قیمت
+- Premium product page with gallery, custom weight, packaging selection, and live pricing
+- Persistent shopping cart and complete checkout flow
+- Mock gateway and card-to-card payment with receipt upload
+- Registration, login, password recovery, and password management
+- Google OAuth sign-in
+- Customer account area and order history
+- Public order tracking
+- Support tickets and real-time notifications
+- Dedicated wholesale and export request workflows
+- Articles, contact, support, and purchase guide pages
+- Fully responsive layouts for mobile, tablet, and desktop
+- Light and dark themes
+- Persian, English, Arabic, and Turkish localization
 
-### زیرساخت و کیفیت
+### Administration panel
 
-- API ناهمگام با FastAPI و SQLAlchemy
-- مهاجرت دیتابیس با Alembic
-- PostgreSQL برای داده‌های اصلی و Redis برای cache
-- Mailpit برای آزمایش ایمیل در محیط توسعه
-- احراز هویت JWT با access و refresh token
-- هش امن رمز عبور با Argon2
-- Rate limiting و اعتبارسنجی ورودی‌ها
-- تست‌های Backend با Pytest
-- تست‌های End-to-End با Playwright
-- Healthcheck برای سرویس‌های Docker
+- Operational dashboard and role-based access control
+- User, customer, role, and permission management
+- Product, category, packaging, and pricing management
+- Order, payment, shipping, and receipt management
+- Wholesale and export request management
+- Article, page, FAQ, and homepage content management
+- Ticket, notification, email, and Telegram administration
+- Audit views and pricing history
 
-## معماری
+### Infrastructure and quality
+
+- Async API built with FastAPI and SQLAlchemy
+- Database migrations with Alembic
+- PostgreSQL for persistent data
+- Redis-backed caching with an in-memory fallback
+- Mailpit for local email testing
+- JWT access and refresh tokens
+- Argon2 password hashing
+- Rate limiting and structured validation
+- Backend tests with Pytest
+- End-to-end tests with Playwright
+- Docker health checks for every core service
+
+## Architecture
 
 ```text
 Browser
@@ -72,101 +78,101 @@ FastAPI Backend :8000
    └── Mailpit    :1025 / UI :8025
 ```
 
-## فناوری‌ها
+## Technology stack
 
-| بخش | فناوری |
+| Area | Technologies |
 |---|---|
 | Frontend | Nuxt 4, Vue 3, TypeScript, Tailwind CSS |
-| UI | Nuxt Color Mode, RTL/LTR, Responsive Design |
+| UI | Nuxt Color Mode, RTL/LTR support, responsive design |
 | Internationalization | Nuxt i18n — FA, EN, AR, TR |
 | Backend | FastAPI, Pydantic, Uvicorn |
-| Database | PostgreSQL, SQLAlchemy Async, Alembic |
+| Database | PostgreSQL, async SQLAlchemy, Alembic |
 | Cache | Redis |
 | Authentication | JWT, Argon2, Google OAuth |
 | Testing | Pytest, Playwright |
-| DevOps | Docker, Docker Compose, Healthchecks |
+| DevOps | Docker, Docker Compose, health checks |
 
-## اجرای سریع با Docker
+## Quick start with Docker
 
-### پیش‌نیازها
+### Prerequisites
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - Docker Compose v2
 - Git
 
-### ۱. دریافت پروژه
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/hadis2002/shop-project.git
 cd shop-project
 ```
 
-### ۲. ساخت فایل تنظیمات
+### 2. Create the environment file
 
-در Linux یا macOS:
+Linux or macOS:
 
 ```bash
 cp .env.example .env
 ```
 
-در PowerShell:
+PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-> مقادیر `SECRET_KEY` و `JWT_SECRET` را برای محیط واقعی حتماً با رشته‌های تصادفی و امن جایگزین کنید.
+> Replace `SECRET_KEY` and `JWT_SECRET` with long, randomly generated values before using the application outside local development.
 
-### ۳. اجرای تمام سرویس‌ها
+### 3. Start the complete stack
 
 ```bash
 docker compose up --build -d
 ```
 
-### ۴. دسترسی به سرویس‌ها
+### 4. Open the services
 
-| سرویس | آدرس |
+| Service | URL |
 |---|---|
-| فروشگاه | [http://localhost:3000](http://localhost:3000) |
-| مستندات API | [http://localhost:8000/api/docs](http://localhost:8000/api/docs) |
+| Storefront | [http://localhost:3000](http://localhost:3000) |
+| API documentation | [http://localhost:8000/api/docs](http://localhost:8000/api/docs) |
 | Mailpit | [http://localhost:8025](http://localhost:8025) |
 
-بررسی وضعیت کانتینرها:
+Check container health:
 
 ```bash
 docker compose ps
 ```
 
-مشاهده لاگ‌ها:
+Follow application logs:
 
 ```bash
 docker compose logs -f
 ```
 
-توقف پروژه:
+Stop the stack:
 
 ```bash
 docker compose down
 ```
 
-توقف و پاک‌کردن volumeهای توسعه:
+Stop the stack and remove development volumes:
 
 ```bash
 docker compose down -v
 ```
 
-## حساب‌های توسعه
+## Development accounts
 
-پس از seed شدن دیتابیس، حساب‌های پیش‌فرض موجود در `.env.example` قابل استفاده‌اند:
+On an empty database, the backend automatically creates the development users configured in `.env.example`:
 
-| نقش | ایمیل | رمز عبور |
+| Role | Email | Password |
 |---|---|---|
-| مدیر | `admin@damghan.com` | `AdminPass123!` |
-| مشتری | `customer@damghan.com` | `CustomerPass123!` |
+| Administrator | `admin@damghan.com` | `AdminPass123!` |
+| Customer | `customer@damghan.com` | `CustomerPass123!` |
 
-> این اطلاعات فقط برای محیط توسعه است. پیش از هرگونه انتشار عمومی، رمزها را تغییر دهید.
+> These credentials are for local development only. Replace them before any public or production deployment.
 
-## اجرای بدون Docker
+## Running without Docker
 
 ### Backend
 
@@ -175,13 +181,13 @@ cd backend
 python -m venv .venv
 ```
 
-فعال‌سازی محیط مجازی در PowerShell:
+Activate the virtual environment on PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-سپس:
+Install the dependencies, run migrations, and start the API:
 
 ```bash
 pip install -r requirements.txt
@@ -197,22 +203,22 @@ npm ci
 npm run dev
 ```
 
-## تست‌ها
+## Testing
 
-### تست Backend
+### Backend test suite
 
 ```bash
 cd backend
 pytest
 ```
 
-همراه با coverage:
+Run with coverage:
 
 ```bash
 pytest --cov=app --cov-report=term-missing
 ```
 
-### تست End-to-End
+### End-to-end test suite
 
 ```bash
 cd frontend
@@ -220,78 +226,79 @@ npx playwright install
 npm run test:e2e
 ```
 
-## متغیرهای محیطی مهم
+## Environment variables
 
-تمام گزینه‌ها همراه با توضیح در فایل [`.env.example`](.env.example) قرار دارند.
+The complete configuration template and inline documentation are available in [`.env.example`](.env.example).
 
-| متغیر | کاربرد |
+| Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | اتصال PostgreSQL یا SQLite |
-| `REDIS_URL` | اتصال Redis |
-| `SECRET_KEY` | کلید داخلی برنامه |
-| `JWT_SECRET` | امضای توکن‌های JWT |
-| `FRONTEND_URL` | آدرس عمومی Frontend |
-| `BACKEND_URL` | آدرس عمومی Backend |
-| `GOOGLE_CLIENT_ID` | شناسه Google OAuth |
-| `GOOGLE_CLIENT_SECRET` | کلید محرمانه Google OAuth |
-| `EMAIL_PROVIDER` | سرویس ارسال ایمیل |
-| `SMTP_*` | تنظیمات SMTP |
-| `TELEGRAM_BOT_TOKEN` | توکن ربات Telegram |
-| `ZIBAL_MERCHANT` | شناسه درگاه Zibal |
+| `DATABASE_URL` | PostgreSQL or SQLite connection string |
+| `REDIS_URL` | Redis connection string |
+| `SECRET_KEY` | Internal application secret |
+| `JWT_SECRET` | JWT signing secret |
+| `FRONTEND_URL` | Public frontend origin |
+| `BACKEND_URL` | Public backend origin |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `EMAIL_PROVIDER` | Transactional email provider |
+| `SMTP_*` | SMTP connection settings |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token |
+| `ZIBAL_MERCHANT` | Zibal payment merchant identifier |
 
-هیچ فایل `.env` واقعی یا کلید محرمانه‌ای را commit نکنید.
+Never commit a real `.env` file, production credentials, API keys, or access tokens.
 
-## ساختار پروژه
+## Project structure
 
 ```text
 shop-project/
 ├── backend/
-│   ├── alembic/              # مهاجرت‌های دیتابیس
+│   ├── alembic/              # Database migrations
 │   ├── app/
-│   │   ├── api/v1/           # Endpointهای API
-│   │   ├── models/           # مدل‌های SQLAlchemy
-│   │   ├── notifications/    # Email و Telegram
-│   │   ├── payment/          # درگاه پرداخت
-│   │   ├── services/         # منطق کسب‌وکار
-│   │   └── ws/               # WebSocket
-│   └── tests/                # تست‌های Backend
+│   │   ├── api/v1/           # API endpoints
+│   │   ├── models/           # SQLAlchemy models
+│   │   ├── notifications/    # Email and Telegram integrations
+│   │   ├── payment/          # Payment gateway integration
+│   │   ├── services/         # Business logic
+│   │   └── ws/               # WebSocket infrastructure
+│   └── tests/                # Backend tests
 ├── frontend/
 │   ├── app/
-│   │   ├── components/       # کامپوننت‌های Vue
-│   │   ├── composables/      # منطق قابل استفاده مجدد
-│   │   ├── pages/            # صفحات فروشگاه و مدیریت
-│   │   └── assets/css/       # استایل‌ها
-│   ├── i18n/                 # ترجمه‌ها
-│   ├── public/               # فونت‌ها و تصاویر
-│   └── tests/e2e/            # تست‌های Playwright
-├── scripts/                  # اسکریپت‌های راه‌اندازی
+│   │   ├── components/       # Vue components
+│   │   ├── composables/      # Reusable application logic
+│   │   ├── pages/            # Storefront and admin routes
+│   │   └── assets/css/       # Application styles
+│   ├── i18n/                 # Translation resources
+│   ├── public/               # Fonts and image assets
+│   └── tests/e2e/            # Playwright tests
+├── scripts/                  # Setup and startup utilities
 ├── docker-compose.yml
 └── .env.example
 ```
 
-## نکات Production
+## Production checklist
 
-- `APP_ENV=production` و URLهای واقعی HTTPS را تنظیم کنید.
-- رمزهای پیش‌فرض seed را تغییر دهید.
-- برای PostgreSQL رمز قوی تعریف کنید.
-- کلیدهای محرمانه را فقط از Secret Manager یا متغیر محیطی تزریق کنید.
-- SMTP، Resend یا Elastic Email را با sender تأییدشده پیکربندی کنید.
-- volumeهای PostgreSQL و فایل‌های رسید را backup بگیرید.
-- reverse proxy، TLS و محدودیت دسترسی مناسب برای پنل مدیریت در نظر بگیرید.
+- Set `APP_ENV=production` and configure the real HTTPS origins.
+- Replace all seed and database passwords.
+- Generate strong, unique application and JWT secrets.
+- Inject credentials through environment variables or a secret manager.
+- Configure SMTP, Resend, or Elastic Email with a verified sender.
+- Back up PostgreSQL volumes and uploaded payment receipts.
+- Put the application behind a reverse proxy with TLS.
+- Apply suitable access restrictions and monitoring to the administration panel.
+- Review CORS origins, rate limits, and payment settings before launch.
 
-## مشارکت
+## Contributing
 
-1. پروژه را Fork کنید.
-2. یک branch برای تغییر خود بسازید.
-3. تغییرات را همراه با تست مناسب commit کنید.
-4. Pull Request باز کنید و توضیح روشنی از تغییر ارائه دهید.
+1. Fork the repository.
+2. Create a focused feature branch.
+3. Implement and test your changes.
+4. Commit with a clear message.
+5. Open a pull request describing the motivation and implementation.
 
 ---
 
 <div align="center">
 
-ساخته‌شده برای ارائه شیرینی اصیل ایرانی با تجربه‌ای مدرن و جهانی ✦
-
-</div>
+Built to present authentic Iranian confectionery through a modern, polished, and global shopping experience. ✦
 
 </div>

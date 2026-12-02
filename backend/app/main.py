@@ -33,14 +33,21 @@ def _validate_runtime_config() -> None:
         log.warning("Email delivery is disabled (EMAIL_ENABLED=false)")
         if settings.app_env == "production":
             log.error("Forgot-password email cannot be sent until EMAIL_ENABLED=true and a provider is configured")
-        return
-    errors = settings.email_config_errors()
-    if errors:
-        log.error("Email is enabled but misconfigured: %s", "; ".join(errors))
+    else:
+        errors = settings.email_config_errors()
+        if errors:
+            log.error("Email is enabled but misconfigured: %s", "; ".join(errors))
+            if settings.app_env == "production":
+                raise RuntimeError("EMAIL_ENABLED=true but the email provider is not ready")
+        else:
+            log.info("Email delivery ready via %s", settings.resolved_email_provider)
+    sms_errors = settings.sms_config_errors()
+    if sms_errors:
+        log.error("SMS is not ready: %s", "; ".join(sms_errors))
         if settings.app_env == "production":
-            raise RuntimeError("EMAIL_ENABLED=true but the email provider is not ready")
-        return
-    log.info("Email delivery ready via %s", settings.resolved_email_provider)
+            raise RuntimeError("Production SMS provider is not ready")
+    else:
+        log.info("SMS delivery ready via %s", settings.sms_provider)
 
 
 @asynccontextmanager
@@ -132,9 +139,11 @@ async def health():
             "provider": settings.resolved_email_provider,
             "mailpit": settings.is_local_email_sink,
         },
+        "sms": {"enabled": settings.sms_enabled, "ready": settings.sms_ready, "provider": settings.sms_provider},
     }
     if settings.app_env != "production":
         payload["email"]["errors"] = settings.email_config_errors()
+        payload["sms"]["errors"] = settings.sms_config_errors()
     return payload
 
 

@@ -1,0 +1,149 @@
+from datetime import datetime, timezone
+
+from fastapi import APIRouter
+from sqlalchemy import func, select
+
+from app.deps import CurrentUser, DbSession
+from app.exceptions import BadRequestError, NotFoundError
+from app.models import Address, Order, PaymentTransaction, UserPreference
+from app.schemas.common import AddressIn, PreferencesIn
+
+router = APIRouter(prefix="/account", tags=["account"])
+
+
+def address_out(row: Address) -> dict:
+    return {
+        "id": row.id,
+        "label": row.label,
+        "full_name": row.full_name,
+        "phone": row.phone,
+        "country": row.country,
+        "province": row.province,
+        "city": row.city,
+        "postal_code": row.postal_code,
+        "line1": row.line1,
+        "line2": row.line2,
+        "delivery_instructions": row.delivery_instructions,
+        "is_default": row.is_default,
+        "created_at": row.created_at,
+        "updated_at": row.updated_at,
+    }
+
+
+async def set_only_default(db: DbSession, user_id: str, selected_id: str) -> None:
+    rows = (await db.scalars(select(Address).where(Address.user_id == user_id))).all()
+    for row in rows:
+        row.is_default = row.id == selected_id
+
+
+@router.get("/overview")
+async def overview(user: CurrentUser, db: DbSession):
+    orders = (
+        await db.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.created_at.desc()))
+    ).all()
+    active_states = {"pending_confirmation", "awaiting_payment", "paid", "processing", "shipped"}
+    latest = orders[0] if orders else None
+    address_count = await db.scalar(select(func.count(Address.id)).where(Address.user_id == user.id))
+    methods = sum(bool(value) for value in (user.email and user.is_email_verified, user.phone and user.is_phone_verified, user.google_sub))
+    profile_fields = [user.first_name, user.last_name]
+    completion = round(sum(bool(item) for item in profile_fields) / len(profile_fields) * 100)
+    return {
+        "profile_completion": completion,
+        "order_count": len(orders),
+        "active_order_count": sum(order.status in active_states for order in orders),
+        "address_count": int(address_count or 0),
+        "sign_in_method_count": methods,
+        "recommend_alternative_sign_in": methods < 2,
+        "latest_order": None if not latest else {
+            "id": latest.id,
+            "order_number": latest.order_number,
+            "status": latest.status,
+            "total": str(latest.total),
+            "currency": latest.currency,
+            "created_at": latest.created_at,
+        },
+    }
+
+
+@router.get("/addresses")
+async def addresses(user: CurrentUser, db: DbSession):
+    rows = (await db.scalars(select(Address).where(Address.user_id == user.id).order_by(Address.is_default.desc(), Address.created_at.desc()))).all()
+    return [address_out(row) for row in rows]
+
+
+@router.post("/addresses")
+async def create_address(payload: AddressIn, user: CurrentUser, db: DbSession):
+    row = Address(user_id=user.id, **payload.model_dump())
+    db.add(row)
+    await db.flush()
+    existing_count = await db.scalar(select(func.count(Address.id)).where(Address.user_id == user.id))
+    if payload.is_default or existing_count == 1:
+        await set_only_default(db, user.id, row.id)
+    await db.commit()
+    await db.refresh(row)
+    return address_out(row)
+
+
+@router.patch("/addresses/{address_id}")
+async def update_address(address_id: str, payload: AddressIn, user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(Address).where(Address.id == address_id, Address.user_id == user.id))
+    if not row:
+        raise NotFoundError("Address not found")
+    for field, value in payload.model_dump().items():
+        setattr(row, field, value)
+    row.updated_at = datetime.now(timezone.utc)
+    if payload.is_default:
+        await set_only_default(db, user.id, row.id)
+    await db.commit()
+    await db.refresh(row)
+    return address_out(row)
+
+
+@router.delete("/addresses/{address_id}")
+async def delete_address(address_id: str, user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(Address).where(Address.id == address_id, Address.user_id == user.id))
+    if not row:
+        raise NotFoundError("Address not found")
+    was_default = row.is_default
+    await db.delete(row)
+    await db.flush()
+    if was_default:
+        replacement = await db.scalar(select(Address).where(Address.user_id == user.id).order_by(Address.created_at.desc()))
+        if replacement:
+            replacement.is_default = True
+    await db.commit()
+    return {"code": "ok"}
+
+
+@router.post("/addresses/{address_id}/default")
+async def default_address(address_id: str, user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(Address).where(Address.id == address_id, Address.user_id == user.id))
+    if not row:
+        raise NotFoundError("Address not found")
+    await set_only_default(db, user.id, row.id)
+    await db.commit()
+    return address_out(row)
+
+
+@router.get("/preferences")
+async def preferences(user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
+    if not row:
+        row = UserPreference(user_id=user.id, interface_locale=user.locale, message_locale=user.locale)
+        db.add(row)
+        await db.commit()
+        await db.refresh(row)
+    return {field: getattr(row, field) for field in PreferencesIn.model_fields}
+
+
+@router.put("/preferences")
+async def update_preferences(payload: PreferencesIn, user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
+    if not row:
+        row = UserPreference(user_id=user.id)
+        db.add(row)
+    for field, value in payload.model_dump().items():
+        setattr(row, field, value)
+    user.locale = payload.interface_locale
+    await db.commit()
+    return payload

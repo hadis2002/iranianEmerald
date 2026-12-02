@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -24,7 +24,7 @@ class TokenOut(APIModel):
 
 class UserOut(APIModel):
     id: str
-    email: EmailStr
+    email: EmailStr | None = None
     phone: str | None = None
     first_name: str
     last_name: str
@@ -33,6 +33,10 @@ class UserOut(APIModel):
     locale: str
     preferred_currency: str
     is_email_verified: bool
+    is_phone_verified: bool = False
+    avatar_url: str | None = None
+    birth_date: date | None = None
+    country: str | None = None
     auth_provider: str = "password"
     has_password: bool = True
     has_google: bool = False
@@ -120,13 +124,15 @@ class ChangePasswordIn(APIModel):
 class ProfileUpdateIn(APIModel):
     first_name: str | None = None
     last_name: str | None = None
-    phone: str | None = None
     company: str | None = None
     locale: str | None = None
     preferred_currency: str | None = None
+    birth_date: date | None = None
+    country: str | None = None
 
 
 class AddressIn(APIModel):
+    label: str = Field(default="Home", min_length=1, max_length=80)
     full_name: str
     phone: str
     country: str = "IR"
@@ -135,6 +141,41 @@ class AddressIn(APIModel):
     postal_code: str | None = None
     line1: str
     line2: str | None = None
+    delivery_instructions: str | None = None
+    is_default: bool = False
+
+
+class OtpRequestIn(APIModel):
+    channel: Literal["email", "phone"]
+    destination: str = Field(min_length=5, max_length=255)
+    purpose: Literal["sign_in", "link_identity"] = "sign_in"
+
+
+class OtpVerifyIn(APIModel):
+    challenge_id: str
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class OtpCompleteProfileIn(APIModel):
+    registration_token: str
+    first_name: str = Field(default="", max_length=120)
+    last_name: str = Field(default="", max_length=120)
+    locale: str = "fa"
+
+
+class PendingIdentityIn(APIModel):
+    pending_token: str
+
+
+class PreferencesIn(APIModel):
+    interface_locale: Literal["fa", "en"] = "fa"
+    message_locale: Literal["fa", "en"] = "fa"
+    email_transactional: bool = True
+    in_app_transactional: bool = True
+    marketing_email: bool = False
+    newsletter: bool = False
+    product_recommendations: bool = False
+    cart_reminders: bool = False
 
 
 class CartItemIn(APIModel):

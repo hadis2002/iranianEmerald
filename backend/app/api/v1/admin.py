@@ -103,6 +103,7 @@ async def admin_order_status(order_id: str, payload: StatusIn, db: DbSession, ad
         "OrderStatusChanged",
         user_id=order.user_id,
         user_email=order.guest_email,
+        user_phone=loads(order.customer_json, {}).get("phone"),
         title="Order status updated",
         body=f"{order.order_number} is now {order.status}.",
         data={"order": order.order_number, "status": order.status},

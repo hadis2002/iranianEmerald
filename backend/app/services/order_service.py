@@ -70,6 +70,7 @@ async def create_retail_order(db: AsyncSession, payload: CheckoutIn, user_id: st
         "OrderCreated",
         user_id=user_id,
         user_email=order.guest_email,
+        user_phone=payload.customer.get("phone"),
         title="Order registered",
         body=f"Order {order.order_number} was created. Total {order.total} {order.currency}.",
         notify_admins=True,

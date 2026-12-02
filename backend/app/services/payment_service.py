@@ -13,7 +13,7 @@ from app.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.models import Order, OrderStatus, PaymentStatus, PaymentTransaction
 from app.notifications.email import send_order_tracking_email
 from app.services.notify import emit
-from app.utils.helpers import dumps, money, random_token
+from app.utils.helpers import dumps, loads, money, random_token
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "receipts"
 ALLOWED_RECEIPT = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
@@ -136,6 +136,7 @@ async def submit_receipt(
         "PaymentReceiptSubmitted",
         user_id=order.user_id or user_id,
         user_email=order.guest_email,
+        user_phone=loads(order.customer_json, {}).get("phone"),
         title="Payment receipt submitted",
         body=f"Receipt uploaded for {order.order_number}.",
         notify_admins=True,
@@ -179,6 +180,7 @@ async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id:
         event,
         user_id=order.user_id,
         user_email=order.guest_email,
+        user_phone=loads(order.customer_json, {}).get("phone"),
         title=title,
         body=body,
         notify_admins=False,

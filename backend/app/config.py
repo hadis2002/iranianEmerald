@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = ""
 
+    sms_enabled: bool = True
+    sms_provider: Literal["development", "smsir", "ghasedak"] = "development"
+    smsir_api_key: str = ""
+    smsir_template_id: int = 0
+    smsir_parameter_name: str = "Code"
+    smsir_line_number: int = 0
+    ghasedak_api_key: str = ""
+    ghasedak_template_name: str = ""
+    ghasedak_line_number: str = ""
+
     seed_admin_email: str = "admin@damghan.com"
     seed_admin_password: str = "AdminPass123!"
     seed_customer_email: str = "customer@damghan.com"
@@ -83,6 +93,7 @@ class Settings(BaseSettings):
         "email_enabled",
         "smtp_tls",
         "telegram_enabled",
+        "sms_enabled",
         mode="before",
     )
     @classmethod
@@ -113,6 +124,29 @@ class Settings(BaseSettings):
     @property
     def use_memory_redis(self) -> bool:
         return not self.redis_url or self.redis_url.startswith("memory")
+
+    @property
+    def sms_ready(self) -> bool:
+        if not self.sms_enabled:
+            return False
+        if self.sms_provider == "development":
+            return self.app_env in {"development", "test"}
+        if self.sms_provider == "smsir":
+            return bool(self.smsir_api_key.strip() and self.smsir_template_id > 0)
+        if self.sms_provider == "ghasedak":
+            return bool(self.ghasedak_api_key.strip() and self.ghasedak_template_name.strip())
+        return False
+
+    def sms_config_errors(self) -> list[str]:
+        if not self.sms_enabled:
+            return ["SMS_ENABLED is false"]
+        if self.sms_provider == "development":
+            return ["Development SMS provider is forbidden in production"] if self.app_env == "production" else []
+        if self.sms_provider == "smsir":
+            return [name for ok, name in ((self.smsir_api_key.strip(), "SMSIR_API_KEY is required"), (self.smsir_template_id > 0, "SMSIR_TEMPLATE_ID is required")) if not ok]
+        if self.sms_provider == "ghasedak":
+            return [name for ok, name in ((self.ghasedak_api_key.strip(), "GHASEDAK_API_KEY is required"), (self.ghasedak_template_name.strip(), "GHASEDAK_TEMPLATE_NAME is required")) if not ok]
+        return ["Unsupported SMS provider"]
 
     def looks_like_mailpit(self) -> bool:
         host = (self.smtp_host or "").lower()

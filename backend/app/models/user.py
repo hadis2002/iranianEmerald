@@ -1,9 +1,9 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 UTC = timezone.utc
 
-from sqlalchemy import DateTime, String, Boolean, Text, ForeignKey, Integer
+from sqlalchemy import Date, DateTime, String, Boolean, Text, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -18,8 +18,8 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
-    phone: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    email: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True, index=True)
     auth_provider: Mapped[str] = mapped_column(String(32), default="password")
@@ -29,6 +29,10 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(32), default=UserRole.CUSTOMER.value, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_phone_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     locale: Mapped[str] = mapped_column(String(8), default="fa")
     preferred_currency: Mapped[str] = mapped_column(String(8), default="IRR")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -36,6 +40,7 @@ class User(Base):
 
     addresses: Mapped[list["Address"]] = relationship(back_populates="user")
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(back_populates="user")
+    preferences: Mapped["UserPreference | None"] = relationship(back_populates="user", uselist=False)
 
 
 class RefreshToken(Base):
@@ -71,6 +76,7 @@ class Address(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id"), nullable=True, index=True)
+    label: Mapped[str] = mapped_column(String(80), default="Home")
     full_name: Mapped[str] = mapped_column(String(180))
     phone: Mapped[str] = mapped_column(String(32))
     country: Mapped[str] = mapped_column(String(64), default="IR")
@@ -79,10 +85,45 @@ class Address(Base):
     postal_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
     line1: Mapped[str] = mapped_column(String(255))
     line2: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    delivery_instructions: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_default: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User | None] = relationship(back_populates="addresses")
+
+
+class UserPreference(Base):
+    __tablename__ = "user_preferences"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    interface_locale: Mapped[str] = mapped_column(String(8), default="fa")
+    message_locale: Mapped[str] = mapped_column(String(8), default="fa")
+    email_transactional: Mapped[bool] = mapped_column(Boolean, default=True)
+    in_app_transactional: Mapped[bool] = mapped_column(Boolean, default=True)
+    marketing_email: Mapped[bool] = mapped_column(Boolean, default=False)
+    newsletter: Mapped[bool] = mapped_column(Boolean, default=False)
+    product_recommendations: Mapped[bool] = mapped_column(Boolean, default=False)
+    cart_reminders: Mapped[bool] = mapped_column(Boolean, default=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    user: Mapped[User] = relationship(back_populates="preferences")
+
+
+class OtpChallenge(Base):
+    __tablename__ = "otp_challenges"
+    __table_args__ = (UniqueConstraint("id", "destination", name="uq_otp_challenge_destination"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    destination: Mapped[str] = mapped_column(String(255), index=True)
+    channel: Mapped[str] = mapped_column(String(16))
+    purpose: Mapped[str] = mapped_column(String(32), default="sign_in", index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class AuditLog(Base):

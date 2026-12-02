@@ -102,6 +102,48 @@ export function useAuth() {
     return data
   }
 
+  async function requestOtp(destination: string, channel: "email" | "phone" = "email", purpose: "sign_in" | "link_identity" = "sign_in") {
+    return await request<any>("/api/v1/auth/otp/request", {
+      method: "POST",
+      body: { destination, channel, purpose },
+    })
+  }
+
+  async function verifyOtp(challengeId: string, code: string) {
+    const data: any = await request("/api/v1/auth/otp/verify", {
+      method: "POST",
+      body: { challenge_id: challengeId, code },
+    })
+    if (data?.status === "authenticated" && data.tokens?.access_token) {
+      token.value = data.tokens.access_token
+      user.value = data.tokens.user
+      authStatus.value = "user"
+      if (import.meta.client) localStorage.setItem("damghan-access", data.tokens.access_token)
+    }
+    return data
+  }
+
+  async function completeOtpProfile(registrationToken: string, profile: { first_name: string; last_name: string; locale: string }) {
+    const data: any = await request("/api/v1/auth/otp/complete-profile", {
+      method: "POST",
+      body: { registration_token: registrationToken, ...profile },
+    })
+    token.value = data.access_token
+    user.value = data.user
+    authStatus.value = "user"
+    if (import.meta.client) localStorage.setItem("damghan-access", data.access_token)
+    return data
+  }
+
+  async function linkPendingIdentity(pendingToken: string) {
+    const linked: any = await request("/api/v1/auth/identities/link", {
+      method: "POST",
+      body: { pending_token: pendingToken },
+    })
+    user.value = linked
+    return linked
+  }
+
   async function loadMe() {
     await bootstrapAuth()
   }
@@ -143,5 +185,9 @@ export function useAuth() {
     logout,
     loginWithGoogle,
     completeGoogleExchange,
+    requestOtp,
+    verifyOtp,
+    completeOtpProfile,
+    linkPendingIdentity,
   }
 }

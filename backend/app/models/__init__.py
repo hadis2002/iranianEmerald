@@ -31,7 +31,7 @@ from app.models.enums import (
     UserRole,
 )
 from app.models.order import Order, OrderItem, PaymentTransaction
-from app.models.user import Address, AuditLog, Notification, PasswordReset, RefreshToken, User
+from app.models.user import Address, AuditLog, Notification, OtpChallenge, PasswordReset, RefreshToken, User, UserPreference
 
 __all__ = [
     "Address",
@@ -45,6 +45,7 @@ __all__ = [
     "FAQ",
     "HomepageSection",
     "Notification",
+    "OtpChallenge",
     "Order",
     "OrderItem",
     "OrderStatus",
@@ -69,6 +70,7 @@ __all__ = [
     "TicketMessage",
     "TicketStatus",
     "User",
+    "UserPreference",
     "UserRole",
     "WholesaleQuote",
     "WholesaleQuoteVersion",

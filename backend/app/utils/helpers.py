@@ -1,6 +1,7 @@
 import hashlib
 import json
 import secrets
+import re
 from datetime import datetime, timezone
 
 UTC = timezone.utc
@@ -43,6 +44,21 @@ def sha256(value: str) -> str:
 
 def normalize_email(value: str | None) -> str:
     return (value or "").strip().lower()
+
+
+def normalize_iran_phone(value: str | None) -> str:
+    raw = re.sub(r"[^0-9+]", "", value or "")
+    if raw.startswith("+98"):
+        raw = "0" + raw[3:]
+    elif raw.startswith("0098"):
+        raw = "0" + raw[4:]
+    elif raw.startswith("98") and len(raw) == 12:
+        raw = "0" + raw[2:]
+    elif raw.startswith("9") and len(raw) == 10:
+        raw = "0" + raw
+    if not re.fullmatch(r"09\d{9}", raw):
+        raise ValueError("invalid_iran_phone")
+    return raw
 
 
 def random_token(nbytes: int = 32) -> str:

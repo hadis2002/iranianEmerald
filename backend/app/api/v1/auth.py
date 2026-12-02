@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import RedirectResponse
@@ -6,15 +7,18 @@ from pydantic import BaseModel
 
 from app.config import settings
 from app.deps import CurrentUser, DbSession
-from app.exceptions import BadRequestError, ServiceUnavailableError, UnauthorizedError
-from app.models import User
+from app.exceptions import BadRequestError, ConflictError, ServiceUnavailableError, UnauthorizedError
+from app.models import OtpChallenge, RefreshToken, User
+from app.notifications.email import EmailDeliveryError, email_service
+from app.notifications.sms import SmsDeliveryError, sms_service
 from app.utils.cache import cache_delete, cache_get, cache_set
 from sqlalchemy import select
-from app.schemas.common import ChangePasswordIn, ForgotPasswordIn, LoginIn, ProfileUpdateIn, RegisterIn, ResetPasswordIn, TokenOut
+from app.schemas.common import ChangePasswordIn, ForgotPasswordIn, LoginIn, OtpCompleteProfileIn, OtpRequestIn, OtpVerifyIn, PendingIdentityIn, ProfileUpdateIn, RegisterIn, ResetPasswordIn, TokenOut
 from app.services import auth_service
 from app.services import google_oauth
 from app.utils.cache import enforce_rate_limit
 from app.utils.urls import public_frontend_url
+from app.utils.helpers import dumps, loads, normalize_email, normalize_iran_phone, sha256
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -32,6 +36,14 @@ class RefreshIn(BaseModel):
 
 class GoogleExchangeIn(BaseModel):
     code: str
+
+
+def _registration_key(token: str) -> str:
+    return f"auth:registration:{token}"
+
+
+def _pending_identity_key(token: str) -> str:
+    return f"auth:pending-identity:{token}"
 
 
 def _set_refresh(response: Response, token: str) -> None:
@@ -56,6 +68,181 @@ async def login(payload: LoginIn, request: Request, response: Response, db: DbSe
     )
     _set_refresh(response, tokens.refresh_token)
     return tokens
+
+
+@router.post("/otp/request")
+async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
+    ip = request.client.host if request.client else "unknown"
+    destination = payload.destination.strip()
+    try:
+        destination = normalize_iran_phone(destination) if payload.channel == "phone" else normalize_email(destination)
+    except ValueError:
+        raise BadRequestError("Enter a valid Iranian mobile number", code="invalid_phone", details={"field": "destination"}) from None
+    await enforce_rate_limit(f"otp:ip:{ip}:{payload.purpose}", 20, window=600)
+    await enforce_rate_limit(f"otp:destination:{destination}:{payload.purpose}", 5, window=3600)
+    await enforce_rate_limit(f"otp:cooldown:{destination}:{payload.purpose}", 1, window=60)
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    ttl = 120 if payload.channel == "phone" else 600
+    challenge = OtpChallenge(
+        destination=destination,
+        channel=payload.channel,
+        purpose=payload.purpose,
+        code_hash=sha256(code),
+        expires_at=datetime.now(timezone.utc) + timedelta(seconds=ttl),
+        ip_address=ip,
+    )
+    db.add(challenge)
+    await db.commit()
+    delivered = False
+    development_code: str | None = None
+    try:
+        if payload.channel == "phone":
+            result = await sms_service.send_otp(destination, code)
+            delivered = result.accepted
+            development_code = result.development_code
+        else:
+            delivered = await email_service.send(destination, "Your Negin Sabz Iran sign-in code", f"Your verification code is {code}. It expires in 10 minutes.")
+    except (EmailDeliveryError, SmsDeliveryError):
+        delivered = False
+    if not delivered:
+        code_name = "sms_delivery_unavailable" if payload.channel == "phone" else "email_delivery_unavailable"
+        raise ServiceUnavailableError("Verification delivery is currently unavailable", code=code_name)
+    result: dict[str, object] = {
+        "challenge_id": challenge.id,
+        "expires_in": ttl,
+        "resend_after": 60,
+        "delivery": "development" if development_code else payload.channel,
+    }
+    if settings.app_env != "production" and development_code:
+        result["development_code"] = development_code
+    return result
+
+
+@router.post("/otp/verify")
+async def verify_otp(payload: OtpVerifyIn, request: Request, response: Response, db: DbSession):
+    challenge = await db.scalar(select(OtpChallenge).where(OtpChallenge.id == payload.challenge_id))
+    now = datetime.now(timezone.utc)
+    if not challenge or challenge.consumed_at or challenge.expires_at.replace(tzinfo=timezone.utc) < now:
+        raise UnauthorizedError("Verification challenge is invalid or expired", code="otp_expired")
+    if challenge.attempts >= 5:
+        raise UnauthorizedError("Verification challenge is locked", code="otp_attempts_exceeded")
+    challenge.attempts += 1
+    if challenge.code_hash != sha256(payload.code):
+        await db.commit()
+        raise UnauthorizedError("Verification code is incorrect", code="otp_invalid")
+    challenge.consumed_at = now
+    if challenge.purpose == "link_identity":
+        pending_token = secrets.token_urlsafe(32)
+        identity = {"channel": challenge.channel, "destination": challenge.destination}
+        await cache_set(_pending_identity_key(pending_token), dumps(identity), ttl=600)
+        await db.commit()
+        return {"status": "identity_verified", "pending_token": pending_token, "identity": identity}
+    user = await db.scalar(
+        select(User).where(User.email == challenge.destination)
+        if challenge.channel == "email"
+        else select(User).where(User.phone == challenge.destination)
+    )
+    if user:
+        if challenge.channel == "email":
+            user.is_email_verified = True
+        else:
+            user.is_phone_verified = True
+        tokens = await auth_service.issue_tokens(
+            db,
+            user,
+            ip=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent"),
+        )
+        await db.commit()
+        _set_refresh(response, tokens.refresh_token)
+        return {"status": "authenticated", "tokens": tokens}
+    registration_token = secrets.token_urlsafe(32)
+    pending_token = secrets.token_urlsafe(32)
+    identity = {"channel": challenge.channel, "destination": challenge.destination}
+    await cache_set(_registration_key(registration_token), dumps(identity), ttl=600)
+    await cache_set(_pending_identity_key(pending_token), dumps(identity), ttl=600)
+    await db.commit()
+    return {
+        "status": "new_identity",
+        "registration_token": registration_token,
+        "pending_token": pending_token,
+        "identity": identity,
+    }
+
+
+@router.post("/otp/complete-profile")
+async def complete_otp_profile(payload: OtpCompleteProfileIn, request: Request, response: Response, db: DbSession):
+    raw_identity = await cache_get(_registration_key(payload.registration_token))
+    if not raw_identity:
+        raise UnauthorizedError("Registration session expired", code="registration_expired")
+    identity = loads(raw_identity, {})
+    channel, destination = identity["channel"], identity["destination"]
+    lookup = User.email == destination if channel == "email" else User.phone == destination
+    if await db.scalar(select(User).where(lookup)):
+        raise ConflictError("This identity already belongs to an account", code="identity_taken")
+    user = User(
+        email=destination if channel == "email" else None,
+        phone=destination if channel == "phone" else None,
+        is_email_verified=channel == "email",
+        is_phone_verified=channel == "phone",
+        first_name=payload.first_name.strip(),
+        last_name=payload.last_name.strip(),
+        locale=payload.locale,
+        role="customer",
+        auth_provider="email_otp" if channel == "email" else "phone_otp",
+    )
+    db.add(user)
+    await db.flush()
+    tokens = await auth_service.issue_tokens(db, user, ip=request.client.host if request.client else None, user_agent=request.headers.get("user-agent"))
+    await db.commit()
+    await cache_delete(_registration_key(payload.registration_token))
+    _set_refresh(response, tokens.refresh_token)
+    return tokens
+
+
+@router.post("/identities/link")
+async def link_pending_identity(payload: PendingIdentityIn, user: CurrentUser, db: DbSession):
+    raw_identity = await cache_get(_pending_identity_key(payload.pending_token))
+    if not raw_identity:
+        raise UnauthorizedError("Identity linking session expired", code="identity_link_expired")
+    identity = loads(raw_identity, {})
+    channel, destination = identity["channel"], identity["destination"]
+    lookup = User.email == destination if channel == "email" else User.phone == destination
+    owner = await db.scalar(select(User).where(lookup))
+    if owner and owner.id != user.id:
+        raise ConflictError("This sign-in method belongs to another account. Contact support for a reviewed recovery.", code="identity_conflict")
+    if channel == "email":
+        user.email, user.is_email_verified = destination, True
+    else:
+        user.phone, user.is_phone_verified = destination, True
+    user.auth_provider = "linked"
+    await db.commit()
+    await cache_delete(_pending_identity_key(payload.pending_token))
+    return auth_service.serialize_user(user)
+
+
+@router.get("/sessions")
+async def sessions(user: CurrentUser, request: Request, db: DbSession):
+    rows = (await db.scalars(select(RefreshToken).where(RefreshToken.user_id == user.id).order_by(RefreshToken.created_at.desc()))).all()
+    return [{
+        "id": row.id,
+        "user_agent": row.user_agent,
+        "ip_address": row.ip_address,
+        "created_at": row.created_at,
+        "expires_at": row.expires_at,
+        "last_activity": row.created_at,
+        "is_active": row.revoked_at is None and row.expires_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc),
+    } for row in rows]
+
+
+@router.delete("/sessions/{session_id}")
+async def revoke_session(session_id: str, user: CurrentUser, db: DbSession):
+    row = await db.scalar(select(RefreshToken).where(RefreshToken.id == session_id, RefreshToken.user_id == user.id))
+    if not row:
+        raise BadRequestError("Session not found", code="session_not_found")
+    row.revoked_at = datetime.now(timezone.utc)
+    await db.commit()
+    return {"code": "ok"}
 
 
 @router.post("/refresh")

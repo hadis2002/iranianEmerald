@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models import Notification, User, UserRole
 from app.notifications.email import EmailDeliveryError, send_email
+from app.notifications.sms import SmsDeliveryError, sms_service
 from app.notifications.telegram import send_telegram
 from app.utils.helpers import dumps
 
@@ -43,6 +44,7 @@ async def emit(
     *,
     user_id: str | None = None,
     user_email: str | None = None,
+    user_phone: str | None = None,
     title: str,
     body: str,
     email_subject: str | None = None,
@@ -69,14 +71,27 @@ async def emit(
     subject = email_subject or title
     text = email_text or body
 
+    if user_id and not user_phone:
+        try:
+            recipient = await db.scalar(select(User).where(User.id == user_id))
+            if recipient:
+                user_phone = recipient.phone if recipient.is_phone_verified else None
+                user_email = user_email or (recipient.email if recipient.is_email_verified or recipient.google_sub else None)
+        except Exception:
+            log.exception("Failed to resolve notification recipient for event=%s", event)
+
     async def _deliver() -> None:
         try:
-            if user_email:
+            if user_phone:
+                await sms_service.send_text(user_phone, text)
+            elif user_email:
                 await send_email(user_email, subject, text)
             if notify_admins and settings.admin_notify_email and settings.admin_notify_email != user_email:
                 await send_email(settings.admin_notify_email, subject, text)
         except EmailDeliveryError:
             log.error("Notification email failed for event=%s", event)
+        except SmsDeliveryError:
+            log.error("Notification SMS failed for event=%s", event)
         if telegram or notify_admins:
             await send_telegram(f"{subject}\n{text}")
 

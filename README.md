@@ -1,6 +1,6 @@
 <div align="center">
 
-# Negin Sabz Iran Shop
+# Iranian Emerald
 
 ### A complete e-commerce experience for authentic Damghan baklava — from a multilingual storefront to order, payment, and customer management
 

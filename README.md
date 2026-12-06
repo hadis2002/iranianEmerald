@@ -103,7 +103,7 @@ FastAPI Backend :8000
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/hadis2002/shop-project.git
+git clone https://github.com/hadis2002/iranianEmerald.git
 cd shop-project
 ```
 

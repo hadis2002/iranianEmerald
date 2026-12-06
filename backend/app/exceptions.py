@@ -10,10 +10,12 @@ class AppError(HTTPException):
         code: str,
         message: str,
         details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(
             status_code=status_code,
             detail={"code": code, "message": message, "details": details or {}},
+            headers=headers,
         )
         self.code = code
         self.message = message
@@ -51,8 +53,15 @@ class ValidationAppError(AppError):
 
 
 class RateLimitError(AppError):
-    def __init__(self, message: str = "Too many requests") -> None:
-        super().__init__(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited", message)
+    def __init__(self, message: str = "Too many requests", retry_after: int = 60) -> None:
+        retry_after = max(1, int(retry_after))
+        super().__init__(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "rate_limited",
+            message,
+            {"retry_after": retry_after},
+            {"Retry-After": str(retry_after)},
+        )
 
 
 class PaymentError(AppError):

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Negin Sabz Iran"
+    app_name: str = "Iranian Emerald"
     app_env: Literal["development", "test", "production"] = "development"
     app_debug: bool = False
     secret_key: str = "dev-secret-change-me"
@@ -72,7 +72,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    smtp_from: str = "Negin Sabz Iran <noreply@damghan.com>"
+    smtp_from: str = "Iranian Emerald <noreply@example.com>"
     smtp_tls: bool = True
     resend_api_key: str = ""
     admin_notify_email: str = "admin@damghan.com"
@@ -163,7 +163,7 @@ class Settings(BaseSettings):
 
     def transactional_from_header(self) -> str:
         if self.resolved_email_provider == "elasticemail":
-            name = (self.elastic_email_sender_name or "Sweet Baklava Shop").strip()
+            name = (self.elastic_email_sender_name or "Iranian Emerald").strip()
             email = self.elastic_email_sender_email.strip()
             return f"{name} <{email}>"
         return (self.smtp_from or "").strip()
@@ -268,7 +268,12 @@ class Settings(BaseSettings):
         if self.resolved_email_provider == "mailpit":
             return self.smtp_host or "host.docker.internal", 1025, False, "", ""
         tls = self.smtp_tls or ("gmail.com" in (self.smtp_host or "").lower() and self.smtp_port == 587)
-        return self.smtp_host, self.smtp_port, tls, self.smtp_user, self.smtp_password
+        password = self.smtp_password
+        if "gmail.com" in (self.smtp_host or "").lower():
+            # Google displays app passwords in four groups for readability;
+            # SMTP AUTH expects the same 16 characters without whitespace.
+            password = "".join(password.split())
+        return self.smtp_host, self.smtp_port, tls, self.smtp_user.strip(), password
 
 
 @lru_cache

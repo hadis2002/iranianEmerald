@@ -18,6 +18,6 @@ const { t } = useI18n()
     </div>
     <p v-if="showBrand" class="section-kicker auth-kicker">{{ t("brand.kicker") }}</p>
     <h1 :id="headingId" class="auth-title font-display">{{ title }}</h1>
-    <p v-if="showBrand" class="auth-subtitle">{{ t("brand.name") }}</p>
+    <p v-if="showBrand" class="auth-subtitle">Iranian Emerald</p>
   </header>
 </template>

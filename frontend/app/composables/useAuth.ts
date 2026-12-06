@@ -102,10 +102,10 @@ export function useAuth() {
     return data
   }
 
-  async function requestOtp(destination: string, channel: "email" | "phone" = "email", purpose: "sign_in" | "link_identity" = "sign_in") {
+  async function requestOtp(destination: string, channel: "email" | "phone" = "email", purpose: "sign_in" | "link_identity" = "sign_in", locale = "fa") {
     return await request<any>("/api/v1/auth/otp/request", {
       method: "POST",
-      body: { destination, channel, purpose },
+      body: { destination, channel, purpose, locale },
     })
   }
 

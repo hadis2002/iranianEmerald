@@ -42,32 +42,42 @@ class SmtpProvider:
         message.set_content(text)
         message.add_alternative(html, subtype="html")
         log.info("SMTP send attempted provider=%s host=%s port=%s tls=%s", provider, host, port, tls)
+        stage = "connect"
         try:
             if port == 465:
                 client: smtplib.SMTP = smtplib.SMTP_SSL(host, port, timeout=20)
             else:
                 client = smtplib.SMTP(host, port, timeout=20)
             with client as smtp:
+                stage = "ehlo"
                 smtp.ehlo()
                 if tls and port != 465:
+                    stage = "starttls"
                     smtp.starttls()
                     smtp.ehlo()
                 if user:
+                    stage = "login"
                     smtp.login(user, password)
+                stage = "send"
                 refused = smtp.send_message(message)
-                reply_code = smtp.docmd("NOOP")[0]
         except EmailDeliveryError:
             raise
         except Exception as exc:
-            log.error("SMTP delivery failed via host=%s port=%s", host, port)
+            # Keep diagnostics actionable without logging credentials or SMTP text
+            # that may include account identifiers.
+            log.error(
+                "SMTP delivery failed via host=%s port=%s stage=%s error=%s smtp_code=%s",
+                host,
+                port,
+                stage,
+                type(exc).__name__,
+                getattr(exc, "smtp_code", ""),
+            )
             raise EmailDeliveryError("SMTP delivery failed") from exc
         if refused:
             log.error("SMTP accepted connection but refused %s recipient(s) host=%s port=%s", len(refused), host, port)
             raise EmailDeliveryError("SMTP refused the recipient")
-        if reply_code and int(reply_code) >= 400:
-            log.error("SMTP response not accepted host=%s port=%s code=%s", host, port, reply_code)
-            raise EmailDeliveryError("SMTP did not accept the message")
-        log.info("SMTP accepted message provider=%s host=%s port=%s code=%s", provider, host, port, reply_code)
+        log.info("SMTP accepted message provider=%s host=%s port=%s", provider, host, port)
 
 
 class ElasticEmailProvider:

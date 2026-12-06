@@ -33,7 +33,8 @@ class MemoryStore:
         now = time.time()
         bucket = [ts for ts in self._hits[key] if now - ts < window]
         if len(bucket) >= limit:
-            raise RateLimitError()
+            retry_after = max(1, int(window - (now - bucket[0])))
+            raise RateLimitError(retry_after=retry_after)
         bucket.append(now)
         self._hits[key] = bucket
 
@@ -85,4 +86,5 @@ async def enforce_rate_limit(key: str, limit: int, window: int = 60) -> None:
     if count == 1:
         await client.expire(key, window)
     if count > limit:
-        raise RateLimitError()
+        ttl = await client.ttl(key)
+        raise RateLimitError(retry_after=ttl if ttl and ttl > 0 else window)

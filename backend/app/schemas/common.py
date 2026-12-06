@@ -149,6 +149,7 @@ class OtpRequestIn(APIModel):
     channel: Literal["email", "phone"]
     destination: str = Field(min_length=5, max_length=255)
     purpose: Literal["sign_in", "link_identity"] = "sign_in"
+    locale: str = "fa"
 
 
 class OtpVerifyIn(APIModel):

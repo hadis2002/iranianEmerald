@@ -81,12 +81,12 @@ async def rate_and_errors(request: Request, call_next):
             await enforce_rate_limit(f"ip:{client}:global", settings.rate_limit_per_minute)
         return await call_next(request)
     except AppError as exc:
-        return JSONResponse(status_code=exc.status_code, content=exc.detail)
+        return JSONResponse(status_code=exc.status_code, content=exc.detail, headers=exc.headers)
 
 
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError):
-    return JSONResponse(status_code=exc.status_code, content=exc.detail)
+    return JSONResponse(status_code=exc.status_code, content=exc.detail, headers=exc.headers)
 
 
 def _validation_fields(errors: list) -> dict[str, str]:

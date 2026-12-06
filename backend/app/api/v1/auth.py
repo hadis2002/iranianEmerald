@@ -11,6 +11,7 @@ from app.exceptions import BadRequestError, ConflictError, ServiceUnavailableErr
 from app.models import OtpChallenge, RefreshToken, User
 from app.notifications.email import EmailDeliveryError, email_service
 from app.notifications.sms import SmsDeliveryError, sms_service
+from app.notifications.templates import render_otp_email
 from app.utils.cache import cache_delete, cache_get, cache_set
 from sqlalchemy import select
 from app.schemas.common import ChangePasswordIn, ForgotPasswordIn, LoginIn, OtpCompleteProfileIn, OtpRequestIn, OtpVerifyIn, PendingIdentityIn, ProfileUpdateIn, RegisterIn, ResetPasswordIn, TokenOut
@@ -101,7 +102,8 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
             delivered = result.accepted
             development_code = result.development_code
         else:
-            delivered = await email_service.send(destination, "Your Negin Sabz Iran sign-in code", f"Your verification code is {code}. It expires in 10 minutes.")
+            subject, text, html = render_otp_email(code, payload.locale, expires_minutes=ttl // 60)
+            delivered = await email_service.send(destination, subject, text, html)
     except (EmailDeliveryError, SmsDeliveryError):
         delivered = False
     if not delivered:

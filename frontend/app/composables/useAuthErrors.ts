@@ -40,7 +40,13 @@ export function useAuthErrors() {
       return t("auth.googleFailed")
     }
 
-    if (code === "rate_limited") return t("auth.errors.tooManyAttempts")
+    if (code === "rate_limited") {
+      const seconds = Number(err?.details?.retry_after || 0)
+      if (seconds > 0) {
+        return localeRateLimit(seconds)
+      }
+      return t("auth.errors.tooManyAttempts")
+    }
 
     if (code === "invalid_reset_token") return t("auth.errors.resetLinkInvalid")
     if (code === "expired_reset_token") return t("auth.errors.resetLinkExpired")
@@ -108,4 +114,10 @@ export function useAuthErrors() {
   }
 
   return { authError }
+}
+
+function localeRateLimit(seconds: number): string {
+  const locale = String(tryUseNuxtApp()?.$i18n?.locale?.value || "fa")
+  if (locale.startsWith("fa")) return `امکان ارسال مجدد تا ${seconds} ثانیه دیگر فعال می‌شود.`
+  return `Please wait ${seconds} seconds before trying again.`
 }

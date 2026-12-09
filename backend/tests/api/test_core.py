@@ -224,7 +224,7 @@ async def test_failed_payment(client):
     order = checkout.json()
     receipt = await client.post(
         f"/api/v1/orders/{order['id']}/receipt",
-        files={"file": ("receipt.png", b"png-bytes", "image/png")},
+            files={"file": ("receipt.png", bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63606060f80f0001040100a70a5df70000000049454e44ae426082"), "image/png")},
         data={"tracking_token": order["tracking_token"]},
     )
     assert receipt.status_code == 200, receipt.text

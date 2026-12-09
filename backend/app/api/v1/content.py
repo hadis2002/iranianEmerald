@@ -67,24 +67,29 @@ async def ticket_reply(ticket_id: str, payload: TicketMessageIn, db: DbSession, 
         raise NotFoundError("Ticket not found")
     ensure_ticket_access(ticket, user)
     attachments = dumps({"sticker": payload.sticker}) if payload.sticker else "[]"
-    db.add(
-        TicketMessage(
-            ticket_id=ticket.id,
-            author_id=user.id,
-            is_admin=user.role == "admin",
-            body=payload.body or payload.sticker or "",
-            attachments_json=attachments,
-        )
+    message = TicketMessage(
+        ticket_id=ticket.id,
+        author_id=user.id,
+        is_admin=user.role == "admin",
+        body=payload.body or payload.sticker or "",
+        attachments_json=attachments,
     )
+    db.add(message)
     if user.role != "admin":
         ticket.status = "open"
+    await db.flush()
+    message_id = message.id
     await db.commit()
     db.expunge_all()
     ticket = await db.scalar(select(Ticket).options(selectinload(Ticket.messages)).where(Ticket.id == ticket_id))
     data = serialize_ticket(ticket)
     await hub.broadcast(ticket.id, {"type": "message", "ticket": data})
     if user.role != "admin":
-        await emit(db, "TicketReplyCreated", notify_admins=True, title="New ticket reply", body=ticket.ticket_number, data={"ticket_id": ticket.id})
+        await emit(
+            db, "TicketReplyCreated", notify_admins=True, title="New ticket reply",
+            body=ticket.ticket_number, data={"ticket_id": ticket.id, "message_id": message_id},
+            idempotency_key=f"ticket-reply:{message_id}",
+        )
     return data
 
 
@@ -148,7 +153,11 @@ async def homepage(db: DbSession, locale: str = "fa"):
 
 @router.post("/contact")
 async def contact(payload: ContactIn, db: DbSession):
-    db.add(ContactMessage(**payload.model_dump()))
-    await db.commit()
-    await emit(db, "ContactMessage", notify_admins=True, title="New contact message", body=payload.subject, user_email=str(payload.email))
+    message = ContactMessage(**payload.model_dump())
+    db.add(message)
+    await db.flush()
+    await emit(
+        db, "ContactMessage", notify_admins=True, title="New contact message", body=payload.subject,
+        data={"contact_id": message.id}, idempotency_key=f"contact:{message.id}",
+    )
     return {"message": "Message received", "code": "ok"}

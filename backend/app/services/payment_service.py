@@ -90,7 +90,7 @@ async def start_payment(db: AsyncSession, order_id: str) -> dict:
         raw_request=dumps({"method": "card_to_card"}),
     )
     db.add(tx)
-    await db.commit()
+    await db.flush()
     await db.refresh(tx)
     return {
         "provider": "card_to_card",
@@ -129,7 +129,7 @@ async def submit_receipt(
     tx.receipt_name = Path(filename).name[:180]
     tx.ref_number = reference
     tx.status = PaymentStatus.RECEIPT_SUBMITTED.value
-    await db.commit()
+    await db.flush()
     await db.refresh(tx)
     await emit(
         db,
@@ -141,7 +141,8 @@ async def submit_receipt(
         body=f"Receipt uploaded for {order.order_number}.",
         notify_admins=True,
         telegram=True,
-        data={"order": order.order_number},
+        data={"order": order.order_number, "transaction_id": tx.id},
+        idempotency_key=f"receipt-submitted:{tx.id}",
     )
     return tx
 
@@ -174,7 +175,6 @@ async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id:
         body = f"Payment for {order.order_number} was rejected."
     else:
         raise BadRequestError("Invalid review action", details={"field": "action"})
-    await db.commit()
     await emit(
         db,
         event,
@@ -184,10 +184,11 @@ async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id:
         title=title,
         body=body,
         notify_admins=False,
-        data={"order": order.order_number, "status": tx.status},
+        data={"order": order.order_number, "status": tx.status, "transaction_id": tx.id},
+        idempotency_key=f"payment-review:{tx.id}:{tx.status}",
     )
     if action == "approve":
-        await send_order_tracking_email(order)
+        await send_order_tracking_email(order, db)
     return order
 
 

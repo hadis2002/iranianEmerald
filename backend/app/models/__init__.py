@@ -31,13 +31,14 @@ from app.models.enums import (
     UserRole,
 )
 from app.models.order import Order, OrderItem, PaymentTransaction
-from app.models.user import Address, AuditLog, Notification, OtpChallenge, PasswordReset, RefreshToken, User, UserPreference
+from app.models.user import Address, AuditLog, EmailOutbox, Notification, OtpChallenge, PasswordReset, RefreshToken, User, UserPreference
 
 __all__ = [
     "Address",
     "Article",
     "ArticleCategory",
     "AuditLog",
+    "EmailOutbox",
     "ContactMessage",
     "ExportQuote",
     "ExportQuoteVersion",

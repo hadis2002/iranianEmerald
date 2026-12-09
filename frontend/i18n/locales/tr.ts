@@ -378,7 +378,16 @@ export default {
       "emailUnavailable": "Sıfırlama e-postası şu anda gönderilemiyor. Lütfen daha sonra tekrar deneyin."
     }
   },
-  "account": { "fullName": "Ad soyad" },
+  "account": {
+    "fullName": "Ad soyad",
+    "emailPreferences": {
+      "title": "E-posta tercihleri",
+      "description": "Otomatik algılamayı seçin veya e-posta dilini elle ayarlayın.",
+      "label": "E-posta dili",
+      "auto": "Otomatik (varsayılan)",
+      "saving": "Kaydediliyor…"
+    }
+  },
   "b2b": { "orderBasis": "Sipariş esası", "byWeight": "Ağırlığa göre (kg)", "byQuantity": "Paket adedine göre" },
   "chat": { "live": "Canlı", "offline": "Yeniden bağlanıyor", "empty": "Henüz mesaj yok." },
   "wholesale": {
@@ -519,6 +528,20 @@ export default {
   },
   "loading": "Hazırlanıyor…",
   "admin": {
+    "emailOutbox": {
+      "allStatuses": "Tüm durumlar",
+      "eventType": "Olay türü",
+      "recipient": "Alıcı",
+      "filter": "Filtrele",
+      "event": "Olay",
+      "language": "Dil",
+      "status": "Durum",
+      "attempts": "Denemeler",
+      "nextAttempt": "Sonraki deneme",
+      "error": "Hata",
+      "retry": "Yeniden dene",
+      "empty": "E-posta kaydı yok"
+    },
     "backToSite": "Siteye dön",
     "generateProforma": "Proforma fatura oluştur",
     "createQuotation": "Teklif oluştur",
@@ -649,6 +672,7 @@ export default {
       "open_tickets": "Açık talepler"
     }
   },
+  "alerts": { "success": "Tamamlandı", "error": "Bir hata oluştu", "warning": "Lütfen kontrol edin", "info": "Bilgi", "confirmTitle": "Emin misiniz?", "confirm": "Onayla", "cancel": "İptal", "loading": "Lütfen bekleyin…", "genericError": "Bu işlem tamamlanamadı. Lütfen tekrar deneyin." },
   "notify": {
     "OrderCreated": { "title": "Yeni sipariş", "body": "{order} siparişi oluşturuldu." },
     "OrderStatusChanged": { "title": "Sipariş güncellendi", "body": "{order} siparişi artık {status}." },

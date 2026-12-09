@@ -17,6 +17,7 @@ from app.security import create_access_token, create_refresh_token, hash_passwor
 from app.utils.cache import enforce_rate_limit
 from app.utils.helpers import normalize_email, sha256
 from app.utils.urls import email_is_configured, public_frontend_url
+from app.notifications.language import resolve_user_language
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +66,6 @@ async def register_user(db: AsyncSession, payload: RegisterIn, ip: str) -> Token
     db.add(user)
     await db.flush()
     tokens = await issue_tokens(db, user)
-    await db.commit()
     await emit(
         db,
         "UserRegistered",
@@ -240,7 +240,6 @@ async def authenticate_google_user(
     db.add(user)
     await db.flush()
     tokens = await issue_tokens(db, user, ip=ip, user_agent=user_agent)
-    await db.commit()
     await emit(
         db,
         "UserRegistered",
@@ -254,7 +253,7 @@ async def authenticate_google_user(
     return tokens
 
 
-async def request_password_reset(db: AsyncSession, email: str, ttl_seconds: int | None = None) -> dict[str, object]:
+async def request_password_reset(db: AsyncSession, email: str, ttl_seconds: int | None = None, request=None) -> dict[str, object]:
     configured = email_is_configured()
     email = normalize_email(email)
     log.info("Forgot password requested provider=%s", settings.resolved_email_provider)
@@ -311,12 +310,17 @@ async def request_password_reset(db: AsyncSession, email: str, ttl_seconds: int 
     await db.commit()
     log.info("Password reset token created for user_id=%s", user.id)
 
-    reset_url = public_frontend_url("/reset-password", user.locale, {"token": token})
+    if request is not None:
+        from app.notifications.language import resolve_auth_language
+        email_language, _, _ = await resolve_auth_language(db, user.email, request)
+    else:
+        email_language = await resolve_user_language(db, user)
+    reset_url = public_frontend_url("/reset-password", email_language, {"token": token})
     if configured:
         log.info("Password reset email sending via provider=%s delivery=%s", settings.resolved_email_provider, delivery)
         try:
             display_name = f"{user.first_name or ''} {user.last_name or ''}".strip()
-            sent = await send_password_reset_email(user.email, reset_url, user.locale, user_name=display_name or None)
+            sent = await send_password_reset_email(user.email, reset_url, email_language, user_name=display_name or None)
         except EmailDeliveryError:
             log.error("Password reset email delivery failed for user_id=%s", user.id)
             sent = False

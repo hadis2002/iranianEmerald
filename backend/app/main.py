@@ -12,6 +12,7 @@ from app.database import SessionLocal, init_db
 from app.exceptions import AppError
 from app.seed import refresh_brand_content, refresh_tracking_faq, seed_if_empty
 from app.utils.cache import enforce_rate_limit
+from app.notifications.geoip import database_age_hours
 import logging
 
 log = logging.getLogger(__name__)
@@ -116,7 +117,8 @@ async def validation_handler(_: Request, exc: RequestValidationError):
 
 
 @app.exception_handler(SQLAlchemyError)
-async def db_handler(_: Request, __: SQLAlchemyError):
+async def db_handler(_: Request, exc: SQLAlchemyError):
+    log.error("Database request failed: %s", type(exc).__name__, exc_info=exc)
     return JSONResponse(status_code=503, content={"code": "unavailable", "message": "The service is temporarily unavailable.", "details": {}})
 
 
@@ -140,6 +142,12 @@ async def health():
             "mailpit": settings.is_local_email_sink,
         },
         "sms": {"enabled": settings.sms_enabled, "ready": settings.sms_ready, "provider": settings.sms_provider},
+        "geoip": {
+            "provider": settings.ip_geolocation_provider,
+            "database_available": database_age_hours() is not None,
+            "database_age_hours": database_age_hours(),
+            "external_fallback": settings.ip_geolocation_external_fallback_enabled,
+        },
     }
     if settings.app_env != "production":
         payload["email"]["errors"] = settings.email_config_errors()

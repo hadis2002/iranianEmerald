@@ -29,7 +29,7 @@ async def create_ticket(db: AsyncSession, payload: TicketCreateIn, user: User | 
             body=payload.message,
         )
     )
-    await db.commit()
+    await db.flush()
     await db.refresh(ticket)
     await emit(
         db,

@@ -378,7 +378,16 @@ export default {
       "emailUnavailable": "إرسال بريد إعادة التعيين غير متاح حالياً. حاول لاحقاً."
     }
   },
-  "account": { "fullName": "الاسم الكامل" },
+  "account": {
+    "fullName": "الاسم الكامل",
+    "emailPreferences": {
+      "title": "تفضيلات البريد الإلكتروني",
+      "description": "اختر الكشف التلقائي أو حدد لغة البريد يدوياً.",
+      "label": "لغة البريد الإلكتروني",
+      "auto": "تلقائي (افتراضي)",
+      "saving": "جارٍ الحفظ…"
+    }
+  },
   "b2b": { "orderBasis": "أساس الطلب", "byWeight": "بالوزن (كغ)", "byQuantity": "بعدد الطرود" },
   "chat": { "live": "مباشر", "offline": "إعادة الاتصال", "empty": "لا رسائل بعد." },
   "wholesale": {
@@ -519,6 +528,20 @@ export default {
   },
   "loading": "جارٍ التحضير…",
   "admin": {
+    "emailOutbox": {
+      "allStatuses": "كل الحالات",
+      "eventType": "نوع الحدث",
+      "recipient": "المستلم",
+      "filter": "تصفية",
+      "event": "الحدث",
+      "language": "اللغة",
+      "status": "الحالة",
+      "attempts": "المحاولات",
+      "nextAttempt": "المحاولة التالية",
+      "error": "الخطأ",
+      "retry": "إعادة المحاولة",
+      "empty": "لا توجد سجلات بريد"
+    },
     "backToSite": "العودة إلى الموقع",
     "generateProforma": "إنشاء فاتورة أولية",
     "createQuotation": "إنشاء عرض سعر",
@@ -649,6 +672,7 @@ export default {
       "open_tickets": "تذاكر مفتوحة"
     }
   },
+  "alerts": { "success": "تم بنجاح", "error": "حدث خطأ", "warning": "يرجى الانتباه", "info": "معلومة", "confirmTitle": "هل أنت متأكد؟", "confirm": "تأكيد", "cancel": "إلغاء", "loading": "يرجى الانتظار…", "genericError": "تعذر إكمال العملية. حاول مرة أخرى." },
   "notify": {
     "OrderCreated": { "title": "طلب جديد", "body": "تم إنشاء الطلب {order}." },
     "OrderStatusChanged": { "title": "تحديث الطلب", "body": "الطلب {order} أصبح {status}." },

@@ -12,6 +12,7 @@ from app.models import (
     Article,
     ArticleCategory,
     AuditLog,
+    EmailOutbox,
     ExportQuote,
     ExportRequest,
     FAQ,
@@ -70,6 +71,50 @@ from app.utils.helpers import dumps, loads
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
+def _email_outbox_dict(row: EmailOutbox) -> dict:
+    return {
+        "id": row.id, "event_type": row.event_type, "recipient": row.recipient,
+        "language": row.language, "status": row.status, "attempt_count": row.attempt_count,
+        "max_attempts": row.max_attempts,
+        "last_attempt_at": row.last_attempt_at.isoformat() if row.last_attempt_at else None,
+        "next_attempt_at": row.next_attempt_at.isoformat() if row.next_attempt_at else None,
+        "created_at": row.created_at.isoformat(), "last_error": row.last_error,
+    }
+
+
+@router.get("/email-outbox")
+async def email_outbox(
+    db: DbSession, admin: AdminUser, status: str | None = None,
+    event_type: str | None = None, q: str | None = None,
+):
+    stmt = select(EmailOutbox).order_by(EmailOutbox.created_at.desc()).limit(300)
+    if status:
+        stmt = stmt.where(EmailOutbox.status == status)
+    if event_type:
+        stmt = stmt.where(EmailOutbox.event_type == event_type)
+    if q:
+        stmt = stmt.where(EmailOutbox.recipient.ilike(f"%{q.strip()}%"))
+    rows = (await db.scalars(stmt)).all()
+    return {"items": [_email_outbox_dict(row) for row in rows]}
+
+
+@router.post("/email-outbox/{outbox_id}/retry")
+async def retry_email_outbox(outbox_id: str, db: DbSession, admin: AdminUser):
+    row = await db.get(EmailOutbox, outbox_id)
+    if not row:
+        raise NotFoundError("Email outbox item not found")
+    now = datetime.now(UTC)
+    if row.status != "dead":
+        raise BadRequestError("Only dead emails can be retried")
+    if row.expires_at and row.expires_at.replace(tzinfo=UTC) <= now:
+        raise BadRequestError("Expired email cannot be retried")
+    row.status, row.next_attempt_at, row.last_error = "retrying", now, None
+    row.max_attempts = max(row.max_attempts, row.attempt_count + 1)
+    db.add(AuditLog(actor_id=admin.id, action="email_outbox.retry", entity_type="email_outbox", entity_id=row.id))
+    await db.commit()
+    return _email_outbox_dict(row)
+
+
 @router.get("/dashboard")
 async def dashboard(db: DbSession, admin: AdminUser):
     return await dashboard_metrics(db)
@@ -94,8 +139,9 @@ async def admin_order_status(order_id: str, payload: StatusIn, db: DbSession, ad
     order.status = payload.status
     if payload.tracking_number:
         order.tracking_number = payload.tracking_number
-    db.add(AuditLog(actor_id=admin.id, action="order.status", entity_type="order", entity_id=order.id, after_json=dumps(payload.model_dump())))
-    await db.commit()
+    audit = AuditLog(actor_id=admin.id, action="order.status", entity_type="order", entity_id=order.id, after_json=dumps(payload.model_dump()))
+    db.add(audit)
+    await db.flush()
     from app.services.notify import emit
 
     await emit(
@@ -107,6 +153,7 @@ async def admin_order_status(order_id: str, payload: StatusIn, db: DbSession, ad
         title="Order status updated",
         body=f"{order.order_number} is now {order.status}.",
         data={"order": order.order_number, "status": order.status},
+        idempotency_key=f"order-status:{audit.id}",
     )
     return await serialize_order(order, include_token=True)
 

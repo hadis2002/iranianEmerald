@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.exceptions import ForbiddenError, UnauthorizedError
 from app.models import User, UserRole
+from app.notifications.language import refresh_automatic_language_for_request
 from app.security import decode_token
 
 bearer = HTTPBearer(auto_error=False)
@@ -31,6 +32,7 @@ async def get_current_user(
     user = await db.scalar(select(User).where(User.id == payload.get("sub")))
     if not user or not user.is_active:
         raise UnauthorizedError("Account is not available")
+    await refresh_automatic_language_for_request(db, user, request)
     request.state.user = user
     return user
 
@@ -47,7 +49,10 @@ async def get_optional_user(
         payload = decode_token(token)
         if payload.get("type") != "access":
             return None
-        return await db.scalar(select(User).where(User.id == payload.get("sub"), User.is_active.is_(True)))
+        user = await db.scalar(select(User).where(User.id == payload.get("sub"), User.is_active.is_(True)))
+        if user:
+            await refresh_automatic_language_for_request(db, user, request)
+        return user
     except ValueError:
         return None
 

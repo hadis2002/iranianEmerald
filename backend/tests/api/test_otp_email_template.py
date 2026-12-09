@@ -13,7 +13,7 @@ def test_english_otp_email_is_branded_and_dynamic():
 
 def test_persian_otp_email_uses_rtl_and_plain_text_fallback():
     subject, text, html = render_otp_email("381204", "fa", 10)
-    assert subject == OTP_SUBJECT
+    assert subject == "Iranian Emerald | کد تأیید شما"
     assert "381204" in text and "381204" in html
     assert "۱۰" not in text  # expiry stays dynamic and machine-readable
     assert "10 دقیقه" in text

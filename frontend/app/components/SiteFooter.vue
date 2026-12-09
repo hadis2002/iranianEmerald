@@ -144,6 +144,7 @@ const isLoggedIn = computed(() => !!user.value)
           <span class="site-footer__copy-year"><span aria-hidden="true">©</span>{{ "\u00a0" }}{{ year }}</span>
           <span dir="auto" class="site-footer__copy-body">{{ t("brand.name") }}. {{ t("footer.rights") }}</span>
         </p>
+        <a href="https://db-ip.com" rel="noopener noreferrer" class="site-footer__link text-xs">IP Geolocation by DB-IP</a>
 
       </div>
 

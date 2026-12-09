@@ -133,7 +133,7 @@ async def upload_receipt(
     reference: str | None = Form(None),
     tracking_token: str | None = Form(None),
 ):
-    order = await db.scalar(select(Order).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
+    order = await db.scalar(select(Order).execution_options(populate_existing=True).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
     if not order:
         raise NotFoundError("Order not found")
     if user and user.role != "admin" and order.user_id not in {None, user.id}:
@@ -142,7 +142,7 @@ async def upload_receipt(
         raise ForbiddenError()
     content = await file.read()
     await submit_receipt(db, order=order, filename=file.filename or "receipt.jpg", content=content, reference=reference, user_id=user.id if user else None)
-    order = await db.scalar(select(Order).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
+    order = await db.scalar(select(Order).execution_options(populate_existing=True).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
     return await serialize_order(order, include_token=True)
 
 

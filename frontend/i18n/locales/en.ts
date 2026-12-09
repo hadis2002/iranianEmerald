@@ -514,7 +514,16 @@ export default {
       "emailUnavailable": "Password reset email isn't available right now. Please try again later."
     }
   },
-  "account": { "fullName": "Full name" },
+  "account": {
+    "fullName": "Full name",
+    "emailPreferences": {
+      "title": "Email Preferences",
+      "description": "Choose automatic detection or set the language of your email manually.",
+      "label": "Email language",
+      "auto": "Automatic (default)",
+      "saving": "Saving…"
+    }
+  },
   "b2b": { "orderBasis": "Order basis", "byWeight": "By weight (kg)", "byQuantity": "By package quantity" },
   "chat": { "live": "Live", "offline": "Reconnecting", "empty": "No messages yet." },
   "wholesale": {
@@ -655,6 +664,20 @@ export default {
   },
   "loading": "Preparing…",
   "admin": {
+    "emailOutbox": {
+      "allStatuses": "All statuses",
+      "eventType": "Event type",
+      "recipient": "Recipient",
+      "filter": "Filter",
+      "event": "Event",
+      "language": "Language",
+      "status": "Status",
+      "attempts": "Attempts",
+      "nextAttempt": "Next attempt",
+      "error": "Error",
+      "retry": "Retry",
+      "empty": "No email records"
+    },
     "backToSite": "Back to website",
     "generateProforma": "Generate proforma invoice",
     "createQuotation": "Create quotation",
@@ -785,6 +808,7 @@ export default {
       "open_tickets": "Open tickets"
     }
   },
+  "alerts": { "success": "Done", "error": "Something went wrong", "warning": "Please review", "info": "Information", "confirmTitle": "Are you sure?", "confirm": "Confirm", "cancel": "Cancel", "loading": "Please wait…", "genericError": "We could not complete this action. Please try again." },
   "notify": {
     "OrderCreated": { "title": "New order", "body": "Order {order} was created." },
     "OrderStatusChanged": { "title": "Order updated", "body": "Order {order} is now {status}." },

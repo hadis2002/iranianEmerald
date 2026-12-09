@@ -73,9 +73,35 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "Iranian Emerald <noreply@example.com>"
+    smtp_reply_to: str = ""
+    smtp_allow_from_alias: bool = False
     smtp_tls: bool = True
     resend_api_key: str = ""
     admin_notify_email: str = "admin@damghan.com"
+    email_default_language: Literal["en", "fa"] = "en"
+    ip_geolocation_enabled: bool = True
+    ip_geolocation_provider: Literal["local", "ipwhois"] = "local"
+    ip_geolocation_db_path: str = "/data/geoip/dbip-country-lite.mmdb"
+    ip_geolocation_external_fallback_enabled: bool = False
+    ip_geolocation_auto_update: bool = True
+    ip_geolocation_update_interval_hours: int = 720
+    ip_geolocation_cdn_header_enabled: bool = True
+    # Development/test only: the browser may report its public IP because
+    # localhost/Docker hide it from the backend. Ignored in production.
+    ip_geolocation_dev_client_ip_header_enabled: bool = True
+    # Hard safety gate for any development override. It stays disabled unless
+    # both this flag and an explicit test IP or browser-reported IP are set.
+    ip_geolocation_allow_development_override: bool = False
+    ip_geolocation_development_ip_override: str = ""
+    ip_geolocation_url: str = "https://ipwho.is/{ip}?fields=success,country_code"
+    trusted_proxy_cidrs: str = "127.0.0.1/32,::1/128"
+    email_outbox_poll_seconds: float = 2.0
+    email_outbox_batch_size: int = 20
+    email_outbox_lease_seconds: int = 90
+    email_outbox_max_attempts: int = 6
+    email_outbox_retry_seconds: str = "60,300,900,3600,21600"
+    email_outbox_sent_retention_days: int = 30
+    email_worker_heartbeat_path: str = "/tmp/email-worker-heartbeat"
     whatsapp_number: str = ""
     bank_name: str = "Bank Melli Iran"
     bank_holder: str = "Negin Sabz Iran"
@@ -92,8 +118,15 @@ class Settings(BaseSettings):
         "app_debug",
         "email_enabled",
         "smtp_tls",
+        "smtp_allow_from_alias",
         "telegram_enabled",
         "sms_enabled",
+        "ip_geolocation_enabled",
+        "ip_geolocation_external_fallback_enabled",
+        "ip_geolocation_auto_update",
+        "ip_geolocation_cdn_header_enabled",
+        "ip_geolocation_dev_client_ip_header_enabled",
+        "ip_geolocation_allow_development_override",
         mode="before",
     )
     @classmethod
@@ -232,6 +265,11 @@ class Settings(BaseSettings):
                 errors.append("SMTP_FROM is required when EMAIL_PROVIDER=smtp")
             elif self.smtp_from_is_local():
                 errors.append("SMTP_FROM must be a real address for SMTP, not a .local tester address")
+            if "gmail.com" in (self.smtp_host or "").lower() and self.smtp_user and from_addr:
+                from email.utils import parseaddr
+                from_email = parseaddr(from_addr)[1].lower()
+                if from_email != self.smtp_user.strip().lower() and not self.smtp_allow_from_alias:
+                    errors.append("Gmail SMTP_FROM must match SMTP_USER unless SMTP_ALLOW_FROM_ALIAS=true for a verified Gmail alias")
         elif provider == "auto":
             if self.elastic_email_ready():
                 pass
@@ -256,6 +294,8 @@ class Settings(BaseSettings):
             host = self.frontend_url.lower()
             if "localhost" in host or "127.0.0.1" in host:
                 errors.append("FRONTEND_URL must not be localhost in production")
+            if host.startswith("http://"):
+                errors.append("FRONTEND_URL must use https in production so email links are not flagged as insecure")
             if self.looks_like_mailpit() or provider == "mailpit":
                 errors.append("Production must use a real SMTP provider or Resend, not Mailpit")
         return errors

@@ -35,3 +35,5 @@ Thumbs.db
 .vscode/
 coverage/
 .cache/
+*.mmdb
+last-successful-update.txt

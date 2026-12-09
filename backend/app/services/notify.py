@@ -11,7 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models import Notification, User, UserRole
-from app.notifications.email import EmailDeliveryError, send_email
+from app.notifications.language import resolve_user_language
+from app.notifications.outbox import enqueue
 from app.notifications.sms import SmsDeliveryError, sms_service
 from app.notifications.telegram import send_telegram
 from app.utils.helpers import dumps
@@ -52,22 +53,8 @@ async def emit(
     notify_admins: bool = False,
     telegram: bool = False,
     data: dict[str, Any] | None = None,
+    idempotency_key: str | None = None,
 ) -> None:
-    try:
-        if user_id:
-            await _create(db, user_id, event, title, body, data)
-        if notify_admins:
-            for admin_id in await _admin_ids(db):
-                if admin_id != user_id:
-                    await _create(db, admin_id, event, title, body, data)
-        await db.commit()
-    except Exception:
-        log.exception("Failed to persist in-app notification for %s", event)
-        try:
-            await db.rollback()
-        except Exception:
-            pass
-
     subject = email_subject or title
     text = email_text or body
 
@@ -80,22 +67,51 @@ async def emit(
         except Exception:
             log.exception("Failed to resolve notification recipient for event=%s", event)
 
-    async def _deliver() -> None:
+    try:
+        if user_id:
+            await _create(db, user_id, event, title, body, data)
+        if notify_admins:
+            for admin_id in await _admin_ids(db):
+                if admin_id != user_id:
+                    await _create(db, admin_id, event, title, body, data)
+        if user_email and not user_phone:
+            recipient = await db.scalar(select(User).where(User.id == user_id)) if user_id else None
+            language = await resolve_user_language(db, recipient)
+            await enqueue(
+                db, event=event, recipient=user_email, user_id=user_id, language=language,
+                data=data, idempotency_key=idempotency_key,
+            )
+        if notify_admins and settings.admin_notify_email and settings.admin_notify_email != user_email:
+            admin_recipient = await db.scalar(select(User).where(User.email == settings.admin_notify_email.lower()))
+            admin_language = await resolve_user_language(db, admin_recipient)
+            await enqueue(
+                db, event=event, recipient=settings.admin_notify_email,
+                user_id=admin_recipient.id if admin_recipient else None,
+                language=admin_language, data=data,
+                idempotency_key=(
+                    f"admin:{idempotency_key}" if idempotency_key
+                    else f"admin:{event}:{settings.admin_notify_email}:{dumps(data or {})}"
+                ),
+            )
+        await db.commit()
+    except Exception:
+        log.exception("Failed to persist notification/outbox for %s", event)
+        await db.rollback()
+        raise
+
+    async def _deliver_non_email() -> None:
         try:
             if user_phone:
                 await sms_service.send_text(user_phone, text)
-            elif user_email:
-                await send_email(user_email, subject, text)
-            if notify_admins and settings.admin_notify_email and settings.admin_notify_email != user_email:
-                await send_email(settings.admin_notify_email, subject, text)
-        except EmailDeliveryError:
-            log.error("Notification email failed for event=%s", event)
         except SmsDeliveryError:
             log.error("Notification SMS failed for event=%s", event)
         if telegram or notify_admins:
             await send_telegram(f"{subject}\n{text}")
 
     try:
-        asyncio.get_running_loop().create_task(_deliver())
+        if settings.app_env == "test":
+            await _deliver_non_email()
+        else:
+            asyncio.get_running_loop().create_task(_deliver_non_email())
     except RuntimeError:
-        await _deliver()
+        await _deliver_non_email()

@@ -69,6 +69,29 @@ services:
         condition: service_healthy
     volumes:
       - ./backend:/app
+      - geoip_data:/data/geoip
+
+  email-worker:
+    restart: unless-stopped
+    build:
+      context: ./backend
+    command: ["python", "-m", "app.notifications.worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://damghan:damghan@postgres:5432/damghan
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - geoip_data:/data/geoip
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   frontend:
     restart: unless-stopped
@@ -93,3 +116,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  geoip_data:

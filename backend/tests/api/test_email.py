@@ -1,3 +1,4 @@
+from email.utils import parsedate_to_datetime
 from unittest.mock import MagicMock
 
 import pytest
@@ -128,6 +129,25 @@ def test_email_service_uses_smtp_not_elastic_when_provider_smtp(monkeypatch):
     assert isinstance(provider, SmtpProvider)
 
 
+def test_email_service_rejects_header_injection_before_provider_lookup():
+    service = EmailService()
+    with pytest.raises(EmailDeliveryError):
+        service.send_sync("victim@example.com\nBcc: attacker@example.com", "Subject", "Body")
+    with pytest.raises(EmailDeliveryError):
+        service.send_sync("victim@example.com", "Subject\r\nBcc: attacker@example.com", "Body")
+
+
+def test_real_provider_rejects_localhost_links(monkeypatch):
+    class Provider:
+        name = "smtp"
+        def send(self, *_args):
+            raise AssertionError("provider must not be called")
+    service = EmailService()
+    monkeypatch.setattr(service, "provider", lambda: Provider())
+    with pytest.raises(EmailDeliveryError, match="local-only URL"):
+        service.send_sync("valid@example.com", "Reset", "http://localhost:3000/reset")
+
+
 def test_smtp_rejects_mailpit_and_requires_app_password():
     pointed_at_mailpit = _settings(email_enabled=True, email_provider="smtp", smtp_host="host.docker.internal", smtp_port=1025)
     assert pointed_at_mailpit.resolved_email_provider is None
@@ -237,6 +257,104 @@ def test_smtp_provider_sends_without_logging_secrets(monkeypatch):
     client.starttls.assert_called_once()
     client.login.assert_called_once_with("sender@example.com", "app-password")
     client.send_message.assert_called_once()
+
+
+def _capture_smtp_message(monkeypatch):
+    client = MagicMock()
+    smtp_cm = MagicMock()
+    smtp_cm.__enter__.return_value = client
+    smtp_cm.__exit__.return_value = False
+    client.send_message.return_value = {}
+    monkeypatch.setattr("app.notifications.email.smtplib.SMTP", lambda *a, **k: smtp_cm)
+    return client
+
+
+def test_gmail_message_has_standard_headers_and_utf8_alternative(monkeypatch):
+    _enable_real_smtp(monkeypatch, host="smtp.gmail.com")
+    monkeypatch.setattr(settings, "smtp_user", "sweetbaklavashop@gmail.com")
+    monkeypatch.setattr(settings, "smtp_from", "Iranian Emerald <sweetbaklavashop@gmail.com>")
+    client = _capture_smtp_message(monkeypatch)
+    subject = "Iranian Emerald | وضعیت سفارش"
+    SmtpProvider().send(
+        "buyer@example.com",
+        subject,
+        "سفارش شما ثبت شد.\nTracking token: abc",
+        '<!doctype html><html lang="fa" dir="rtl"><body><p>سفارش شما ثبت شد.</p></body></html>',
+    )
+    message = client.send_message.call_args.args[0]
+    assert message.get_content_type() == "multipart/alternative"
+    parts = message.get_payload()
+    assert [part.get_content_type() for part in parts] == ["text/plain", "text/html"]
+    assert all(part.get_content_charset() == "utf-8" for part in parts)
+    assert all(part["MIME-Version"] is None for part in parts)
+    assert "سفارش شما ثبت شد" in parts[0].get_content()
+    assert 'dir="rtl"' in parts[1].get_content()
+    assert str(message["Subject"]) == subject  # EmailMessage encodes the header, not the value
+    assert message["Auto-Submitted"] == "auto-generated"
+    assert message["X-Auto-Response-Suppress"] == "All"
+    assert message["Bcc"] is None
+    # Gmail assigns the Message-ID; the app must not forge an @gmail.com value.
+    assert message["Message-ID"] is None
+
+
+def test_non_gmail_message_id_uses_sender_domain(monkeypatch):
+    _enable_real_smtp(monkeypatch, host="smtp.example.com")
+    client = _capture_smtp_message(monkeypatch)
+    SmtpProvider().send("a@example.com", "Hello", "text", "<p>html</p>")
+    message = client.send_message.call_args.args[0]
+    assert str(message["Message-ID"]).endswith("@example.com>")
+
+
+def test_smtp_message_has_single_well_formed_headers_and_content_language(monkeypatch):
+    _enable_real_smtp(monkeypatch)
+    client = _capture_smtp_message(monkeypatch)
+    SmtpProvider().send(
+        "buyer@example.com",
+        "Iranian Emerald | اطلاعات پیگیری سفارش",
+        "سفارش شما ثبت شد.",
+        '<!doctype html><html lang="fa" dir="rtl"><head><title>اطلاعات سفارش</title></head><body><p>سفارش شما ثبت شد.</p></body></html>',
+    )
+    message = client.send_message.call_args.args[0]
+    for header in ("From", "To", "Subject", "Date", "Message-ID", "Content-Language"):
+        assert len(message.get_all(header) or []) == 1, header
+    assert parsedate_to_datetime(str(message["Date"])).tzinfo is not None
+    # -0000 means "timezone unknown"; a numeric +0000 offset is unambiguous.
+    assert str(message["Date"]).endswith("+0000")
+    assert message["Content-Language"] == "fa"
+    assert message["Auto-Submitted"] == "auto-generated"
+    assert message["Return-Path"] is None
+    parts = message.get_payload()
+    assert [part.get_content_type() for part in parts] == ["text/plain", "text/html"]
+    assert "سفارش شما ثبت شد" in parts[0].get_content()
+    assert "<title>اطلاعات سفارش</title>" in parts[1].get_content()
+
+
+def test_registry_layout_keeps_line_breaks_and_matching_footers():
+    from app.notifications.registry import render_event_email
+
+    subject, text, html = render_event_email(
+        "OrderTracking", "en", {"order": "IR-9", "tracking_token": "tok-1", "tracking_url": "https://shop.example/track"}
+    )
+    assert subject and "IR-9" in text and "IR-9" in html
+    assert "Tracking token: tok-1\nTrack your order" in text
+    assert "Tracking token: tok-1<br>Track your order" in html
+    assert "automated email" in text.lower() and "automated email" in html.lower()
+    assert "©" in text and "©" in html
+
+    fa_subject, fa_text, fa_html = render_event_email("OrderTracking", "fa", {"order": "IR-9", "tracking_token": "tok-1", "tracking_url": "https://shop.example/track"})
+    assert fa_subject and "©" in fa_text and "©" in fa_html
+    assert "ایمیل خودکار" in fa_text and "ایمیل خودکار" in fa_html
+
+
+def test_otp_and_reset_emails_explain_why_they_were_sent():
+    from app.notifications.templates import render_otp_email, render_password_reset
+
+    _, otp_text, otp_html = render_otp_email("123456", "fa")
+    assert "ایمیل امنیتی خودکار" in otp_text and "ایمیل امنیتی خودکار" in otp_html
+    for locale in ("en", "fa", "ar", "tr"):
+        _, reset_text, reset_html = render_password_reset("https://shop.example/reset", locale)
+        assert "automated" in reset_text.lower() or "خودکار" in reset_text or "تلقائية" in reset_text or "otomatik" in reset_text
+        assert 'dir="' in reset_html
 
 
 def test_resend_provider_posts_api(monkeypatch):

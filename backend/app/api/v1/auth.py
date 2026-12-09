@@ -12,6 +12,7 @@ from app.models import OtpChallenge, RefreshToken, User
 from app.notifications.email import EmailDeliveryError, email_service
 from app.notifications.sms import SmsDeliveryError, sms_service
 from app.notifications.templates import render_otp_email
+from app.notifications.language import otp_language_choice, persist_authenticated_language, resolve_auth_language
 from app.utils.cache import cache_delete, cache_get, cache_set
 from sqlalchemy import select
 from app.schemas.common import ChangePasswordIn, ForgotPasswordIn, LoginIn, OtpCompleteProfileIn, OtpRequestIn, OtpVerifyIn, PendingIdentityIn, ProfileUpdateIn, RegisterIn, ResetPasswordIn, TokenOut
@@ -47,6 +48,14 @@ def _pending_identity_key(token: str) -> str:
     return f"auth:pending-identity:{token}"
 
 
+def _otp_language_key(destination: str) -> str:
+    return f"auth:email-language:{sha256(destination)}"
+
+
+def _otp_challenge_language_key(challenge_id: str) -> str:
+    return f"auth:email-language:challenge:{challenge_id}"
+
+
 def _set_refresh(response: Response, token: str) -> None:
     response.set_cookie("refresh_token", token, max_age=settings.refresh_token_days * 86400, **COOKIE_KW)
 
@@ -67,6 +76,11 @@ async def login(payload: LoginIn, request: Request, response: Response, db: DbSe
         request.client.host if request.client else "unknown",
         request.headers.get("user-agent"),
     )
+    user = await db.scalar(select(User).where(User.email == normalize_email(str(payload.email))))
+    if user:
+        language, source, country = await resolve_auth_language(db, user.email, request)
+        await persist_authenticated_language(db, user, language, source, country)
+        await db.commit()
     _set_refresh(response, tokens.refresh_token)
     return tokens
 
@@ -82,6 +96,20 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
     await enforce_rate_limit(f"otp:ip:{ip}:{payload.purpose}", 20, window=600)
     await enforce_rate_limit(f"otp:destination:{destination}:{payload.purpose}", 5, window=3600)
     await enforce_rate_limit(f"otp:cooldown:{destination}:{payload.purpose}", 1, window=60)
+    email_language, language_source, detected_country = "en", "default", None
+    if payload.channel == "email":
+        resolved = await resolve_auth_language(db, destination, request)
+        cached_language = loads(await cache_get(_otp_language_key(destination)), {})
+        email_language, language_source, detected_country = otp_language_choice(resolved, cached_language)
+        # Refresh the cache whenever this request produced a real answer. A
+        # cached value is only a fallback for a failed lookup, so a new IP (for
+        # example after switching VPN) always wins on the next OTP request.
+        if language_source in {"manual", "automatic"}:
+            await cache_set(
+                _otp_language_key(destination),
+                dumps({"language": email_language, "source": language_source, "country": detected_country}),
+                ttl=600,
+            )
     code = f"{secrets.randbelow(1_000_000):06d}"
     ttl = 120 if payload.channel == "phone" else 600
     challenge = OtpChallenge(
@@ -94,6 +122,12 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
     )
     db.add(challenge)
     await db.commit()
+    if payload.channel == "email":
+        await cache_set(
+            _otp_challenge_language_key(challenge.id),
+            dumps({"language": email_language, "source": language_source, "country": detected_country}),
+            ttl=ttl,
+        )
     delivered = False
     development_code: str | None = None
     try:
@@ -102,7 +136,7 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
             delivered = result.accepted
             development_code = result.development_code
         else:
-            subject, text, html = render_otp_email(code, payload.locale, expires_minutes=ttl // 60)
+            subject, text, html = render_otp_email(code, email_language, expires_minutes=ttl // 60)
             delivered = await email_service.send(destination, subject, text, html)
     except (EmailDeliveryError, SmsDeliveryError):
         delivered = False
@@ -133,9 +167,13 @@ async def verify_otp(payload: OtpVerifyIn, request: Request, response: Response,
         await db.commit()
         raise UnauthorizedError("Verification code is incorrect", code="otp_invalid")
     challenge.consumed_at = now
+    language_meta = (
+        loads(await cache_get(_otp_challenge_language_key(challenge.id)), {})
+        or loads(await cache_get(_otp_language_key(challenge.destination)), {})
+    ) if challenge.channel == "email" else {}
     if challenge.purpose == "link_identity":
         pending_token = secrets.token_urlsafe(32)
-        identity = {"channel": challenge.channel, "destination": challenge.destination}
+        identity = {"channel": challenge.channel, "destination": challenge.destination, **language_meta}
         await cache_set(_pending_identity_key(pending_token), dumps(identity), ttl=600)
         await db.commit()
         return {"status": "identity_verified", "pending_token": pending_token, "identity": identity}
@@ -149,6 +187,14 @@ async def verify_otp(payload: OtpVerifyIn, request: Request, response: Response,
             user.is_email_verified = True
         else:
             user.is_phone_verified = True
+        if challenge.channel == "email":
+            await persist_authenticated_language(
+                db,
+                user,
+                language_meta.get("language", "en"),
+                language_meta.get("source", "default"),
+                language_meta.get("country"),
+            )
         tokens = await auth_service.issue_tokens(
             db,
             user,
@@ -160,7 +206,7 @@ async def verify_otp(payload: OtpVerifyIn, request: Request, response: Response,
         return {"status": "authenticated", "tokens": tokens}
     registration_token = secrets.token_urlsafe(32)
     pending_token = secrets.token_urlsafe(32)
-    identity = {"channel": challenge.channel, "destination": challenge.destination}
+    identity = {"channel": challenge.channel, "destination": challenge.destination, **language_meta}
     await cache_set(_registration_key(registration_token), dumps(identity), ttl=600)
     await cache_set(_pending_identity_key(pending_token), dumps(identity), ttl=600)
     await db.commit()
@@ -195,6 +241,14 @@ async def complete_otp_profile(payload: OtpCompleteProfileIn, request: Request, 
     )
     db.add(user)
     await db.flush()
+    if channel == "email":
+        await persist_authenticated_language(
+            db,
+            user,
+            identity.get("language", "en"),
+            identity.get("source", "default"),
+            identity.get("country"),
+        )
     tokens = await auth_service.issue_tokens(db, user, ip=request.client.host if request.client else None, user_agent=request.headers.get("user-agent"))
     await db.commit()
     await cache_delete(_registration_key(payload.registration_token))
@@ -215,6 +269,13 @@ async def link_pending_identity(payload: PendingIdentityIn, user: CurrentUser, d
         raise ConflictError("This sign-in method belongs to another account. Contact support for a reviewed recovery.", code="identity_conflict")
     if channel == "email":
         user.email, user.is_email_verified = destination, True
+        await persist_authenticated_language(
+            db,
+            user,
+            identity.get("language", "en"),
+            identity.get("source", "default"),
+            identity.get("country"),
+        )
     else:
         user.phone, user.is_phone_verified = destination, True
     user.auth_provider = "linked"
@@ -288,7 +349,7 @@ async def change_password(payload: ChangePasswordIn, user: CurrentUser, db: DbSe
 @router.post("/forgot-password")
 async def forgot_password(payload: ForgotPasswordIn, request: Request, db: DbSession):
     await enforce_rate_limit(f"ip:{request.client.host if request.client else 'x'}:forgot", settings.auth_rate_limit_per_minute)
-    result = await auth_service.request_password_reset(db, str(payload.email), payload.ttl_seconds)
+    result = await auth_service.request_password_reset(db, str(payload.email), payload.ttl_seconds, request=request)
     data: dict[str, object] = {
         "message": "If an account exists with this email, a password reset link has been sent.",
         "code": "ok",
@@ -391,6 +452,11 @@ async def google_callback(
                 ip=request.client.host if request.client else None,
                 user_agent=request.headers.get("user-agent"),
             )
+        authenticated_user = await db.scalar(select(User).where(User.email == str(profile["email"]).strip().lower()))
+        if authenticated_user:
+            language, source, country = await resolve_auth_language(db, authenticated_user.email, request)
+            await persist_authenticated_language(db, authenticated_user, language, source, country)
+            await db.commit()
         exchange_code = secrets.token_urlsafe(32)
         await google_oauth.store_exchange_payload(
             exchange_code,

@@ -63,7 +63,7 @@ async def create_retail_order(db: AsyncSession, payload: CheckoutIn, user_id: st
                 ),
             )
         )
-    await db.commit()
+    await db.flush()
     await db.refresh(order)
     await emit(
         db,

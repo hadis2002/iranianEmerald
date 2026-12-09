@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 
 UTC = timezone.utc
 
-from sqlalchemy import Date, DateTime, String, Boolean, Text, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy import Date, DateTime, String, Boolean, Text, ForeignKey, Integer, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -99,6 +99,9 @@ class UserPreference(Base):
     user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
     interface_locale: Mapped[str] = mapped_column(String(8), default="fa")
     message_locale: Mapped[str] = mapped_column(String(8), default="fa")
+    email_language: Mapped[str] = mapped_column(String(8), default="en")
+    email_language_source: Mapped[str] = mapped_column(String(16), default="default")
+    detected_country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
     email_transactional: Mapped[bool] = mapped_column(Boolean, default=True)
     in_app_transactional: Mapped[bool] = mapped_column(Boolean, default=True)
     marketing_email: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -152,3 +155,36 @@ class Notification(Base):
     data_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class EmailOutbox(Base):
+    __tablename__ = "email_outbox"
+    __table_args__ = (
+        UniqueConstraint("idempotency_key", name="uq_email_outbox_idempotency_key"),
+        Index("ix_email_outbox_claim", "status", "next_attempt_at", "priority"),
+        Index("ix_email_outbox_recipient_created", "recipient", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    event_type: Mapped[str] = mapped_column(String(80), index=True)
+    recipient: Mapped[str] = mapped_column(String(255), index=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id"), nullable=True, index=True)
+    language: Mapped[str] = mapped_column(String(8), default="en")
+    template_key: Mapped[str] = mapped_column(String(80))
+    payload_json: Mapped[str] = mapped_column(Text, default="{}")
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    priority: Mapped[int] = mapped_column(Integer, default=100)
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=6)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128))
+    provider_message_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    locked_by: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    lock_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

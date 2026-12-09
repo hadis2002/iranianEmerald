@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from sqlalchemy import func, select
 
 from app.deps import CurrentUser, DbSession
 from app.exceptions import BadRequestError, NotFoundError
 from app.models import Address, Order, PaymentTransaction, UserPreference
-from app.schemas.common import AddressIn, PreferencesIn
+from app.schemas.common import AddressIn, EmailLanguagePreferenceIn, PreferencesIn
+from app.notifications.language import country_for_request, get_preference, language_for_country
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -147,3 +148,48 @@ async def update_preferences(payload: PreferencesIn, user: CurrentUser, db: DbSe
     user.locale = payload.interface_locale
     await db.commit()
     return payload
+
+
+@router.get("/email-preferences")
+async def email_preferences(user: CurrentUser, db: DbSession):
+    eligible = bool(user.email and (user.is_email_verified or user.google_sub))
+    if not eligible:
+        return {"eligible": False}
+    row = await get_preference(db, user.id, create=True)
+    await db.commit()
+    return {
+        "eligible": True,
+        "email_language": row.email_language if row.email_language_source == "manual" and row.email_language in {"fa", "en"} else "auto",
+        "email_language_source": row.email_language_source,
+    }
+
+
+@router.put("/email-preferences")
+async def update_email_preferences(payload: EmailLanguagePreferenceIn, request: Request, user: CurrentUser, db: DbSession):
+    if not user.email or not (user.is_email_verified or user.google_sub):
+        raise BadRequestError("Email preferences are unavailable", code="email_preferences_unavailable")
+    row = await get_preference(db, user.id, create=True)
+    country = None
+    if payload.email_language == "auto":
+        country = await country_for_request(request)
+        if country:
+            row.email_language = language_for_country(country)
+            row.email_language_source = "automatic"
+            row.detected_country_code = country
+        else:
+            # Keep the last successful automatic value, if one exists. A
+            # former manual value must not survive after opting back into Auto.
+            if row.email_language_source != "automatic" or row.email_language not in {"fa", "en"}:
+                row.email_language = "en"
+                row.email_language_source = "default"
+                row.detected_country_code = None
+    else:
+        row.email_language = payload.email_language
+        row.email_language_source = "manual"
+    await db.commit()
+    return {
+        "eligible": True,
+        "email_language": row.email_language if row.email_language_source == "manual" else "auto",
+        "email_language_source": row.email_language_source,
+        "detected_country_code": row.detected_country_code,
+    }

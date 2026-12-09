@@ -23,3 +23,4 @@ google-auth==2.38.0
 requests==2.32.3
 faker==37.1.0
 python-dateutil==2.9.0.post0
+maxminddb==2.7.0

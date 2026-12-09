@@ -1,4 +1,4 @@
-export type ToastKind = "ok" | "err"
+export type ToastKind = "ok" | "err" | "warn" | "info"
 
 export function useToast() {
   const toast = useState<{ message: string; kind: ToastKind } | null>("app-toast", () => null)

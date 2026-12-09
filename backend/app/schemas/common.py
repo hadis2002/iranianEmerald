@@ -179,6 +179,10 @@ class PreferencesIn(APIModel):
     cart_reminders: bool = False
 
 
+class EmailLanguagePreferenceIn(APIModel):
+    email_language: Literal["auto", "fa", "en"]
+
+
 class CartItemIn(APIModel):
     product_slug: str = "damghan-baklava"
     packaging_code: str

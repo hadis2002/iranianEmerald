@@ -34,6 +34,11 @@ _EXTRA_COLUMNS = {
         "google_sub": "VARCHAR(255)",
         "auth_provider": "VARCHAR(32) DEFAULT 'password'",
     },
+    "user_preferences": {
+        "email_language": "VARCHAR(8) DEFAULT 'en' NOT NULL",
+        "email_language_source": "VARCHAR(16) DEFAULT 'default' NOT NULL",
+        "detected_country_code": "VARCHAR(2)",
+    },
     "wholesale_requests": {
         "province": "VARCHAR(120)",
         "address_line": "TEXT",

@@ -515,7 +515,14 @@ export default {
     }
   },
   "account": {
-    "fullName": "نام و نام خانوادگی"
+    "fullName": "نام و نام خانوادگی",
+    "emailPreferences": {
+      "title": "تنظیمات ایمیل",
+      "description": "زبان ایمیل‌ها را خودکار یا به‌صورت دستی انتخاب کنید.",
+      "label": "زبان دریافت ایمیل‌ها",
+      "auto": "خودکار (پیش‌فرض)",
+      "saving": "در حال ذخیره…"
+    }
   },
   "b2b": {
     "orderBasis": "مبنای سفارش",
@@ -665,6 +672,20 @@ export default {
   },
   "loading": "در حال آماده‌سازی…",
   "admin": {
+    "emailOutbox": {
+      "allStatuses": "همه وضعیت‌ها",
+      "eventType": "نوع رویداد",
+      "recipient": "گیرنده",
+      "filter": "فیلتر",
+      "event": "رویداد",
+      "language": "زبان",
+      "status": "وضعیت",
+      "attempts": "تلاش‌ها",
+      "nextAttempt": "تلاش بعدی",
+      "error": "خطا",
+      "retry": "تلاش مجدد",
+      "empty": "ایمیلی ثبت نشده است"
+    },
     "backToSite": "بازگشت به وبسایت",
     "generateProforma": "صدور پیش‌فاکتور",
     "createQuotation": "ثبت قیمت پیشنهادی",
@@ -795,6 +816,7 @@ export default {
       "open_tickets": "تیکت‌های باز"
     }
   },
+  "alerts": { "success": "انجام شد", "error": "خطایی رخ داد", "warning": "نیازمند توجه", "info": "اطلاع‌رسانی", "confirmTitle": "آیا مطمئن هستید؟", "confirm": "تأیید", "cancel": "انصراف", "loading": "لطفاً صبر کنید…", "genericError": "انجام این عملیات ممکن نشد. دوباره تلاش کنید." },
   "notify": {
     "OrderCreated": { "title": "سفارش جدید", "body": "سفارش {order} ثبت شد." },
     "OrderStatusChanged": { "title": "به‌روزرسانی سفارش", "body": "سفارش {order} اکنون {status} است." },

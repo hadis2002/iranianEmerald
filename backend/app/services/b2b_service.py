@@ -77,7 +77,7 @@ async def create_wholesale_request(db: AsyncSession, payload: WholesaleRequestIn
         status=RequestStatus.SUBMITTED.value,
     )
     db.add(request)
-    await db.commit()
+    await db.flush()
     await db.refresh(request)
     await emit(
         db,
@@ -121,7 +121,7 @@ async def create_export_request(db: AsyncSession, payload: ExportRequestIn, user
         status=RequestStatus.SUBMITTED.value,
     )
     db.add(request)
-    await db.commit()
+    await db.flush()
     await db.refresh(request)
     await emit(
         db,
@@ -168,7 +168,7 @@ async def create_wholesale_quote(db: AsyncSession, request_id: str, payload: Quo
         )
     )
     request.status = RequestStatus.AWAITING_CUSTOMER.value
-    await db.commit()
+    await db.flush()
     await db.refresh(quote)
     await emit(
         db,
@@ -215,7 +215,7 @@ async def create_export_quote(db: AsyncSession, request_id: str, payload: QuoteC
         )
     )
     request.status = RequestStatus.AWAITING_CUSTOMER.value
-    await db.commit()
+    await db.flush()
     await db.refresh(quote)
     await emit(
         db,
@@ -254,7 +254,6 @@ async def add_quote_version(db: AsyncSession, quote: WholesaleQuote | ExportQuot
     quote.status = QuoteStatus.SENT.value
     quote.currency = payload.currency
     number = quote.quote_number
-    await db.commit()
     await emit(
         db,
         "ProformaInvoiceCreated",
@@ -268,7 +267,6 @@ async def add_quote_version(db: AsyncSession, quote: WholesaleQuote | ExportQuot
 async def request_revision(db: AsyncSession, quote: WholesaleQuote | ExportQuote, message: str) -> None:
     _ensure_open(quote)
     quote.status = QuoteStatus.REVISION_REQUESTED.value
-    await db.commit()
     await emit(
         db,
         "WholesaleRequestStatusChanged" if isinstance(quote, WholesaleQuote) else "ExportRequestStatusChanged",
@@ -276,7 +274,8 @@ async def request_revision(db: AsyncSession, quote: WholesaleQuote | ExportQuote
         title="Revision requested",
         body=message,
         notify_admins=True,
-        data={"quote": quote.quote_number},
+        data={"quote": quote.quote_number, "version": quote.current_version, "status": quote.status},
+        idempotency_key=f"quote-revision:{quote.id}:{quote.current_version or 0}",
     )
 
 
@@ -333,7 +332,7 @@ async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | Expor
     request.converted_order_id = order.id
     request.status = RequestStatus.INVOICED.value
     await _create_final_invoice(db, request, version, order, kind)
-    await db.commit()
+    await db.flush()
     await db.refresh(order)
     await emit(
         db,
@@ -508,7 +507,7 @@ async def update_request_status(db: AsyncSession, item: WholesaleRequest | Expor
     if payload.admin_notes is not None:
         item.admin_notes = payload.admin_notes
     kind = "wholesale" if isinstance(item, WholesaleRequest) else "export"
-    await db.commit()
+    await db.flush()
     await db.refresh(item)
     await emit(
         db,
@@ -658,7 +657,7 @@ async def generate_proforma(
     )
     db.add(invoice)
     item.status = RequestStatus.AWAITING_CUSTOMER.value
-    await db.commit()
+    await db.flush()
     await db.refresh(invoice)
     await emit(
         db,

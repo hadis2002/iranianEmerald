@@ -1,6 +1,3 @@
-/** Default retail shipping applied once at cart validation and checkout (see `quote_cart`). */
-export const RETAIL_DEFAULT_SHIPPING_CODE = "iran-standard"
-
 export type CartLine = {
   product_slug: string
   packaging_code: string
@@ -36,6 +33,7 @@ function readPersistedCart(): CartLine[] {
 }
 
 type CartStore = {
+  revision?: number
   items: ReturnType<typeof shallowRef<CartLine[]>>
   quote: ReturnType<typeof shallowRef<any>>
   loading: ReturnType<typeof ref<boolean>>
@@ -123,25 +121,28 @@ function createCartApi(store: CartStore) {
   }
 
   async function refresh(shipping_code?: string, country = "IR") {
+    const revision = store.revision = (store.revision ?? 0) + 1
     if (!store.items.value.length) {
+      store.loading.value = false
       store.quote.value = null
       return
     }
     store.loading.value = true
     try {
-      store.quote.value = await apiRequest("/api/v1/cart/validate", {
+      const result = await apiRequest("/api/v1/cart/validate", {
         method: "POST",
         body: {
           items: store.items.value,
-          shipping_code: shipping_code ?? RETAIL_DEFAULT_SHIPPING_CODE,
+          shipping_code,
           country,
           channel: "retail",
         },
       })
+      if (revision === store.revision) store.quote.value = result
     } catch {
-      store.quote.value = null
+      if (revision === store.revision) store.quote.value = null
     } finally {
-      store.loading.value = false
+      if (revision === store.revision) store.loading.value = false
     }
   }
 

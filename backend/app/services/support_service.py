@@ -1,15 +1,18 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
-from app.exceptions import ForbiddenError, NotFoundError
-from app.models import FAQ, Ticket, TicketMessage, User
+from app.exceptions import ForbiddenError
+from app.models import FAQ, Order, Ticket, TicketMessage, User
 from app.schemas.common import TicketCreateIn
 from app.services.notify import emit
-from app.utils.helpers import dumps, generate_number, loads, localized
+from app.utils.helpers import generate_number, loads, localized
 
 
 async def create_ticket(db: AsyncSession, payload: TicketCreateIn, user: User | None) -> Ticket:
+    if payload.order_id:
+        order = await db.get(Order, payload.order_id)
+        if not user or not order or order.user_id != user.id:
+            raise ForbiddenError()
     ticket = Ticket(
         ticket_number=generate_number("TK"),
         user_id=user.id if user else None,

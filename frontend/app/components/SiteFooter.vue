@@ -2,19 +2,8 @@
 
 const { t } = useI18n()
 
-const { user, loadMe } = useAuth()
-
+const { user } = useAuth()
 const year = new Date().getFullYear()
-
-
-
-onMounted(() => {
-
-  loadMe()
-
-})
-
-
 
 const isLoggedIn = computed(() => !!user.value)
 
@@ -56,6 +45,7 @@ const isLoggedIn = computed(() => !!user.value)
 
             <li><NuxtLinkLocale to="/" class="site-footer__link">{{ t("nav.home") }}</NuxtLinkLocale></li>
 
+            <li><NuxtLinkLocale to="/terms" class="site-footer__link">{{ t("commerce.terms") }}</NuxtLinkLocale></li>
             <li><NuxtLinkLocale to="/about" class="site-footer__link">{{ t("nav.about") }}</NuxtLinkLocale></li>
 
             <li><NuxtLinkLocale to="/articles" class="site-footer__link">{{ t("nav.articles") }}</NuxtLinkLocale></li>
@@ -80,7 +70,7 @@ const isLoggedIn = computed(() => !!user.value)
 
             <li><NuxtLinkLocale to="/cart" class="site-footer__link">{{ t("nav.cart") }}</NuxtLinkLocale></li>
 
-            <li v-if="isLoggedIn">
+            <li>
               <NuxtLinkLocale to="/track-order" class="site-footer__link">{{ t("nav.track") }}</NuxtLinkLocale>
             </li>
 

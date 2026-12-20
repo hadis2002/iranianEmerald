@@ -134,6 +134,7 @@ async function changePassword() {
               <label>{{ locale === 'fa' ? 'تاریخ تولد' : 'Birth date' }}<input v-model="form.birth_date" class="field" type="date" /></label>
               <div class="form-action wide"><button class="btn btn-primary" :disabled="saving">{{ saving ? c.saving : c.save }}</button></div>
             </form>
+            <BusinessProfile />
           </section>
 
           <section id="account-addresses" class="account-card">

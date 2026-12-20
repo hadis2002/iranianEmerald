@@ -1,22 +1,18 @@
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
-from datetime import timedelta
-
-from app.exceptions import BadRequestError, ForbiddenError, NotFoundError
+from app.exceptions import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.models import (
+    AuditLog,
     ExportQuote,
     ExportQuoteVersion,
     ExportRequest,
     Order,
     OrderItem,
-    OrderStatus,
+    Packaging,
     ProformaInvoice,
     QuoteStatus,
     RequestStatus,
@@ -24,36 +20,59 @@ from app.models import (
     WholesaleQuoteVersion,
     WholesaleRequest,
 )
-from app.schemas.common import ExportRequestIn, ProformaCreateIn, QuoteCreateIn, RequestStatusIn, WholesaleRequestIn
+from app.schemas.common import (
+    ExportRequestIn,
+    QuoteCreateIn,
+    RequestStatusIn,
+    WholesaleRequestIn,
+)
+from app.services.contracts import initial_contract
 from app.services.notify import emit
-from app.services.pricing_service import current_retail_price, get_packaging, get_product, validate_item_rules
-from app.utils.helpers import dumps, generate_number, money, price_for_weight, random_token
-
-
-def _quote_total(unit_price: Decimal, weight_g: int, quantity: int, discount: Decimal, shipping: Decimal, extra: Decimal) -> Decimal:
-    line = price_for_weight(money(unit_price), weight_g, quantity)
-    return money(line - money(discount) + money(shipping) + money(extra))
+from app.services.pricing_service import (
+    current_retail_price,
+    get_packaging,
+    get_product,
+    validate_item_rules,
+)
+from app.services.publications import check_market
+from app.services.sales import Sale, check_total, snapshot, utc
+from app.utils.helpers import (
+    dumps,
+    generate_number,
+    loads,
+    money,
+    price_for_weight,
+    random_token,
+)
 
 
 def _measure_for_pack(payload, pack) -> tuple[int, int, str]:
-    basis = getattr(payload, "order_basis", "weight") or "weight"
-    weight_g = int(payload.weight_g or 0)
-    quantity = int(payload.quantity or 1)
-    if basis == "quantity":
-        if weight_g <= 0:
-            weight_g = pack.min_weight_g
-        validate_item_rules(pack, weight_g, quantity, basis="quantity")
-    else:
-        validate_item_rules(pack, weight_g, quantity, basis="weight")
-    return weight_g, quantity, basis
+    weight = payload.weight_g or pack.min_weight_g
+    validate_item_rules(pack, weight, payload.quantity)
+    return weight, payload.quantity, payload.order_basis
+
+
+def request_sale(item):
+    return Sale(getattr(item, "channel", "export"), item.country)
 
 
 async def create_wholesale_request(db: AsyncSession, payload: WholesaleRequestIn, user_id: str | None) -> WholesaleRequest:
     product = await get_product(db, payload.product_slug)
-    pack = await get_packaging(db, payload.packaging_code, "wholesale")
+    sale = Sale(payload.channel, payload.country)
+    await sale.check_open(db)
+    if not sale.review:
+        raise BadRequestError("Use direct checkout")
+    if sale.contract and not user_id:
+        raise ForbiddenError("A customer account is required for contracts")
+    pack = await get_packaging(db, payload.packaging_code, sale.packaging_channel)
     weight_g, quantity, basis = _measure_for_pack(payload, pack)
+    if sale.channel == "retail" and payload.business:
+        raise BadRequestError("Business details are not requested for retail")
+    await check_market(db, sale, weight_g * quantity)
     request = WholesaleRequest(
-        request_number=generate_number("WS"),
+        details_json=payload.business.model_dump_json() if payload.business else None,
+        channel=sale.channel,
+        request_number=generate_number("WS" if sale.channel == "wholesale" else "RT"),
         user_id=user_id,
         access_token=random_token(24),
         name=payload.name,
@@ -94,9 +113,14 @@ async def create_wholesale_request(db: AsyncSession, payload: WholesaleRequestIn
 
 async def create_export_request(db: AsyncSession, payload: ExportRequestIn, user_id: str | None) -> ExportRequest:
     product = await get_product(db, payload.product_slug)
+    await Sale("export", payload.country).check_open(db)
+    if not user_id:
+        raise ForbiddenError("A customer account is required for contracts")
     pack = await get_packaging(db, payload.packaging_code, "export")
     weight_g, quantity, basis = _measure_for_pack(payload, pack)
+    await check_market(db, Sale("export", payload.country), weight_g * quantity)
     request = ExportRequest(
+        details_json=payload.business.model_dump_json() if payload.business else None,
         request_number=generate_number("EX"),
         user_id=user_id,
         access_token=random_token(24),
@@ -136,135 +160,119 @@ async def create_export_request(db: AsyncSession, payload: ExportRequestIn, user
     return request
 
 
-async def create_wholesale_quote(db: AsyncSession, request_id: str, payload: QuoteCreateIn, admin_id: str) -> WholesaleQuote:
-    request = await db.scalar(select(WholesaleRequest).where(WholesaleRequest.id == request_id))
-    if not request:
-        raise NotFoundError("Wholesale request not found")
-    total = _quote_total(payload.unit_price, request.weight_g, request.quantity, payload.discount, payload.shipping, payload.additional_costs)
-    quote = WholesaleQuote(
-        quote_number=generate_number("WQ"),
-        request_id=request.id,
-        user_id=request.user_id,
-        access_token=random_token(24),
-        current_version=1,
-        status=QuoteStatus.SENT.value,
-        currency=payload.currency,
-    )
-    db.add(quote)
+async def _issue(db: AsyncSession, request_model, request_id: str, payload: QuoteCreateIn,
+                 admin_id: str, expected_quote=None, *, revise=False):
+    item = await db.scalar(select(request_model).where(request_model.id == request_id)
+                           .with_for_update().execution_options(populate_existing=True))
+    if not item:
+        raise NotFoundError("Request not found")
+    if item.converted_order_id or item.status not in {"submitted", "under_review", "awaiting_customer", "quoted"}:
+        raise BadRequestError("Request is not open")
+    sale = request_sale(item)
+    await sale.check_open(db)
+    if not payload.reviewed:
+        raise BadRequestError("Confirm production, delivery and regulatory review")
+    if payload.currency and payload.currency != sale.currency:
+        raise BadRequestError("Currency does not match destination")
+    if sale.contract:
+        if not (payload.incoterm and payload.named_place and payload.terms):
+            raise BadRequestError("Named delivery place and contract terms required")
+    elif payload.incoterm or payload.named_place:
+        raise BadRequestError("Incoterms unavailable for this sale")
+    if payload.additional_costs and not payload.notes:
+        raise BadRequestError("Explain additional charges")
+    now = datetime.now(UTC)
+    expiry = utc(payload.expiry) if payload.expiry else now + timedelta(days=payload.valid_days)
+    if expiry <= now:
+        raise BadRequestError("Expiry must be in the future")
+    product = await get_product(db)
+    pack = await db.get(Packaging, item.packaging_id)
+    if not pack or product.id != item.product_id or not pack.is_active or sale.packaging_channel not in loads(pack.allowed_channels_json, []):
+        raise BadRequestError("Product or packaging unavailable")
+    validate_item_rules(pack, item.weight_g, item.quantity)
+    template_version = await check_market(db, sale, item.weight_g * item.quantity)
+    unit = payload.unit_price
+    if unit is None:
+        unit = (await current_retail_price(db, item.product_id, sale.currency, sale.channel)).amount
+    subtotal = price_for_weight(unit, item.weight_g, item.quantity, payload.packaging_cost)
+    total = money(subtotal + payload.shipping + payload.additional_costs)
+    check_total(total, sale.currency)
+
+    export = sale.channel == "export"
+    model, version_model = (ExportQuote, ExportQuoteVersion) if export else (WholesaleQuote, WholesaleQuoteVersion)
+    quote = await db.scalar(select(model).where(model.request_id == item.id).order_by(model.created_at.desc())
+                            .limit(1).with_for_update().execution_options(populate_existing=True))
+    if expected_quote and (not quote or quote.id != expected_quote):
+        raise BadRequestError("Quote is no longer current")
+    if quote:
+        if not revise or quote.status not in {"sent", "viewed", "revision_requested", "expired"}:
+            raise BadRequestError("Use the existing quote revision workflow")
+        quote.current_version += 1
+        quote.status = "sent"
+        quote.currency = sale.currency
+    else:
+        quote = model(quote_number=generate_number("EQ" if export else "WQ"), request_id=item.id,
+                      user_id=item.user_id, access_token=random_token(24), current_version=1,
+                      status="sent", currency=sale.currency)
+        db.add(quote)
     await db.flush()
-    db.add(
-        WholesaleQuoteVersion(
-            quote_id=quote.id,
-            version=1,
-            unit_price=money(payload.unit_price),
-            discount=money(payload.discount),
-            shipping=money(payload.shipping),
-            additional_costs=money(payload.additional_costs),
-            total=total,
-            expiry=payload.expiry,
-            notes=payload.notes,
-            terms=payload.terms,
-            created_by=admin_id,
-        )
+    version = quote.current_version
+    db.add(version_model(quote_id=quote.id, version=version, unit_price=unit, shipping=payload.shipping,
+                         additional_costs=payload.additional_costs, total=total, expiry=expiry,
+                         notes=payload.notes, terms=payload.terms, created_by=admin_id))
+    base = f"PF-{quote.quote_number}"
+    previous = await db.scalar(select(ProformaInvoice).where(
+        ProformaInvoice.quote_id == quote.id, ProformaInvoice.status == "issued"
+    ).with_for_update())
+    if previous:
+        previous.status = "superseded"
+        base = previous.base_number
+    details = {"template_version": template_version, "incoterm": payload.incoterm, "named_place": payload.named_place,
+               "terms": payload.terms, "seller": (await snapshot(db, sale))["seller"]}
+    customer = {key: getattr(item, key) for key in ("company", "email", "phone", "country", "province", "city", "address_line")}
+    customer["name"] = item.contact_name if export else item.name
+    invoice = ProformaInvoice(
+        number=base if version == 1 else f"{base}-V{version}", base_number=base, version=version,
+        kind=sale.channel, request_id=item.id, quote_id=quote.id, user_id=item.user_id,
+        customer_json=dumps(customer), details_json=dumps(details),
+        items_json=dumps([{"title": product.slug, "packaging_code": pack.code,
+                           "packaging_extra": str(payload.packaging_cost), "weight_g": item.weight_g,
+                           "weight_kg": str(Decimal(item.weight_g) / 1000), "quantity": item.quantity,
+                           "unit_price": str(unit)}]),
+        unit_price=unit, shipping=payload.shipping, additional_costs=payload.additional_costs,
+        subtotal=subtotal, total=total, currency=sale.currency, valid_until=expiry,
+        status="issued", notes=payload.notes,
     )
-    request.status = RequestStatus.AWAITING_CUSTOMER.value
+    db.add(invoice)
+    item.status = "awaiting_customer"
+    db.add(AuditLog(actor_id=admin_id, action="proforma.issue", entity_type="quote",
+                    entity_id=quote.id, after_json=dumps({"version": version, "number": invoice.number})))
     await db.flush()
-    await db.refresh(quote)
-    await emit(
-        db,
-        "WholesaleQuoted",
-        user_id=request.user_id,
-        user_email=request.email,
-        title="Wholesale quotation ready",
-        body=f"Quotation {quote.quote_number} is ready for request {request.request_number}.",
-        notify_admins=False,
-        data={"quote": quote.quote_number, "request": request.request_number},
-    )
-    return quote
+    await emit(db, "ProformaInvoiceCreated", user_id=item.user_id, user_email=item.email,
+               title="Proforma invoice issued", body=invoice.number,
+               data={"proforma": invoice.number, "request_id": item.id},
+               idempotency_key=f"proforma:{invoice.id}")
+    return quote, invoice
 
 
-async def create_export_quote(db: AsyncSession, request_id: str, payload: QuoteCreateIn, admin_id: str) -> ExportQuote:
-    request = await db.scalar(select(ExportRequest).where(ExportRequest.id == request_id))
-    if not request:
-        raise NotFoundError("Export request not found")
-    total = _quote_total(payload.unit_price, request.weight_g, request.quantity, payload.discount, payload.shipping, payload.additional_costs)
-    quote = ExportQuote(
-        quote_number=generate_number("EQ"),
-        request_id=request.id,
-        user_id=request.user_id,
-        access_token=random_token(24),
-        current_version=1,
-        status=QuoteStatus.SENT.value,
-        currency=payload.currency,
-    )
-    db.add(quote)
-    await db.flush()
-    db.add(
-        ExportQuoteVersion(
-            quote_id=quote.id,
-            version=1,
-            unit_price=money(payload.unit_price),
-            discount=money(payload.discount),
-            shipping=money(payload.shipping),
-            additional_costs=money(payload.additional_costs),
-            total=total,
-            expiry=payload.expiry,
-            notes=payload.notes,
-            terms=payload.terms,
-            created_by=admin_id,
-        )
-    )
-    request.status = RequestStatus.AWAITING_CUSTOMER.value
-    await db.flush()
-    await db.refresh(quote)
-    await emit(
-        db,
-        "ExportQuoted",
-        user_id=request.user_id,
-        user_email=request.email,
-        title="Export quotation ready",
-        body=f"Quotation {quote.quote_number} is ready for request {request.request_number}.",
-        data={"quote": quote.quote_number, "request": request.request_number},
-    )
-    return quote
+async def create_wholesale_quote(db, request_id, payload, admin_id):
+    return (await _issue(db, WholesaleRequest, request_id, payload, admin_id))[0]
 
 
-async def add_quote_version(db: AsyncSession, quote: WholesaleQuote | ExportQuote, payload: QuoteCreateIn, admin_id: str, request_weight: int, request_qty: int) -> None:
-    if quote.status in {QuoteStatus.ACCEPTED.value, QuoteStatus.CANCELLED.value, QuoteStatus.EXPIRED.value}:
-        raise BadRequestError("This quote can no longer be revised")
-    next_version = quote.current_version + 1
-    total = _quote_total(payload.unit_price, request_weight, request_qty, payload.discount, payload.shipping, payload.additional_costs)
-    model = WholesaleQuoteVersion if isinstance(quote, WholesaleQuote) else ExportQuoteVersion
-    db.add(
-        model(
-            quote_id=quote.id,
-            version=next_version,
-            unit_price=money(payload.unit_price),
-            discount=money(payload.discount),
-            shipping=money(payload.shipping),
-            additional_costs=money(payload.additional_costs),
-            total=total,
-            expiry=payload.expiry,
-            notes=payload.notes,
-            terms=payload.terms,
-            created_by=admin_id,
-        )
-    )
-    quote.current_version = next_version
-    quote.status = QuoteStatus.SENT.value
-    quote.currency = payload.currency
-    number = quote.quote_number
-    await emit(
-        db,
-        "ProformaInvoiceCreated",
-        user_id=quote.user_id,
-        title="Updated quotation",
-        body=f"Quote {number} was revised to version {next_version}.",
-        data={"quote": number, "version": next_version},
-    )
+async def create_export_quote(db, request_id, payload, admin_id):
+    return (await _issue(db, ExportRequest, request_id, payload, admin_id))[0]
+
+
+async def add_quote_version(db, quote, payload, admin_id):
+    await _issue(db, type(quote.request), quote.request_id, payload, admin_id, quote.id, revise=True)
+
+
+async def generate_proforma(db, item, payload, admin_id, kind):
+    return (await _issue(db, type(item), item.id, payload, admin_id, revise=True))[1]
 
 
 async def request_revision(db: AsyncSession, quote: WholesaleQuote | ExportQuote, message: str) -> None:
+    await db.refresh(quote, attribute_names=["status"], with_for_update=True)
     _ensure_open(quote)
     quote.status = QuoteStatus.REVISION_REQUESTED.value
     await emit(
@@ -279,23 +287,47 @@ async def request_revision(db: AsyncSession, quote: WholesaleQuote | ExportQuote
     )
 
 
-async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | ExportQuote, kind: str) -> Order:
+async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | ExportQuote, expected_version: int, terms_version: int) -> Order:
+    request = quote.request
+    await db.refresh(request, with_for_update=True)
+    await db.refresh(quote, attribute_names=["status", "current_version"], with_for_update=True)
     _ensure_open(quote)
+    if quote.current_version != expected_version:
+        raise ConflictError("Quote changed. Review the latest version")
+    if request.converted_order_id or request.status != "awaiting_customer":
+        raise BadRequestError("Request is not open")
+    sale = request_sale(request)
+    await sale.check_open(db)
     version = _current_version(quote)
-    if version.expiry and version.expiry.replace(tzinfo=UTC) < datetime.now(UTC):
-        quote.status = QuoteStatus.EXPIRED.value
+    pf = await db.scalar(select(ProformaInvoice).where(
+        ProformaInvoice.quote_id == quote.id, ProformaInvoice.version == quote.current_version,
+        ProformaInvoice.status == "issued").with_for_update())
+    if not pf or version.version != pf.version or pf.total != version.total or pf.currency != sale.currency:
+        raise BadRequestError("Current proforma required")
+    if not pf.valid_until or utc(pf.valid_until) <= datetime.now(UTC):
+        quote.status = pf.status = "expired"
         await db.commit()
         raise BadRequestError("This quote has expired")
-    request = quote.request
-    quote.status = QuoteStatus.ACCEPTED.value
-    request.status = RequestStatus.CONVERTED.value
-    channel = "wholesale" if kind == "wholesale" else "export"
+    pf.status = "accepted"
+    quote.status = "accepted"
+    channel = sale.channel
+    trade = await snapshot(db, sale)
+    trade.update(loads(pf.details_json, {}))
+    trade["consent"] = await check_market(db, sale, request.weight_g * request.quantity, terms_version)
+    trade["proforma_until"] = utc(pf.valid_until).isoformat()
+    trade["business"] = loads(request.details_json, {})
+    trade.update(proforma=pf.number, proforma_id=pf.id, additional_costs=str(pf.additional_costs),
+                 version=pf.version, contract_status="draft" if sale.contract else None)
+    if sale.contract:
+        trade["contract"] = initial_contract(pf, trade)
+    line = loads(pf.items_json, [])[0]
     order = Order(
         order_number=generate_number("DMG"),
         tracking_token=random_token(24),
         user_id=quote.user_id,
         channel=channel,
-        status=OrderStatus.PENDING_CONFIRMATION.value,
+        trade_json=dumps(trade),
+        status="awaiting_contract" if sale.contract else "pending_confirmation",
         guest_email=request.email,
         customer_json=dumps(
             {
@@ -305,8 +337,8 @@ async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | Expor
                 "phone": request.phone,
             }
         ),
-        address_json=dumps({"country": request.country, "city": request.city, "line1": request.destination, "phone": request.phone, "full_name": request.company}),
-        subtotal=money(version.total) - money(version.shipping),
+        address_json=dumps({"country": request.country, "city": request.city, "province": request.province, "line1": request.address_line or request.destination, "phone": request.phone, "full_name": request.company}),
+        subtotal=pf.subtotal,
         shipping_cost=version.shipping,
         discount=version.discount,
         total=version.total,
@@ -324,14 +356,13 @@ async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | Expor
             weight_g=request.weight_g,
             quantity=request.quantity,
             unit_price_per_kg=version.unit_price,
-            packaging_extra=Decimal("0"),
-            line_total=version.total,
-            product_snapshot_json=dumps({"channel": channel, "quote": quote.quote_number, "version": version.version}),
+            packaging_extra=Decimal(line["packaging_extra"]),
+            line_total=pf.subtotal,
+            product_snapshot_json=dumps({**line, "channel": channel, "quote": quote.quote_number, "version": version.version}),
         )
     )
     request.converted_order_id = order.id
-    request.status = RequestStatus.INVOICED.value
-    await _create_final_invoice(db, request, version, order, kind)
+    request.status = RequestStatus.CONVERTED.value
     await db.flush()
     await db.refresh(order)
     await emit(
@@ -348,7 +379,13 @@ async def accept_quote_and_order(db: AsyncSession, quote: WholesaleQuote | Expor
 
 
 async def decline_quote(db: AsyncSession, quote: WholesaleQuote | ExportQuote) -> WholesaleQuote | ExportQuote:
+    await db.refresh(quote.request, with_for_update=True)
+    await db.refresh(quote, attribute_names=["status"], with_for_update=True)
     _ensure_open(quote)
+    pf = await db.scalar(select(ProformaInvoice).where(
+        ProformaInvoice.quote_id == quote.id, ProformaInvoice.status == "issued").with_for_update())
+    if pf:
+        pf.status = "rejected"
     quote.status = QuoteStatus.REJECTED.value
     if quote.request:
         quote.request.status = RequestStatus.CUSTOMER_DECLINED.value
@@ -357,57 +394,8 @@ async def decline_quote(db: AsyncSession, quote: WholesaleQuote | ExportQuote) -
     return quote
 
 
-async def _create_final_invoice(db: AsyncSession, request, version, order: Order, kind: str) -> ProformaInvoice:
-    year = datetime.now(UTC).year
-    count = len((await db.scalars(select(ProformaInvoice).where(ProformaInvoice.base_number.like(f"INV-{year}-%")))).all()) + 1
-    number = f"INV-{year}-{count:03d}"
-    invoice = ProformaInvoice(
-        number=number,
-        base_number=number,
-        version=1,
-        kind=kind,
-        request_id=request.id,
-        quote_id=getattr(version, "quote_id", None) or getattr(order, "quote_id", None),
-        user_id=request.user_id,
-        customer_json=dumps(
-            {
-                "name": getattr(request, "name", None) or getattr(request, "contact_name", ""),
-                "company": request.company,
-                "email": request.email,
-                "phone": request.phone,
-                "country": request.country,
-                "province": getattr(request, "province", None),
-                "city": request.city,
-                "address_line": getattr(request, "address_line", None),
-            }
-        ),
-        items_json=dumps(
-            [
-                {
-                    "title": "Damghan Baklava",
-                    "order_basis": getattr(request, "order_basis", "weight"),
-                    "weight_kg": request.weight_g / 1000,
-                    "quantity": request.quantity,
-                    "unit_price": str(version.unit_price),
-                }
-            ]
-        ),
-        unit_price=version.unit_price,
-        shipping=version.shipping,
-        discount=version.discount,
-        additional_costs=version.additional_costs,
-        subtotal=money(version.total) - money(version.shipping) + money(version.discount),
-        total=version.total,
-        currency=order.currency,
-        status="final",
-        notes=version.notes,
-    )
-    db.add(invoice)
-    return invoice
-
-
-def _ensure_open(quote: WholesaleQuote | ExportQuote) -> None:
-    if quote.status in {QuoteStatus.ACCEPTED.value, QuoteStatus.CANCELLED.value, QuoteStatus.REJECTED.value, QuoteStatus.EXPIRED.value}:
+def _ensure_open(quote):
+    if quote.status not in {"sent", "viewed"}:
         raise BadRequestError("Quote is no longer active")
 
 
@@ -423,6 +411,7 @@ def serialize_quote(quote: WholesaleQuote | ExportQuote, include_token: bool = F
     data = {
         "id": quote.id,
         "quote_number": quote.quote_number,
+        "request_id": quote.request_id,
         "status": quote.status,
         "currency": quote.currency,
         "current_version": quote.current_version,
@@ -462,7 +451,7 @@ def serialize_quote(quote: WholesaleQuote | ExportQuote, include_token: bool = F
 def can_access(record, user, token: str | None) -> None:
     if token and getattr(record, "access_token", None) == token:
         return
-    if user and (user.role == "admin" or record.user_id == user.id or getattr(record, "email", None) == user.email):
+    if user and (user.role == "admin" or record.user_id == user.id):
         return
     raise ForbiddenError("You cannot access this record")
 
@@ -471,7 +460,8 @@ def serialize_request(item: WholesaleRequest | ExportRequest, include_token: boo
     data = {
         "id": item.id,
         "request_number": item.request_number,
-        "kind": "wholesale" if isinstance(item, WholesaleRequest) else "export",
+        "kind": getattr(item, "channel", "export"),
+        "business": loads(item.details_json, {}),
         "name": getattr(item, "name", None) or getattr(item, "contact_name", ""),
         "company": item.company,
         "email": item.email,
@@ -487,9 +477,9 @@ def serialize_request(item: WholesaleRequest | ExportRequest, include_token: boo
         "destination": item.destination,
         "status": item.status,
         "notes": getattr(item, "notes", None) or getattr(item, "additional_requirements", None),
-        "admin_notes": getattr(item, "admin_notes", None),
+
         "converted_order_id": getattr(item, "converted_order_id", None),
-        "currency": getattr(item, "currency", "IRR"),
+        "currency": getattr(item, "currency", "IRR" if item.country == "IR" else "USD"),
         "created_at": item.created_at.isoformat() if item.created_at else None,
     }
     if include_token:
@@ -501,7 +491,8 @@ ALLOWED_REQUEST_STATUSES = {item.value for item in RequestStatus}
 
 
 async def update_request_status(db: AsyncSession, item: WholesaleRequest | ExportRequest, payload: RequestStatusIn) -> WholesaleRequest | ExportRequest:
-    if payload.status not in ALLOWED_REQUEST_STATUSES:
+    await db.refresh(item, with_for_update=True)
+    if item.converted_order_id or item.status not in {"submitted", "under_review", "info_requested"} or payload.status not in {"under_review", "info_requested", "rejected", "cancelled"}:
         raise BadRequestError("Invalid status", details={"field": "status"})
     item.status = payload.status
     if payload.admin_notes is not None:
@@ -527,6 +518,8 @@ def serialize_proforma(row: ProformaInvoice) -> dict:
     return {
         "id": row.id,
         "number": row.number,
+        "order_id": row.order_id,
+        "details": loads(row.details_json, {}),
         "base_number": row.base_number,
         "version": row.version,
         "kind": row.kind,
@@ -546,126 +539,3 @@ def serialize_proforma(row: ProformaInvoice) -> dict:
         "notes": row.notes,
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
-
-
-async def generate_proforma(
-    db: AsyncSession,
-    item: WholesaleRequest | ExportRequest,
-    payload: ProformaCreateIn,
-    admin_id: str,
-    kind: str,
-) -> ProformaInvoice:
-    unit_price = payload.unit_price
-    if unit_price is None:
-        price = await current_retail_price(db, item.product_id)
-        unit_price = money(price.amount)
-    quote_payload = QuoteCreateIn(
-        unit_price=unit_price,
-        shipping=payload.shipping,
-        discount=payload.discount,
-        additional_costs=payload.additional_costs,
-        currency=payload.currency or getattr(item, "currency", "IRR"),
-        notes=payload.notes,
-    )
-    if kind == "wholesale":
-        existing_quote = await db.scalar(select(WholesaleQuote).where(WholesaleQuote.request_id == item.id).order_by(WholesaleQuote.created_at.desc()))
-        if existing_quote:
-            existing_quote = await db.scalar(
-                select(WholesaleQuote).options(selectinload(WholesaleQuote.versions), selectinload(WholesaleQuote.request)).where(WholesaleQuote.id == existing_quote.id)
-            )
-            await add_quote_version(db, existing_quote, quote_payload, admin_id, item.weight_g, item.quantity)
-            quote = existing_quote
-        else:
-            quote = await create_wholesale_quote(db, item.id, quote_payload, admin_id)
-    else:
-        existing_quote = await db.scalar(select(ExportQuote).where(ExportQuote.request_id == item.id).order_by(ExportQuote.created_at.desc()))
-        if existing_quote:
-            existing_quote = await db.scalar(
-                select(ExportQuote).options(selectinload(ExportQuote.versions), selectinload(ExportQuote.request)).where(ExportQuote.id == existing_quote.id)
-            )
-            await add_quote_version(db, existing_quote, quote_payload, admin_id, item.weight_g, item.quantity)
-            quote = existing_quote
-        else:
-            quote = await create_export_quote(db, item.id, quote_payload, admin_id)
-
-    latest = (
-        await db.scalars(
-            select(ProformaInvoice)
-            .where(ProformaInvoice.request_id == item.id, ProformaInvoice.kind == kind)
-            .order_by(ProformaInvoice.version.desc())
-        )
-    ).first()
-    year = datetime.now(UTC).year
-    if latest:
-        for old in (
-            await db.scalars(select(ProformaInvoice).where(ProformaInvoice.base_number == latest.base_number, ProformaInvoice.status == "issued"))
-        ).all():
-            old.status = "superseded"
-        version = latest.version + 1
-        base = latest.base_number
-        number = f"{base}-V{version}"
-    else:
-        count = len((await db.scalars(select(ProformaInvoice).where(ProformaInvoice.base_number.like(f"PF-{year}-%")))).all()) + 1
-        base = f"PF-{year}-{count:03d}"
-        version = 1
-        number = base
-
-    total = _quote_total(unit_price, item.weight_g, item.quantity, payload.discount, payload.shipping, payload.additional_costs)
-    subtotal = money(total - money(payload.shipping) + money(payload.discount))
-    invoice = ProformaInvoice(
-        number=number,
-        base_number=base,
-        version=version,
-        kind=kind,
-        request_id=item.id,
-        quote_id=quote.id,
-        user_id=item.user_id,
-        customer_json=dumps(
-            {
-                "name": getattr(item, "name", None) or getattr(item, "contact_name", ""),
-                "company": item.company,
-                "email": item.email,
-                "phone": item.phone,
-                "country": item.country,
-                "province": getattr(item, "province", None),
-                "city": item.city,
-                "address_line": getattr(item, "address_line", None),
-            }
-        ),
-        items_json=dumps(
-            [
-                {
-                    "title": "Damghan Baklava",
-                    "weight_g": item.weight_g,
-                    "weight_kg": item.weight_g / 1000,
-                    "quantity": item.quantity,
-                    "order_basis": getattr(item, "order_basis", "weight"),
-                    "unit_price": str(money(unit_price)),
-                }
-            ]
-        ),
-        unit_price=money(unit_price),
-        shipping=money(payload.shipping),
-        discount=money(payload.discount),
-        additional_costs=money(payload.additional_costs),
-        subtotal=subtotal,
-        total=total,
-        currency=quote_payload.currency,
-        valid_until=datetime.now(UTC) + timedelta(days=payload.valid_days),
-        status="issued",
-        notes=payload.notes,
-    )
-    db.add(invoice)
-    item.status = RequestStatus.AWAITING_CUSTOMER.value
-    await db.flush()
-    await db.refresh(invoice)
-    await emit(
-        db,
-        "ProformaInvoiceCreated",
-        user_id=item.user_id,
-        user_email=item.email,
-        title="Proforma invoice issued",
-        body=f"Proforma {invoice.number} is ready for request {item.request_number}.",
-        data={"proforma": invoice.number, "request_id": item.id},
-    )
-    return invoice

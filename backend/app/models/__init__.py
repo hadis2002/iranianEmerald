@@ -7,6 +7,7 @@ from app.models.b2b import (
     WholesaleQuoteVersion,
     WholesaleRequest,
 )
+from app.models.commerce import BusinessProfile, OrderDocument, Publication, RefundRecord
 from app.models.catalog import Packaging, Price, PriceHistory, Product, ShippingMethod
 from app.models.cms import (
     Article,
@@ -34,6 +35,7 @@ from app.models.order import Order, OrderItem, PaymentTransaction
 from app.models.user import Address, AuditLog, EmailOutbox, Notification, OtpChallenge, PasswordReset, RefreshToken, User, UserPreference
 
 __all__ = [
+    "BusinessProfile", "OrderDocument", "Publication", "RefundRecord",
     "Address",
     "Article",
     "ArticleCategory",

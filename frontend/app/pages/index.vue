@@ -23,7 +23,7 @@ useSeoMeta({
   description: () => t("meta.homeDescription"),
   ogTitle: () => t("meta.homeTitle"),
   ogDescription: () => t("meta.homeDescription"),
-  ogImage: "/images/home/hero.jpg",
+  ogImage: "/media/home/hero.jpg.webp",
 })
 
 const siteUrl = useRuntimeConfig().public.siteUrl
@@ -59,7 +59,7 @@ useHead({
 <template>
   <div>
     <section class="relative min-h-[min(88svh,52rem)] overflow-hidden">
-      <img src="/images/home/hero.jpg" :alt="t('brand.product')" class="absolute inset-0 h-full w-full object-cover" />
+      <img src="/media/home/hero.jpg.webp" :alt="t('brand.product')" class="absolute inset-0 h-full w-full object-cover" />
       <div class="absolute inset-0 bg-gradient-to-t from-[#1a1410]/80 via-[#1a1410]/35 to-transparent" />
       <div class="container-page relative z-10 flex min-h-[min(88svh,52rem)] flex-col justify-end pb-12 pt-24 text-cream-50 sm:pb-16 sm:pt-32">
         <p class="section-kicker text-gold-200">{{ loc(hero?.content?.kicker) || t('hero.kicker') }}</p>
@@ -75,7 +75,7 @@ useHead({
     </section>
 
     <section class="container-page grid items-center gap-8 section-y lg:grid-cols-2 lg:gap-12 xl:gap-16">
-      <img src="/images/product/baklava-detail.jpg" :alt="t('brand.product')" class="media-cover rounded-[2rem] shadow-soft" />
+      <img src="/media/product/baklava-detail.jpg.webp" :alt="t('brand.product')" class="media-cover rounded-[2rem] shadow-soft" />
       <div>
         <p class="section-kicker">{{ t('home.featuredKicker') }}</p>
         <h2 class="mt-3 font-display">{{ t('home.featuredTitle') }}</h2>
@@ -101,14 +101,14 @@ useHead({
       <h2 class="font-display">{{ t('home.ingredientsTitle') }}</h2>
       <div class="mt-10 grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
         <article v-for="item in ingredients" :key="item.key" class="overflow-hidden rounded-3xl border" style="border-color: var(--line)">
-          <img :src="`/images/ingredients/${item.key}.jpg`" :alt="loc(item.name) || item.name" class="h-40 w-full object-cover" />
+          <img :src="`/media/ingredients/${item.key}.jpg.webp`" :alt="loc(item.name) || item.name" class="h-40 w-full object-cover" />
           <p class="p-4 font-medium">{{ loc(item.name) || item.name }}</p>
         </article>
       </div>
     </section>
 
     <section class="relative py-[clamp(4rem,8vw,7rem)]">
-      <img src="/images/home/craft.jpg" alt="" class="absolute inset-0 h-full w-full object-cover" />
+      <img src="/media/home/craft.jpg.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
       <div class="absolute inset-0 bg-[#1a1410]/70" />
       <div class="container-page relative text-cream-50">
         <p class="section-kicker">{{ t('home.craftTitle') }}</p>
@@ -122,7 +122,7 @@ useHead({
         <h2 class="mt-3 font-display">{{ t('brand.name') }}</h2>
         <p class="mt-4 text-[var(--muted)]">{{ t('home.heritageBody') }}</p>
       </div>
-      <img src="/images/home/heritage.jpg" alt="" class="media-cover rounded-[2rem]" />
+      <img src="/media/home/heritage.jpg.webp" alt="" class="media-cover rounded-[2rem]" />
     </section>
 
     <section class="bg-[var(--bg-soft)] section-y">
@@ -131,7 +131,7 @@ useHead({
         <p class="mt-3 max-w-xl text-[var(--muted)]">{{ t('home.giftBody') }}</p>
         <div class="mt-10 grid gap-4 min-[600px]:grid-cols-2 lg:grid-cols-3">
           <article v-for="code in ['nowruz', 'gift', 'luxury']" :key="code" class="card overflow-hidden">
-            <img :src="`/images/packaging/${code}.jpg`" alt="" class="h-48 w-full object-cover" />
+            <img :src="`/media/packaging/${code}.jpg.webp`" alt="" class="h-48 w-full object-cover" />
             <p class="p-5 font-display text-2xl">{{ t(`packaging.${code}`) }}</p>
           </article>
         </div>

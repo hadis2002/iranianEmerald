@@ -7,13 +7,12 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models import EmailOutbox
-from app.utils.helpers import dumps, loads
+from app.utils.helpers import dumps
 
 log = logging.getLogger(__name__)
 UTC = timezone.utc

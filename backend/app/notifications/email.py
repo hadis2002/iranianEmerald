@@ -282,7 +282,7 @@ async def send_password_reset_email(
     return await send_email(to, subject, text, html)
 
 
-async def send_order_tracking_email(order, db=None) -> None:
+async def send_order_tracking_email(order, db=None, *, commit=True) -> None:
     to = getattr(order, "guest_email", None)
     number = getattr(order, "order_number", "")
     token = getattr(order, "tracking_token", "")
@@ -302,4 +302,5 @@ async def send_order_tracking_email(order, db=None) -> None:
         data={"order": number, "tracking_token": token, "tracking_url": track_url},
         idempotency_key=f"order-tracking:{getattr(order, 'id', number)}:{token}", priority=50,
     )
-    await db.commit()
+    if commit:
+        await db.commit()

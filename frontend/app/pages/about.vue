@@ -8,7 +8,7 @@ useSeoMeta({ title: () => t("about.title"), description: () => page.value?.body 
 <template>
   <div>
     <section class="relative py-28">
-      <img src="/images/home/heritage.jpg" alt="" class="absolute inset-0 h-full w-full object-cover" />
+      <img src="/media/home/heritage.jpg.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
       <div class="absolute inset-0 bg-[#1a1410]/60" />
       <div class="container-page relative text-cream-50">
         <p class="section-kicker text-gold-200">{{ t('about.kicker') }}</p>

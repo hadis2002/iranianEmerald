@@ -6,6 +6,8 @@ const { user, authStatus, logout } = useAuth()
 const isLoggedIn = computed(() => authStatus.value === "user" && !!user.value)
 const fullName = computed(() => [user.value?.first_name, user.value?.last_name].filter(Boolean).join(" ") || user.value?.email || t("nav.account"))
 const initial = computed(() => String(user.value?.first_name || user.value?.email || "U").trim().charAt(0).toUpperCase())
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
 const menuOpen = ref(false)
 
 function closeMenu() { menuOpen.value = false }
@@ -19,7 +21,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown))
 </script>
 
 <template>
-  <div v-if="authStatus === 'booting'" class="account-trigger account-trigger--loading" aria-hidden="true" />
+  <div v-if="!mounted || authStatus === 'booting'" class="account-trigger account-trigger--loading" aria-hidden="true" />
 
   <div v-else-if="!isLoggedIn" :class="variant === 'drawer' ? 'guest-actions guest-actions--drawer' : 'guest-actions'">
     <NuxtLinkLocale to="/login" class="header-login" data-testid="nav-login">

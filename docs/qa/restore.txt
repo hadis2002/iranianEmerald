@@ -1,0 +1,4 @@
+version_num | restored_orders | restored_documents
+-------------+-----------------+--------------------
+ 0007_sales  |              21 |                 26
+(1 row)

@@ -191,19 +191,22 @@ class CartItemIn(APIModel):
 
 
 class PriceQuoteIn(APIModel):
-    items: list[CartItemIn]
+    items: list[CartItemIn] = Field(min_length=1, max_length=50)
     shipping_code: str | None = None
     country: str = "IR"
     channel: str = "retail"
 
 
 class CheckoutIn(APIModel):
-    items: list[CartItemIn]
+    terms_version: int = Field(default=-1, ge=0)
+    receiving_version: int | None = Field(default=None, ge=0)
+    items: list[CartItemIn] = Field(min_length=1, max_length=50)
     customer: dict[str, Any]
     address: AddressIn
     shipping_code: str
     notes: str | None = None
-    idempotency_key: str | None = None
+    idempotency_key: str | None = Field(default=None, min_length=8, max_length=80)
+    expected_total: Decimal | None = Field(default=None, gt=0)
     guest_email: EmailStr | None = None
 
 
@@ -230,22 +233,27 @@ def _resolve_basis(values: "WholesaleRequestIn | ExportRequestIn") -> None:
             values.weight_g = 0
 
 
+from app.services.publications import Business
+
+
 class WholesaleRequestIn(APIModel):
-    name: str
-    company: str
+    business: Business | None = None
+    channel: Literal["retail", "wholesale"] = "wholesale"
+    name: str = Field(min_length=1, max_length=180)
+    company: str = Field(default="", max_length=180)
     email: EmailStr
     phone: str
     country: str
     province: str = ""
     city: str
     address_line: str = ""
-    buyer_type: str = "distributor"
+    buyer_type: str = Field(default="individual", max_length=64)
     product_slug: str = "damghan-baklava"
     packaging_code: str
     order_basis: Literal["weight", "quantity"] = "weight"
-    weight_g: int | None = None
-    weight_kg: Decimal | None = None
-    quantity: int | None = None
+    weight_g: int | None = Field(default=None, gt=0)
+    weight_kg: Decimal | None = Field(default=None, gt=0, le=100000, decimal_places=3)
+    quantity: int | None = Field(default=None, gt=0)
     destination: str = ""
     delivery_requirements: str | None = None
     desired_delivery_date: str | None = None
@@ -260,6 +268,7 @@ class WholesaleRequestIn(APIModel):
 
 
 class ExportRequestIn(APIModel):
+    business: Business | None = None
     contact_name: str
     company: str
     email: EmailStr
@@ -271,10 +280,10 @@ class ExportRequestIn(APIModel):
     product_slug: str = "damghan-baklava"
     packaging_code: str
     order_basis: Literal["weight", "quantity"] = "weight"
-    weight_g: int | None = None
-    weight_kg: Decimal | None = None
-    quantity: int | None = None
-    currency: str = "USD"
+    weight_g: int | None = Field(default=None, gt=0)
+    weight_kg: Decimal | None = Field(default=None, gt=0, le=100000, decimal_places=3)
+    quantity: int | None = Field(default=None, gt=0)
+    currency: Literal["USD"] = "USD"
     destination: str = ""
     shipping_requirements: str | None = None
     desired_delivery_date: str | None = None
@@ -289,14 +298,28 @@ class ExportRequestIn(APIModel):
 
 
 class QuoteCreateIn(APIModel):
-    unit_price: Decimal
-    discount: Decimal = Decimal("0")
-    shipping: Decimal = Decimal("0")
-    additional_costs: Decimal = Decimal("0")
-    currency: str = "IRR"
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    unit_price: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    discount: Decimal = Field(default=Decimal(0), ge=0, le=0)
+    shipping: Decimal = Field(default=Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    additional_costs: Decimal = Field(default=Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    packaging_cost: Decimal = Field(default=Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    currency: Literal["IRR", "USD"] | None = None
     expiry: datetime | None = None
-    notes: str | None = None
-    terms: str | None = None
+    valid_days: int = Field(default=14, ge=1, le=365)
+    notes: str | None = Field(default=None, max_length=2000)
+    terms: str | None = Field(default=None, max_length=12000)
+    incoterm: Literal["EXW", "FCA", "DAP"] | None = None
+    named_place: str | None = Field(default=None, min_length=2, max_length=250)
+    reviewed: bool = False
+
+
+class PaymentReviewIn(APIModel):
+    action: Literal["approve", "reject"]
+    note: str | None = Field(default=None, max_length=500)
+    received: Decimal | None = Field(default=None, gt=0, max_digits=26, decimal_places=10)
+    confirmations: int = Field(default=0, ge=0)
+    verified: bool = False
 
 
 class RevisionIn(APIModel):
@@ -328,14 +351,8 @@ class RequestStatusIn(APIModel):
     quoted_price: Decimal | None = None
 
 
-class ProformaCreateIn(APIModel):
-    unit_price: Decimal | None = None
-    shipping: Decimal = Decimal("0")
-    discount: Decimal = Decimal("0")
-    additional_costs: Decimal = Decimal("0")
-    currency: str | None = None
-    notes: str | None = None
-    valid_days: int = 14
+class ProformaCreateIn(QuoteCreateIn):
+    unit_price: Decimal | None = Field(default=None, gt=0, max_digits=14, decimal_places=2)
 
 
 class FAQAskIn(APIModel):
@@ -353,21 +370,38 @@ class ContactIn(APIModel):
 
 class StatusIn(APIModel):
     status: str
-    tracking_number: str | None = None
+    tracking_number: str | None = Field(default=None, max_length=80)
+    batch: str | None = Field(default=None, max_length=100)
+    produced_on: date | None = None
+    expires_on: date | None = None
+    clearance_checked: bool = False
+    carrier: str | None = Field(default=None, max_length=180)
+    waybill: str | None = Field(default=None, max_length=120)
+    delivery_date: date | None = None
+    handling: str | None = Field(default=None, max_length=500)
     note: str | None = None
 
 
 class PriceCreateIn(APIModel):
-    amount: Decimal
+    amount: Decimal = Field(gt=0, decimal_places=2, max_digits=14)
     currency: str = "IRR"
     channel: str = "retail"
     effective_from: datetime | None = None
     effective_to: datetime | None = None
-    status: str = "active"
-    note: str | None = None
+    status: Literal["active", "scheduled"] = "active"
+    note: str | None = Field(default=None, max_length=255)
+
+
+class PackageDetails(APIModel):
+    tare_g: int | None = Field(default=None, gt=0, le=100000)
+    dimensions_cm: str = Field(default="", max_length=100)
+    carton_cm: str = Field(default="", max_length=100)
+    units_per_carton: int | None = Field(default=None, gt=0, le=100000)
+    protection: str = Field(default="", max_length=500)
 
 
 class PackagingIn(APIModel):
+    details: PackageDetails | None = None
     code: str | None = None
     title_json: dict[str, str]
     description_json: dict[str, str] = {}
@@ -376,8 +410,17 @@ class PackagingIn(APIModel):
     max_weight_g: int
     min_qty: int = 1
     max_qty: int = 50
-    allowed_channels: list[str]
-    extra_price: Decimal = Decimal("0")
+    allowed_channels: list[Literal["retail", "retail_foreign", "wholesale", "wholesale_foreign", "export"]]
+    extra_price: Decimal = Field(default=Decimal(0), ge=0, decimal_places=2, max_digits=12)
+
+    @model_validator(mode="after")
+    def check_ranges(self):
+        if not (0 < self.min_qty <= self.max_qty and 0 < self.min_weight_g <= self.max_weight_g):
+            raise ValueError("Invalid packaging limits")
+        if self.is_active and not self.allowed_channels:
+            raise ValueError("Select a sales channel")
+        return self
+
     is_active: bool = True
 
 
@@ -386,13 +429,26 @@ class ShippingIn(APIModel):
     title_json: dict[str, str]
     description_json: dict[str, str] = {}
     channel: str = "retail"
-    base_cost: Decimal
-    per_kg_cost: Decimal = Decimal("0")
+    base_cost: Decimal = Field(ge=0, decimal_places=2, max_digits=14)
+    per_kg_cost: Decimal = Field(default=Decimal(0), ge=0, decimal_places=2, max_digits=14)
     currency: str = "IRR"
-    countries: list[str]
-    min_days: int = 1
-    max_days: int = 7
+    countries: list[str] = Field(min_length=1, max_length=250)
+    min_days: int = Field(default=1, ge=0, le=365)
+    max_days: int = Field(default=7, ge=0, le=365)
     is_active: bool = True
+
+    @model_validator(mode="after")
+    def validate_route(self):
+        if self.channel not in {"retail", "wholesale", "export"} or self.currency not in {"IRR", "USD"}:
+            raise ValueError("Invalid channel or currency")
+        if self.max_days < self.min_days:
+            raise ValueError("Inconsistent delivery window")
+        self.countries = list(dict.fromkeys(code.strip().upper() for code in self.countries))
+        if any(c != "*" and not (len(c) == 2 and c.isascii() and c.isalpha()) for c in self.countries):
+            raise ValueError("Destination must be a country code")
+        if self.currency == "IRR" and any(n != n.to_integral_value() for n in (self.base_cost, self.per_kg_cost)):
+            raise ValueError("Use whole rials")
+        return self
 
 
 class ArticleIn(APIModel):
@@ -427,11 +483,27 @@ class PageIn(APIModel):
     is_published: bool = True
 
 
+PRODUCT_IMAGES = [
+    "/images/product/" + filename for filename in (
+        "damghan-baklava-gallery-v1.png", "damghan-baklava-macro-v1.png",
+        "baklava-box.jpg", "baklava-detail.jpg", "baklava-hero.jpg", "baklava-cut.jpg",
+    )
+]
+
+
 class ProductIn(APIModel):
     name_json: dict[str, str]
     description_json: dict[str, str]
-    story_json: dict[str, str] = {}
+    story_json: dict[str, str] | None = None
+    images: list[str] | None = Field(default=None, max_length=4)
     is_active: bool = True
+
+    @field_validator("images")
+    @classmethod
+    def validate_images(cls, images):
+        if images is not None and (len(set(images)) != len(images) or any(image not in PRODUCT_IMAGES for image in images)):
+            raise ValueError("Choose distinct images from the product gallery")
+        return images
 
 
 class CategoryIn(APIModel):

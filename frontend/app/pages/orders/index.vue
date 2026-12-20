@@ -15,6 +15,7 @@ const invoices = ref<any[]>([])
 const quotes = ref<any[]>([])
 const loading = ref(true)
 const loadFailed = ref(false)
+const accepted = reactive<Record<string, number | null>>({})
 const deciding = ref("")
 
 const copyByLocale: Record<string, any> = {
@@ -36,7 +37,7 @@ async function load() {
     ])
     const value = (i: number) => results[i].status === "fulfilled" ? (results[i] as PromiseFulfilledResult<any[]>).value || [] : []
     orders.value = value(0); wholesale.value = value(1); exports.value = value(2); invoices.value = value(3); quotes.value = [...value(4), ...value(5)]
-    loadFailed.value = results.every((result) => result.status === "rejected")
+    loadFailed.value = results.some((result) => result.status === "rejected")
   } finally { loading.value = false }
 }
 
@@ -52,15 +53,29 @@ function imageFor(item: any) { return packagingPhotoSrc(item.items?.[0]?.snapsho
 function isActiveStatus(status: string) { return !["delivered", "cancelled", "rejected", "failed"].includes(status) }
 function needsAction(row: any) { return row.status === "awaiting_customer" }
 
-const rows = computed(() => {
-  const retail = orders.value.map((item) => ({ type: "retail", id: item.id, number: item.order_number, date: item.created_at, status: item.status, amount: item.total, currency: item.currency, payment: item.payments?.[0]?.status, measure: itemCount(item) ? `${itemCount(item)} ${c.value.items}` : "", image: imageFor(item), quote: null, href: `/orders/${item.id}` }))
-  const requests = (items: any[], type: "wholesale" | "export") => items.map((item) => { const quote = quotes.value.find((q) => q.request_id === item.id); return { type, id: item.id, number: item.request_number, date: item.created_at, status: item.status, amount: quote?.current?.total, currency: item.currency || quote?.current?.currency, payment: null, measure: measure(item), image: packagingPhotoSrc(item.packaging_code || "gift"), quote, href: type === "export" ? "/export/quotes" : `/orders?tab=wholesale&request=${item.id}`, decidePath: type } })
+const allRows = computed(() => {
+  const retail = orders.value.map((item) => ({ type: item.channel, id: item.id, number: item.order_number, date: item.created_at, status: item.status, amount: item.total, currency: item.currency, payment: item.payments?.[0]?.status, measure: itemCount(item) ? `${itemCount(item)} ${c.value.items}` : "", image: imageFor(item), quote: null, href: `/orders/${item.id}` }))
+  const requests = (items: any[], type: "wholesale" | "export") => items.map((item) => { const quote = quotes.value.find((q) => q.request_id === item.id); return { type: item.kind || type, id: item.id, number: item.request_number, date: item.created_at, status: item.status, amount: quote?.current?.total, currency: item.currency || quote?.current?.currency, payment: null, measure: measure(item), image: packagingPhotoSrc(item.packaging_code || "gift"), quote, href: type === "export" ? "/export/quotes" : `/orders?tab=wholesale&request=${item.id}`, decidePath: type } })
   const all = [...retail, ...requests(wholesale.value, "wholesale"), ...requests(exports.value, "export")].sort((a, b) => String(b.date).localeCompare(String(a.date)))
-  return tab.value === "all" ? all : all.filter((row) => row.type === tab.value)
+  return all
 })
+const rows = computed(() => tab.value === "all" ? allRows.value : allRows.value.filter(row => row.type === tab.value))
 const stats = computed(() => ({ total: orders.value.length + wholesale.value.length + exports.value.length, active: [...orders.value, ...wholesale.value, ...exports.value].filter((o) => isActiveStatus(o.status)).length, completed: orders.value.filter((o) => o.status === "delivered").length }))
 
-async function decide(quoteId: string, accept: boolean, path = "wholesale") { deciding.value = quoteId; try { await request(`/api/v1/${path}/quotes/${quoteId}/${accept ? "accept" : "decline"}`, { method: "POST" }); await load() } finally { deciding.value = "" } }
+const { show } = useToast()
+async function decide(quoteId: string, accept: boolean, path = "wholesale") {
+  if (deciding.value) return
+  deciding.value = quoteId
+  try {
+    if (accept && accepted[quoteId] == null) { show(t("commerce.agreed"),"err"); return }
+    const current = quotes.value.find(q => q.id === quoteId)
+    await request(`/api/v1/${path}/quotes/${quoteId}/${accept ? "accept" : "decline"}`, {
+      method: "POST", query: {version: String(current.current_version), ...(accept ? {terms_version:String(accepted[quoteId])} : {})}
+    })
+    await load()
+  } catch { show(t("trade.failed"),"err") }
+  finally { deciding.value = "" }
+}
 </script>
 
 <template>
@@ -79,7 +94,7 @@ async function decide(quoteId: string, accept: boolean, path = "wholesale") { de
 
       <nav class="orders-tabs" aria-label="Order filters">
         <button v-for="key in (['all','retail','wholesale','export'] as const)" :key="key" :class="{ 'is-active': tab === key }" @click="tab = key">
-          {{ t(`orders.filter.${key}`) }}<span>{{ key === 'all' ? stats.total : key === 'retail' ? orders.length : key === 'wholesale' ? wholesale.length : exports.length }}</span>
+          {{ t(`orders.filter.${key}`) }}<span>{{ key === 'all' ? stats.total : allRows.filter(row => row.type === key).length }}</span>
         </button>
       </nav>
 
@@ -96,8 +111,10 @@ async function decide(quoteId: string, accept: boolean, path = "wholesale") { de
             <div class="order-card__title"><h2>{{ row.number }}</h2><span class="status-chip" :class="[`is-${row.status}`, { 'is-active': isActiveStatus(row.status) }]">{{ t(`status.${row.status}`, row.status) }}</span></div>
             <p class="order-card__date">{{ c.ordered }} {{ formatDateTime(row.date) }}</p>
             <div class="order-card__facts"><span v-if="row.measure">{{ row.measure }}</span><span v-if="row.payment">{{ c.payment }}: {{ t(`status.${row.payment}`, row.payment) }}</span></div>
-            <div v-if="row.quote && needsAction(row)" class="quote-action">
+            <div v-if="row.quote && needsAction(row) && ['sent', 'viewed'].includes(row.quote.status)" class="quote-action">
               <div><strong>{{ t("orders.quotedReady") }}</strong><p>{{ row.amount ? formatMoney(row.amount, row.currency) : c.noAmount }}</p></div>
+              <NuxtLinkLocale v-for="doc in invoices.filter(i => i.quote_id === row.quote.id && i.status === 'issued')" :key="doc.id" :to="'/invoices/' + doc.id" class="btn btn-ghost">{{ doc.number }}</NuxtLinkLocale>
+              <TermsConsent v-model="accepted[row.quote.id]" />
               <div><button class="btn btn-primary" :disabled="deciding === row.quote.id" @click="decide(row.quote.id, true, row.decidePath)">{{ t("orders.finalizeYes") }}</button><button class="btn btn-ghost" :disabled="deciding === row.quote.id" @click="decide(row.quote.id, false, row.decidePath)">{{ t("orders.finalizeNo") }}</button></div>
             </div>
           </div>
@@ -107,7 +124,7 @@ async function decide(quoteId: string, accept: boolean, path = "wholesale") { de
 
       <section v-if="!loading && invoices.length" class="invoice-section">
         <div class="invoice-section__head"><div><p class="section-kicker">{{ c.invoice }}</p><h2>{{ t("orders.invoices") }}</h2></div></div>
-        <div class="invoice-grid"><article v-for="inv in invoices" :key="inv.id" class="invoice-card card"><div><span class="invoice-card__mark">N</span><div><p>{{ inv.number }}</p><small>{{ formatDateTime(inv.created_at) }}</small></div></div><strong>{{ formatMoney(inv.total, inv.currency) }}</strong><button type="button" @click="typeof window !== 'undefined' && window.print()">{{ c.print }}</button></article></div>
+        <div class="invoice-grid"><article v-for="inv in invoices" :key="inv.id" class="invoice-card card"><div><span class="invoice-card__mark">N</span><div><p>{{ inv.number }}</p><small>{{ formatDateTime(inv.created_at) }}</small></div></div><strong>{{ formatMoney(inv.total, inv.currency) }}</strong><NuxtLinkLocale :to="'/invoices/' + inv.id">{{ c.print }} · {{ inv.status === "final" ? t("trade.invoice") : c.invoice }}</NuxtLinkLocale></article></div>
       </section>
     </div>
   </main>

@@ -30,6 +30,8 @@ async function saveCms() {
 <template>
   <div>
     <h1 class="font-display text-4xl">{{ t('admin.settings') }}</h1>
+    <PublicationEditor />
+    <ReceivingEditor />
     <p v-if="loading" class="mt-4 text-sm text-[var(--muted)]">{{ t('loading') }}</p>
     <div class="mt-6 grid gap-4 md:grid-cols-2">
       <article class="card p-5">
@@ -41,8 +43,8 @@ async function saveCms() {
         <p class="mt-2 text-sm">{{ data.email_enabled ? t('admin.on') : t('admin.off') }}</p>
       </article>
       <article class="card p-5">
-        <h2 class="font-medium">{{ t('admin.zibal') }}</h2>
-        <p class="mt-2 text-sm">{{ t('admin.mockMode') }}: {{ data.zibal_mock ? t('admin.on') : t('admin.off') }}</p>
+        <h2 class="font-medium">{{ t('trade.cryptoTransfer') }}</h2>
+        <p class="mt-2 text-sm">{{ t('admin.configured') }} · {{ data.crypto_enabled ? t('admin.on') : t('admin.off') }}</p>
       </article>
       <article class="card p-5">
         <h2 class="font-medium">{{ t('admin.frontendUrl') }}</h2>

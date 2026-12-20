@@ -1,0 +1,3 @@
+8 simultaneous checkout attempts returned one order and one receipt.
+Changed payload and duplicate receipt on another order both returned 409.
+8 simultaneous approvals returned one invoice number and one final invoice in the buyer account.

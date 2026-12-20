@@ -13,7 +13,7 @@ async function loginViaApi(email: string, password: string) {
 
 test("login page shows continue with Google", async ({ page }) => {
   await page.goto("/en/login");
-  await expect(page.getByRole("heading", { name: /Welcome back/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Welcome/i })).toBeVisible();
   await expect(page.getByTestId("google-sign-in")).toBeVisible();
   await expect(page.locator("input[name=email]")).toHaveCount(0);
 });

@@ -1,10 +1,9 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.deps import DbSession
-from app.exceptions import NotFoundError
 from app.models import Packaging, Product, ShippingMethod
-from app.schemas.common import CartItemIn, PriceQuoteIn
+from app.schemas.common import PriceQuoteIn
 from app.services.pricing_service import get_product, quote_cart
 from app.utils.helpers import loads, localized
 
@@ -61,6 +60,7 @@ async def list_packaging(db: DbSession, channel: str = "retail", locale: str = "
                 "min_qty": pack.min_qty,
                 "max_qty": pack.max_qty,
                 "extra_price": str(pack.extra_price),
+                "details": loads(pack.details_json, {}),
                 "channels": channels,
             }
         )

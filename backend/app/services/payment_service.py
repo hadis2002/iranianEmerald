@@ -1,48 +1,23 @@
 import asyncio
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+import re
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config import settings
-from app.exceptions import BadRequestError, ConflictError, NotFoundError
-from app.models import Order, OrderStatus, PaymentStatus, PaymentTransaction
+from app.exceptions import BadRequestError, ConflictError
+from app.models import AuditLog, Order, OrderStatus, PaymentStatus, PaymentTransaction
 from app.notifications.email import send_order_tracking_email
+from app.services.documents import validate_file
 from app.services.notify import emit
-from app.utils.helpers import dumps, loads, money, random_token
+from app.services.settlement import issue_invoice, locked_order, payable
+from app.utils.helpers import dumps, loads, money, random_token, sha256
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "receipts"
-ALLOWED_RECEIPT = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
-
-
-def validate_receipt_content(filename: str, content: bytes) -> None:
-    """Validate receipt bytes before persisting (shared by checkout and upload endpoints)."""
-    suffix = Path(filename or "receipt.jpg").suffix.lower() or ".jpg"
-    if suffix not in ALLOWED_RECEIPT:
-        raise BadRequestError("Receipt must be an image or PDF", details={"field": "receipt"})
-    if len(content) > settings.max_upload_mb * 1024 * 1024:
-        raise BadRequestError("Receipt is too large", details={"field": "receipt"})
-    if not content:
-        raise BadRequestError("Receipt file is empty", details={"field": "receipt"})
-    if suffix in {".jpg", ".jpeg"} and not content.startswith(b"\xff\xd8"):
-        raise BadRequestError("Receipt must be a valid JPEG image", details={"field": "receipt"})
-    if suffix == ".png" and not content.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise BadRequestError("Receipt must be a valid PNG image", details={"field": "receipt"})
-    if suffix == ".pdf" and not content.startswith(b"%PDF"):
-        raise BadRequestError("Receipt must be a valid PDF", details={"field": "receipt"})
-
-
-def _bank() -> dict:
-    return {
-        "name": settings.bank_name,
-        "holder": settings.bank_holder,
-        "card_number": settings.bank_card_number,
-        "sheba": settings.bank_sheba,
-    }
 
 
 def serialize_payment(tx: PaymentTransaction) -> dict:
@@ -61,14 +36,8 @@ def serialize_payment(tx: PaymentTransaction) -> dict:
 
 
 async def start_payment(db: AsyncSession, order_id: str) -> dict:
-    order = await db.scalar(select(Order).options(selectinload(Order.payments)).where(Order.id == order_id))
-    if not order:
-        raise NotFoundError("Order not found")
-    if order.status == OrderStatus.CANCELLED.value:
-        raise BadRequestError("Cancelled orders cannot be paid")
-    existing = next((p for p in order.payments if p.status == PaymentStatus.SUCCESS.value), None)
-    if existing:
-        raise ConflictError("Order is already paid")
+    order = await locked_order(db, order_id)
+    trade = await payable(db, order, "card_to_card")
     pending = next((p for p in order.payments if p.status in {PaymentStatus.PENDING.value, PaymentStatus.RECEIPT_SUBMITTED.value}), None)
     if pending:
         return {
@@ -76,7 +45,7 @@ async def start_payment(db: AsyncSession, order_id: str) -> dict:
             "pay_url": None,
             "track_id": pending.track_id,
             "transaction_id": pending.id,
-            "bank": _bank(),
+            "bank": trade.get("bank", {}),
             "amount": str(order.total),
             "currency": order.currency,
         }
@@ -97,7 +66,7 @@ async def start_payment(db: AsyncSession, order_id: str) -> dict:
         "pay_url": None,
         "track_id": tx.track_id,
         "transaction_id": tx.id,
-        "bank": _bank(),
+        "bank": trade.get("bank", {}),
         "amount": str(order.total),
         "currency": order.currency,
     }
@@ -111,20 +80,34 @@ async def submit_receipt(
     content: bytes,
     reference: str | None,
     user_id: str | None,
+    paid_on: date | None = None,
+    declared_amount: Decimal | None = None,
 ) -> PaymentTransaction:
-    if order.status in {OrderStatus.CANCELLED.value, OrderStatus.REJECTED.value}:
-        raise BadRequestError("This order cannot accept a receipt")
-    validate_receipt_content(filename, content)
-    suffix = Path(filename or "receipt.jpg").suffix.lower() or ".jpg"
-    tx = next((p for p in (order.payments or []) if p.provider == "card_to_card"), None)
+    order = await locked_order(db, order.id)
+    await payable(db, order, "card_to_card")
+    if (paid_on is None) != (declared_amount is None) or (settings.app_env == "production" and not paid_on):
+        raise BadRequestError("Both transfer date and amount are required")
+    if paid_on and (paid_on > datetime.now(ZoneInfo("Asia/Tehran")).date() or declared_amount != order.total):
+        raise BadRequestError("Check transfer date and amount")
+    await asyncio.to_thread(validate_file, filename, content)
+    suffix = Path(filename).suffix.lower()
+    if any(p.status == "receipt_submitted" for p in order.payments):
+        raise ConflictError("Receipt awaiting review")
+    tx = next((p for p in order.payments if p.provider == "card_to_card" and p.status == "pending"), None)
     if not tx:
-        started = await start_payment(db, order.id)
-        tx = await db.scalar(select(PaymentTransaction).where(PaymentTransaction.id == started["transaction_id"]))
-    if tx.status == PaymentStatus.SUCCESS.value:
-        raise ConflictError("Payment is already approved")
+        tx = PaymentTransaction(order_id=order.id, provider="card_to_card", track_id=random_token(16),
+                                amount=order.total, currency=order.currency)
+        db.add(tx)
+    if reference:
+        if not re.fullmatch(r"[a-zA-Z0-9-]{4,80}", reference):
+            raise BadRequestError("Invalid reference")
+        tx.proof_key = sha256("bank:" + reference.upper())
+        await flush_proof(db)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     stored = UPLOAD_DIR / f"{order.id}_{random_token(8)}{suffix}"
     await asyncio.to_thread(stored.write_bytes, content)
+    tx.raw_request = dumps({"method": "card_to_card", "paid_on": paid_on.isoformat() if paid_on else None,
+                            "declared_amount": str(declared_amount) if declared_amount else None})
     tx.receipt_path = str(stored)
     tx.receipt_name = Path(filename).name[:180]
     tx.ref_number = reference
@@ -147,13 +130,39 @@ async def submit_receipt(
     return tx
 
 
-async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id: str, note: str | None = None) -> Order:
-    order = await db.scalar(select(Order).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
-    if not order:
-        raise NotFoundError("Order not found")
-    tx = next((p for p in order.payments if p.receipt_path), None)
-    if not tx or not tx.receipt_path:
-        raise BadRequestError("No receipt to review")
+async def flush_proof(db):
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise ConflictError("Payment reference unavailable") from exc
+
+
+async def review_receipt(db: AsyncSession, order_id: str, review, admin_id: str) -> Order:
+    order = await locked_order(db, order_id)
+    action, note = review.action, review.note
+    tx = next((p for p in order.payments if p.status == "receipt_submitted"), None)
+    if not tx:
+        if action == "approve" and any(p.status == "success" for p in order.payments):
+            return order
+        raise BadRequestError("No payment awaiting review")
+    trade = await payable(db, order, tx.provider)
+    if tx.amount != order.total or tx.currency != order.currency:
+        raise BadRequestError("Payment mismatch")
+    if tx.provider == "card_to_card" and not tx.receipt_path:
+        raise BadRequestError("Receipt required")
+    expected = order.total
+    if tx.provider == "crypto":
+        expected = Decimal(trade["crypto"]["amount"])
+        if action == "approve" and review.confirmations < trade["crypto"]["confirmations"]:
+            raise BadRequestError("Insufficient confirmations")
+    if action == "approve" and (not review.verified or review.received != expected):
+        raise BadRequestError("Verify actual receipt of the full amount")
+    if action == "reject" and not (note or "").strip():
+        raise BadRequestError("Reason required")
+    tx.raw_verify = review.model_dump_json()
+    db.add(AuditLog(actor_id=admin_id, entity_type="payment", entity_id=tx.id,
+                    action=f"payment.{action}", after_json=tx.raw_verify))
     if action == "approve":
         tx.status = PaymentStatus.SUCCESS.value
         tx.verified_at = datetime.now(UTC)
@@ -161,6 +170,8 @@ async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id:
         tx.reviewed_at = datetime.now(UTC)
         tx.review_note = note
         order.status = OrderStatus.CONFIRMED.value
+        issue_invoice(db, order, tx, trade)
+        await send_order_tracking_email(order, db, commit=False)
         event = "PaymentSucceeded"
         title = "Payment approved"
         body = f"Payment for {order.order_number} was approved."
@@ -187,8 +198,6 @@ async def review_receipt(db: AsyncSession, order_id: str, action: str, admin_id:
         data={"order": order.order_number, "status": tx.status, "transaction_id": tx.id},
         idempotency_key=f"payment-review:{tx.id}:{tx.status}",
     )
-    if action == "approve":
-        await send_order_tracking_email(order, db)
     return order
 
 

@@ -1,3 +1,4 @@
+import { signInCustomer } from "./helpers/auth"
 import { expect, test } from "@playwright/test";
 
 const paths = [
@@ -54,11 +55,9 @@ test("mobile menu opens at 375", async ({ page }) => {
 test("admin dashboard usable at 320", async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/en/login");
-  await page.locator("input[name=email]").fill("admin@damghan.com");
-  await page.locator("input[name=password]").fill("AdminPass123!");
-  await page.locator("main form").getByRole("button", { name: /Sign in/i }).click();
-  await page.waitForURL(/admin/, { timeout: 20000, waitUntil: "commit" });
+  await signInCustomer(page, "admin@damghan.com", "AdminPass123!")
+  await page.goto("/en/admin")
+  await expect(page.locator("h1")).toBeVisible()
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra).toBeLessThanOrEqual(2);
   await page.locator("button").filter({ hasText: "☰" }).first().click();
@@ -67,11 +66,9 @@ test("admin dashboard usable at 320", async ({ page }) => {
 
 test("admin dashboard usable at 1024", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/en/login");
-  await page.locator("input[name=email]").fill("admin@damghan.com");
-  await page.locator("input[name=password]").fill("AdminPass123!");
-  await page.locator("main form").getByRole("button", { name: /Sign in/i }).click();
-  await page.waitForURL(/admin/, { timeout: 20000, waitUntil: "commit" });
+  await signInCustomer(page, "admin@damghan.com", "AdminPass123!")
+  await page.goto("/en/admin")
+  await expect(page.locator("h1")).toBeVisible()
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra).toBeLessThanOrEqual(2);
   await expect(page.getByRole("link", { name: /^Orders$/i }).first()).toBeVisible();

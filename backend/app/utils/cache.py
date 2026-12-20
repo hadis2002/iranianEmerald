@@ -50,7 +50,7 @@ async def get_redis() -> Any:
     if _redis is None:
         import redis.asyncio as redis
 
-        _redis = redis.from_url(settings.redis_url, decode_responses=True)
+        _redis = redis.from_url(settings.redis_url, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
     return _redis
 
 
@@ -82,9 +82,9 @@ async def enforce_rate_limit(key: str, limit: int, window: int = 60) -> None:
     if client is None:
         memory_store.hit(key, limit, window)
         return
-    count = await client.incr(key)
-    if count == 1:
-        await client.expire(key, window)
+    # Redis 7. Set TTL only once, atomically with the hit, even if a worker disconnects.
+    async with client.pipeline(transaction=True) as pipe:
+        count, _ = await pipe.incr(key).expire(key, window, nx=True).execute()
     if count > limit:
         ttl = await client.ttl(key)
         raise RateLimitError(retry_after=ttl if ttl and ttl > 0 else window)

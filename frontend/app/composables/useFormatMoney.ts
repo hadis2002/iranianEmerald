@@ -1,4 +1,3 @@
-/** Display amounts with locale-aware grouping; IRR shown as تومان in fa. */
 export function useFormatMoney() {
   const { locale } = useI18n()
 
@@ -6,13 +5,8 @@ export function useFormatMoney() {
     const n = Number(amount)
     if (!Number.isFinite(n)) return "—"
     const loc = locale.value === "fa" ? "fa-IR" : locale.value === "ar" ? "ar-EG" : locale.value
-    const grouped = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Math.round(n))
-    if (currency === "IRR") {
-      if (locale.value === "fa") return `${grouped} تومان`
-      if (locale.value === "ar") return `${grouped} ${currency}`
-      return `${grouped} IRR`
-    }
-    return `${grouped} ${currency}`
+    const grouped = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }).format(n)
+    return `${grouped} ${currency === "IRR" && locale.value === "fa" ? "ریال" : currency}`
   }
 
   return { formatMoney }

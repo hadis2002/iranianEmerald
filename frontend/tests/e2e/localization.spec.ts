@@ -42,14 +42,15 @@ test("switching languages updates chrome and direction", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Sipariş takip" }).first()).toBeVisible();
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await page.getByTestId("locale-select").selectOption("fa");
+  await page.locator(".preferences-menu .utility-button").click()
+  await page.locator(".language-list button").first().click()
   await expect(page.locator("html")).toHaveAttribute("lang", "fa");
   await expect(page).toHaveURL((url) => new URL(url).pathname === "/");
 });
 
 test("product packaging labels follow locale", async ({ page }) => {
   await page.goto("/en/product");
-  await expect(page.getByLabel(/Packaging/i)).toContainText("Gift");
+  await expect(page.getByRole("radiogroup", {name:/Packaging/i})).toContainText("Gift");
   await page.goto("/ar/product");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 });
@@ -57,6 +58,7 @@ test("product packaging labels follow locale", async ({ page }) => {
 test("cart line uses translated packaging, not the raw code", async ({ page }) => {
   await page.goto("/en/product");
   await expect(page.getByRole("heading", { level: 1, name: /Baklava/i })).toBeVisible();
+  await page.locator(".product-packages").getByText("Gift", {exact:true}).click();
   await page.getByTestId("add-to-cart").click();
   await expect(page).toHaveURL(/cart/, { timeout: 15000 });
   await expect(page.locator("main")).toContainText("Gift");

@@ -32,6 +32,7 @@ class Product(Base):
 
 class Packaging(Base):
     __tablename__ = "packaging"
+    details_json: Mapped[str | None] = mapped_column(Text)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     code: Mapped[str] = mapped_column(String(64), unique=True, index=True)

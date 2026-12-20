@@ -42,7 +42,7 @@ test("cart layout stays two-column on desktop after reload", async ({ page }) =>
 test("cart layout stacks on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/en/product")
-  await page.getByTestId("add-to-cart").click()
+  await page.locator(".product-mobile-buy button").click()
   await expect(page.getByTestId("cart-layout")).toBeVisible({ timeout: 15000 })
   const mobile = await gridInfo(page)
   expect(mobile.display).toBe("grid")

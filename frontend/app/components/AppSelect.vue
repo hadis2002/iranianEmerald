@@ -44,7 +44,7 @@ const panelRef = ref<HTMLElement | null>(null)
 const searchRef = ref<HTMLInputElement | null>(null)
 const listRef = ref<HTMLElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
-const uid = `app-select-${Math.random().toString(36).slice(2, 9)}`
+const uid = `app-select-${useId()}`
 const PANEL_GAP = 6
 const PANEL_Z_INDEX = "320"
 

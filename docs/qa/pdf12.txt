@@ -1,0 +1,16 @@
+export-agreement.pdf Pages:           1
+export-invoice.pdf Pages:           1
+export-packing.pdf Pages:           1
+export-proforma.pdf Pages:           1
+retail_foreign-invoice.pdf Pages:           1
+retail_foreign-proforma.pdf Pages:           1
+retail-invoice.pdf Pages:           1
+sample-ar.pdf Pages:           1
+sample-en.pdf Pages:           1
+sample-fa.pdf Pages:           1
+sample-tr.pdf Pages:           1
+wholesale_foreign-agreement.pdf Pages:           1
+wholesale_foreign-invoice.pdf Pages:           1
+wholesale_foreign-proforma.pdf Pages:           1
+wholesale-invoice.pdf Pages:           1
+wholesale-proforma.pdf Pages:           1

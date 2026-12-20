@@ -25,7 +25,7 @@ async def test_wholesale_rfq_quote_revision_accept(client):
     request_id = request.json()["id"]
     quote = await client.post(
         f"/api/v1/admin/wholesale/requests/{request_id}/quotes",
-        json={"unit_price": "1200000", "discount": "0", "shipping": "500000", "additional_costs": "0", "currency": "IRR", "notes": "Net 7"},
+        json={"reviewed": True, "unit_price": "1200000", "discount": "0", "shipping": "500000", "additional_costs": "0", "currency": "IRR", "notes": "Net 7"},
         headers=admin,
     )
     assert quote.status_code == 200, quote.text
@@ -40,16 +40,16 @@ async def test_wholesale_rfq_quote_revision_accept(client):
     assert revision.json()["status"] == "revision_requested"
     new_version = await client.post(
         f"/api/v1/admin/wholesale/quotes/{quote_id}/versions",
-        json={"unit_price": "1200000", "discount": "100000", "shipping": "250000", "additional_costs": "0", "currency": "IRR"},
+        json={"reviewed": True, "unit_price": "1200000", "discount": "0", "shipping": "250000", "additional_costs": "0", "currency": "IRR"},
         headers=admin,
     )
     assert new_version.status_code == 200, new_version.text
     assert new_version.json()["current_version"] == 2
     assert len(new_version.json()["versions"]) == 2
-    accepted = await client.post(f"/api/v1/wholesale/quotes/{quote_id}/accept?token={token}")
+    accepted = await client.post(f"/api/v1/wholesale/quotes/{quote_id}/accept?terms_version=0&version=2&token={token}")
     assert accepted.status_code == 200, accepted.text
     assert accepted.json()["order"]["channel"] == "wholesale"
-    locked = await client.post(f"/api/v1/wholesale/quotes/{quote_id}/accept?token={token}")
+    locked = await client.post(f"/api/v1/wholesale/quotes/{quote_id}/accept?terms_version=0&version=2&token={token}")
     assert locked.status_code == 400
 
 
@@ -57,6 +57,7 @@ async def test_export_rfq_quote_accept(client):
     admin = await auth_header(client, "admin@damghan.com", "AdminPass123!")
     request = await client.post(
         "/api/v1/export/requests",
+        headers=await auth_header(client, "customer@damghan.com", "CustomerPass123!"),
         json={
             "contact_name": "Elena Rossi",
             "company": "Dolce Roma",
@@ -67,19 +68,19 @@ async def test_export_rfq_quote_accept(client):
             "packaging_code": "export",
             "weight_g": 5000,
             "quantity": 4,
-            "currency": "EUR",
+            "currency": "USD",
             "destination": "Port of Genoa",
         },
     )
     assert request.status_code == 200, request.text
     quote = await client.post(
         f"/api/v1/admin/export/requests/{request.json()['id']}/quotes",
-        json={"unit_price": "18.50", "discount": "0", "shipping": "120", "additional_costs": "40", "currency": "EUR"},
+        json={"reviewed": True, "unit_price": "18.50", "discount": "0", "shipping": "120", "additional_costs": "40", "notes": "labels", "terms": "Test", "incoterm": "FCA", "named_place": "Damghan", "currency": "USD"},
         headers=admin,
     )
     token = quote.json()["access_token"]
     quote_id = quote.json()["id"]
-    accepted = await client.post(f"/api/v1/export/quotes/{quote_id}/accept?token={token}")
+    accepted = await client.post(f"/api/v1/export/quotes/{quote_id}/accept?terms_version=0&version=1&token={token}")
     assert accepted.status_code == 200
     assert accepted.json()["order"]["channel"] == "export"
 
@@ -103,7 +104,7 @@ async def test_unauthorized_quote_access(client):
     )
     quote = await client.post(
         f"/api/v1/admin/wholesale/requests/{request.json()['id']}/quotes",
-        json={"unit_price": "1000000", "currency": "IRR"},
+        json={"reviewed": True, "unit_price": "1000000", "currency": "IRR"},
         headers=admin,
     )
     stolen = await client.get(f"/api/v1/wholesale/quotes/{quote.json()['id']}")
@@ -234,7 +235,7 @@ async def test_wholesale_weight_kg_and_proforma(client):
     assert too_heavy.json()["code"] == "invalid_weight"
     invoice = await client.post(
         f"/api/v1/admin/wholesale/requests/{created.json()['id']}/proforma",
-        json={"unit_price": "1800000", "shipping": "100000", "currency": "IRR"},
+        json={"reviewed": True, "unit_price": "1800000", "shipping": "100000", "currency": "IRR"},
         headers=admin,
     )
     assert invoice.status_code == 200, invoice.text

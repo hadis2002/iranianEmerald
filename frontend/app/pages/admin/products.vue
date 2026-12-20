@@ -13,6 +13,7 @@ async function save(row: any) {
         name_json: row.name_i18n,
         description_json: row.description_i18n,
         story_json: row.story_i18n,
+        images: row.images,
         is_active: row.is_active,
       },
     })
@@ -30,6 +31,18 @@ async function save(row: any) {
       <AdminLocaleFields v-model="row.name_i18n" required />
       <label class="block text-xs text-[var(--muted)]">{{ t('admin.body') }}</label>
       <AdminLocaleFields v-model="row.description_i18n" multiline />
+      <p class="text-sm">{{ t("catalogEditor.story") }}</p>
+      <AdminLocaleFields v-model="row.story_i18n" multiline />
+      <fieldset>
+        <legend>{{ t("catalogEditor.gallery") }}</legend>
+        <div class="flex flex-wrap gap-3">
+          <label v-for="image in row.available_images" :key="image" class="grid gap-1">
+            <img width="92" height="75" :src="image.replace('/images/', '/media/') + '.thumb.webp'" :alt="image.split('/').pop()" />
+            <span><input type="checkbox" v-model="row.images" :value="image" :disabled="row.images.length >= 4 && !row.images.includes(image)" />
+              {{ row.images.includes(image) ? row.images.indexOf(image) + 1 : "" }}</span>
+          </label>
+        </div>
+      </fieldset>
       <label class="flex items-center gap-2 text-sm">
         <input v-model="row.is_active" type="checkbox" />
         {{ t('admin.isActive') }}

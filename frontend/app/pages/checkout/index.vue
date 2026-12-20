@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BankCardPanel from "~/components/checkout/BankCardPanel.vue"
-import { quoteLineFor, RETAIL_DEFAULT_SHIPPING_CODE } from "~/composables/useCart"
+import { quoteLineFor } from "~/composables/useCart"
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -25,6 +25,45 @@ const submitting = ref(false)
 const uploadPhase = ref<"" | "creating" | "uploading">("")
 const error = ref("")
 const bank = ref<any>(null)
+const receivingVersion = ref<number>()
+const shipping = ref("")
+const methods = ref<any[]>([])
+const reference = ref("")
+const paidOn = ref("")
+const declaredAmount = ref<number>()
+watch(() => quote.value?.total, total => { declaredAmount.value = total ? Number(total) : undefined })
+const accepted = ref<number | null>(null)
+const addresses = ref<any[]>([])
+const saveAddress = ref(false)
+const different = ref(false)
+const recipient = reactive({ name:"",phone:"" })
+const selection = ref("")
+const { show } = useToast()
+watch(user, async current => {
+  addresses.value = []
+  if (!current || import.meta.server) return
+  try {
+    const rows = await request<any[]>("/api/v1/account/addresses")
+    if (user.value?.id === current.id) addresses.value = rows.filter(row => row.country === "IR")
+  } catch { show(t("errors.offline"),"err") }
+}, {immediate:true})
+async function applyAddress() {
+  const row = addresses.value.find(a => a.id === selection.value)
+  if (!row) return
+  form.province = row.province || ""
+  await nextTick()
+  form.city = row.city
+  form.line1 = [row.line1,row.line2].filter(Boolean).join(" ")
+  form.postal_code = row.postal_code || ""
+  different.value = true
+  recipient.name = row.full_name
+  recipient.phone = row.phone
+  saveAddress.value = false
+}
+async function chooseShipping() {
+  quote.value = null
+  if (shipping.value) await refresh(shipping.value, form.country)
+}
 const pendingOrder = ref<{ id: string; order_number: string; tracking_token: string } | null>(null)
 const idempotencyKey = ref("")
 
@@ -57,27 +96,45 @@ onMounted(async () => {
       }
     }
   }
+  fillFormFromUser()
   await Promise.all([
-    refresh(RETAIL_DEFAULT_SHIPPING_CODE, form.country),
+    request<any[]>("/api/v1/shipping", { query: { country: "IR", locale: locale.value } })
+      .then(async rows => {
+        methods.value = rows.filter(row => row.currency === "IRR")
+        shipping.value = methods.value.length === 1 ? methods.value[0].code : ""
+        await chooseShipping()
+      }).catch(() => { error.value = t("errors.offline") }),
     request<any>("/api/v1/public-config")
       .then((cfg) => {
         bank.value = cfg.bank
+        receivingVersion.value = cfg.receiving_version
       })
       .catch(() => {
         bank.value = null
       }),
   ])
-  fillFormFromUser()
 })
 
+const availableMethods = computed(() => methods.value.filter(method =>
+  method.code !== "tehran-express" || (
+    (!form.province || ["تهران","tehran"].includes(form.province.toLowerCase())) &&
+    (!form.city || ["تهران","tehran"].includes(form.city.trim().toLowerCase()))
+  ),
+))
+watch(availableMethods, options => {
+  if (shipping.value && !options.some(m => m.code === shipping.value)) {
+    shipping.value = ""
+    quote.value = null
+  }
+})
 watch(user, () => fillFormFromUser())
 
 function fillFormFromUser() {
   if (!user.value || pendingOrder.value) return
-  form.first_name = user.value.first_name
-  form.last_name = user.value.last_name
-  form.email = user.value.email
-  form.phone = user.value.phone || ""
+  form.first_name ||= user.value.first_name || ""
+  form.last_name ||= user.value.last_name || ""
+  form.email ||= user.value.email || ""
+  form.phone ||= user.value.phone || ""
 }
 
 watch(receiptFile, (f) => {
@@ -119,18 +176,21 @@ function clearPendingOrder() {
 
 function checkoutPayload() {
   return {
+    terms_version: accepted.value,
     items: items.value,
     customer: { first_name: form.first_name, last_name: form.last_name, email: form.email, phone: form.phone },
     address: {
-      full_name: `${form.first_name} ${form.last_name}`.trim(),
-      phone: form.phone,
+      full_name: different.value ? recipient.name.trim() : `${form.first_name} ${form.last_name}`.trim(),
+      phone: different.value ? recipient.phone : form.phone,
       country: "IR",
       city: form.city,
       province: form.province,
       postal_code: form.postal_code,
       line1: form.line1,
     },
-    shipping_code: RETAIL_DEFAULT_SHIPPING_CODE,
+    shipping_code: shipping.value,
+    receiving_version: receivingVersion.value,
+    expected_total: quote.value?.total,
     notes: form.notes,
     guest_email: form.email,
     idempotency_key: idempotencyKey.value || crypto.randomUUID(),
@@ -158,6 +218,9 @@ async function uploadReceiptForOrder(orderId: string, trackingToken: string, fil
     const body = new FormData()
     body.append("file", file)
     body.append("tracking_token", trackingToken)
+    body.append("reference", reference.value.trim())
+    body.append("paid_on", paidOn.value)
+    body.append("declared_amount", String(declaredAmount.value))
     return body
   })
 }
@@ -168,6 +231,9 @@ async function completeCheckoutWithReceipt(file: File) {
     const body = new FormData()
     body.append("payload", JSON.stringify(checkoutPayload()))
     body.append("receipt", file)
+    body.append("reference", reference.value.trim())
+    body.append("paid_on", paidOn.value)
+    body.append("declared_amount", String(declaredAmount.value))
     return body
   })
 }
@@ -182,7 +248,13 @@ async function scrollToFirstError() {
 }
 
 async function submit() {
-  if (submitting.value) return
+  if (accepted.value == null) { error.value = t("commerce.agreed"); return }
+  if (submitting.value || !shipping.value || !quote.value) return
+  if (!paidOn.value || Number(declaredAmount.value) !== Number(quote.value.total)) {
+    error.value = t("errors.validation")
+    return
+  }
+  if (!/^[a-zA-Z0-9-]{4,80}$/.test(reference.value.trim())) { error.value = t("trade.reference"); return }
   if (!user.value) {
     await navigateTo(localePath({ path: "/login", query: { redirect: "/checkout" } }))
     return
@@ -221,11 +293,15 @@ async function submit() {
     const order = {
       id: response.id,
       order_number: response.order_number,
-      tracking_token: response.tracking_token,
+      tracking_token: response.tracking_token || pendingOrder.value?.tracking_token,
     }
 
     if (order.tracking_token) {
       saveTracking(order.order_number, order.tracking_token)
+    }
+    if (saveAddress.value && user.value) {
+      try { await request("/api/v1/account/addresses", {method:"POST",body:checkoutPayload().address}) }
+      catch { show(t("errors.offline"),"err") }
     }
     clearAfterSuccessfulCheckout(cartSnapshot)
     clearPendingOrder()
@@ -319,6 +395,20 @@ function fieldClass(name: string) {
             <h2 class="retail-flow__section-title">{{ t("checkout.address") }}</h2>
           </header>
           <p class="retail-flow__section-lead">{{ t("checkout.domesticDeliveryNote") }}</p>
+          <div class="grid gap-3 mb-4 text-sm">
+            <label v-if="addresses.length">{{ t("commerce.saved") }}
+              <select v-model="selection" class="field" @change="applyAddress">
+                <option value="">—</option>
+                <option v-for="a in addresses" :key="a.id" :value="a.id">{{ a.label }} · {{ a.city }} · {{ a.line1 }}</option>
+              </select>
+            </label>
+            <label><input type="checkbox" v-model="different"/> {{ t("commerce.recipient") }}</label>
+            <template v-if="different">
+              <label>{{ t("account.fullName") }}<input v-model="recipient.name" class="field" required /></label>
+              <label>{{ t("checkout.phone") }}<input v-model="recipient.phone" class="field" required /></label>
+            </template>
+            <label><input type="checkbox" v-model="saveAddress" /> {{ t("commerce.saveAddress") }}</label>
+          </div>
           <div class="retail-flow__fields">
             <LocationFields v-model:country="form.country" v-model:province="form.province" v-model:city="form.city" domestic-only />
             <p v-if="fieldErrors.province" id="checkout-field-province" class="retail-flow__field-error retail-flow__field-error--block">{{ fieldErrors.province }}</p>
@@ -346,8 +436,14 @@ function fieldClass(name: string) {
             <h2 class="retail-flow__section-title">{{ t("checkout.paymentInfo") }}</h2>
           </header>
           <p class="retail-flow__steps">{{ t("checkout.paymentStepsCheckoutOnly") }}</p>
+          <label class="block mb-4">{{ t("cart.shipping") }}
+            <select v-model="shipping" class="field" required name="shipping" :disabled="submitting" @change="chooseShipping">
+              <option value="" disabled>{{ t("cart.shipping") }}</option>
+              <option v-for="m in availableMethods" :key="m.code" :value="m.code">{{ m.title }} · {{ m.min_days }}–{{ m.max_days }} {{ t("trade.days") }}</option>
+            </select>
+          </label>
           <BankCardPanel
-            v-if="bank"
+            v-if="bank?.card_number && quote?.shipping"
             :holder="bank.holder"
             :card-number="bank.card_number"
             :sheba="bank.sheba"
@@ -361,7 +457,7 @@ function fieldClass(name: string) {
           <h2 class="retail-flow__summary-title">{{ t("checkout.orderSummary") }}</h2>
           <ul class="retail-flow__checkout-items">
             <li v-for="(item, i) in items" :key="i" class="retail-flow__checkout-item">
-              <img src="/images/product/baklava-hero.jpg" alt="" width="56" height="56" class="retail-flow__checkout-thumb" />
+              <img src="/media/product/baklava-hero.jpg.webp" alt="" width="56" height="56" class="retail-flow__checkout-thumb" />
               <div class="retail-flow__checkout-item-body">
                 <p class="retail-flow__checkout-item-name">{{ t("brand.product") }}</p>
                 <template v-if="lineSummary(item)">
@@ -393,6 +489,10 @@ function fieldClass(name: string) {
 
         <section id="checkout-receipt" class="retail-flow__receipt-panel" :class="{ 'retail-flow__receipt-panel--error': receiptRequiredError || receiptPickerError }">
           <h2 class="retail-flow__section-title">{{ t("checkout.uploadReceiptTitle") }} <span class="retail-flow__required-mark">*</span></h2>
+          <CopyValue v-if="quote?.shipping" :value="String(Number(quote.total))" :label="t('receiving.copy')" />
+          <label>{{ t("receiving.date") }}<input class="field" type="date" v-model="paidOn" name="paid_on" required /></label>
+          <label>{{ t("trade.amount") }} · IRR<input class="field" type="number" min="1" v-model.number="declaredAmount" name="declared_amount" required /></label>
+          <label>{{ t("trade.reference") }}<input v-model="reference" name="reference" class="field" dir="ltr" required maxlength="80" /></label>
           <p class="retail-flow__receipt-hint">{{ t("checkout.receiptRequiredHint") }}</p>
           <label class="retail-flow__upload" :class="{ 'retail-flow__upload--busy': receiptPicking || submitting }">
             <span class="btn btn-ghost w-full">{{ receiptFile ? t("checkout.replaceReceipt") : t("checkout.chooseReceipt") }}</span>
@@ -438,7 +538,8 @@ function fieldClass(name: string) {
         </section>
 
         <p v-if="error" class="retail-flow__form-error retail-flow__form-error--block" role="alert">{{ error }}</p>
-        <button type="submit" class="btn btn-primary w-full retail-flow__submit-order" :disabled="submitting || (!quote && !pendingOrder)">
+        <TermsConsent v-model="accepted" />
+        <button type="submit" class="btn btn-primary w-full retail-flow__submit-order" :disabled="submitting || !quote?.shipping || !bank?.card_number || !shipping">
           {{ submitLabel }}
         </button>
         <WhatsAppButton context="retail" />

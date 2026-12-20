@@ -1,3 +1,4 @@
+from tests.evidence import receipt_bytes
 from app.config import settings
 
 
@@ -176,24 +177,25 @@ async def test_retail_checkout_payment_and_guest_track(client):
     assert order["bank"]["card_number"]
     receipt = await client.post(
         f"/api/v1/orders/{order['id']}/receipt",
-        files={"file": ("receipt.jpg", b"\xff\xd8\xffreceipt", "image/jpeg")},
+        files={"file": ("receipt.jpg", receipt_bytes(), "image/jpeg")},
         data={"tracking_token": order["tracking_token"], "reference": "TRX-1"},
     )
     assert receipt.status_code == 200, receipt.text
     assert receipt.json()["payments"][0]["status"] == "receipt_submitted"
+    assert not ({"address", "customer", "bank", "trade", "tracking_token"} & receipt.json().keys())
     from tests.conftest import auth_header
 
     admin = await auth_header(client, "admin@damghan.com", "AdminPass123!")
     paid = await client.post(
         f"/api/v1/admin/orders/{order['id']}/receipt/review",
-        json={"action": "approve"},
+        json={"action": "approve", "received": order["total"], "verified": True},
         headers=admin,
     )
     assert paid.status_code == 200, paid.text
     assert paid.json()["status"] == "confirmed"
     again = await client.post(
         f"/api/v1/admin/orders/{order['id']}/receipt/review",
-        json={"action": "approve"},
+        json={"action": "approve", "received": order["total"], "verified": True},
         headers=admin,
     )
     assert again.status_code in {200, 400}
@@ -216,7 +218,7 @@ async def test_failed_payment(client):
             "items": [{"product_slug": "damghan-baklava", "packaging_code": "gift", "weight_g": 500, "quantity": 1}],
             "customer": {"first_name": "Nima", "email": "nima@example.com"},
             "address": {"full_name": "Nima", "phone": "0912", "country": "IR", "city": "Shiraz", "line1": "Lot 1"},
-            "shipping_code": "tehran-express",
+            "shipping_code": "iran-standard",
             "guest_email": "nima@example.com",
             "idempotency_key": "fail-pay-1",
         },
@@ -224,8 +226,8 @@ async def test_failed_payment(client):
     order = checkout.json()
     receipt = await client.post(
         f"/api/v1/orders/{order['id']}/receipt",
-            files={"file": ("receipt.png", bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63606060f80f0001040100a70a5df70000000049454e44ae426082"), "image/png")},
-        data={"tracking_token": order["tracking_token"]},
+            files={"file": ("receipt.png", bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082"), "image/png")},
+        data={"tracking_token": order["tracking_token"], "reference": "TEST-FAIL"},
     )
     assert receipt.status_code == 200, receipt.text
     from tests.conftest import auth_header
@@ -270,11 +272,12 @@ async def test_checkout_complete_multipart(client):
         "shipping_code": "iran-standard",
         "guest_email": "complete@example.com",
         "idempotency_key": "complete-multipart-2",
+        "terms_version": 0,
     }
     first = await client.post(
         "/api/v1/checkout/complete",
-        data={"payload": __import__("json").dumps(payload)},
-        files={"receipt": ("receipt.jpg", b"\xff\xd8\xff\xd9", "image/jpeg")},
+        data={"payload": __import__("json").dumps(payload), "reference": "TEST-12345"},
+        files={"receipt": ("receipt.jpg", receipt_bytes(), "image/jpeg")},
     )
     assert first.status_code == 200, first.text
     body = first.json()
@@ -284,8 +287,8 @@ async def test_checkout_complete_multipart(client):
     assert body["payments"][0]["has_receipt"] is True
     second = await client.post(
         "/api/v1/checkout/complete",
-        data={"payload": __import__("json").dumps(payload)},
-        files={"receipt": ("receipt.jpg", b"\xff\xd8\xff\xd9", "image/jpeg")},
+        data={"payload": __import__("json").dumps(payload), "reference": "TEST-12345"},
+        files={"receipt": ("receipt.jpg", receipt_bytes(), "image/jpeg")},
     )
     assert second.status_code == 200, second.text
     assert second.json()["order_number"] == body["order_number"]

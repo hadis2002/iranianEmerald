@@ -1,4 +1,4 @@
-export function useAdminPage<T = any>() {
+export function useAdminPage<T = any>(remotePath?: string) {
   const { request } = useApi()
   const { t } = useI18n()
   const { show } = useToast()
@@ -18,16 +18,30 @@ export function useAdminPage<T = any>() {
     },
   })
 
+  const total = ref(0)
+  let revision = 0
+
   async function load(path: string) {
+    const current = ++revision
     state.loading = true
     state.error = ""
     try {
-      state.rows = await request<T[]>(path)
+      if (remotePath) {
+        const result = await request<{ items: T[], total: number }>(path, { query: {
+          page: String(state.page), per_page: String(state.perPage), q: state.q.trim(),
+        } })
+        if (revision !== current) return
+        total.value = result.total
+        state.rows = result.items
+      } else {
+        state.rows = await request<T[]>(path)
+      }
     } catch (err: any) {
+      if (revision !== current) return
       state.error = err.message || t("errors.generic")
       show(state.error, "err")
     } finally {
-      state.loading = false
+      if (revision === current) state.loading = false
     }
   }
 
@@ -62,13 +76,23 @@ export function useAdminPage<T = any>() {
     if (fn) await fn()
   }
 
+  if (remotePath) {
+    onMounted(() => load(remotePath))
+    watch(() => [state.q, state.page], (_, previous, cleanup) => {
+      revision++
+      const timer = setTimeout(() => load(remotePath), previous[0] !== state.q ? 250 : 0)
+      cleanup(() => clearTimeout(timer))
+    })
+  }
   const filtered = computed(() => {
+    if (remotePath) return state.rows
     const needle = state.q.trim().toLowerCase()
     if (!needle) return state.rows
     return state.rows.filter((row) => JSON.stringify(row).toLowerCase().includes(needle))
   })
-  const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / state.perPage)))
+  const totalPages = computed(() => Math.max(1, Math.ceil((remotePath ? total.value : filtered.value.length) / state.perPage)))
   const paged = computed(() => {
+    if (remotePath) return state.rows
     const start = (state.page - 1) * state.perPage
     return filtered.value.slice(start, start + state.perPage)
   })

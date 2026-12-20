@@ -4,9 +4,9 @@ import { signInCustomer } from "./helpers/auth";
 test("homepage language and theme", async ({ page }) => {
   await page.goto("/en");
   await expect(page.getByRole("heading", { name: /Damghan Baklava/i })).toBeVisible();
-  await page.selectOption("select", { label: "فارسی" }).catch(async () => {
-    await page.locator("select").first().selectOption("fa");
-  });
+  await page.locator(".preferences-menu .utility-button").click()
+  await page.locator(".language-list button").first().click()
+  await expect(page.locator("html")).toHaveAttribute("lang","fa")
 });
 
 test("product to cart", async ({ page }) => {
@@ -16,18 +16,12 @@ test("product to cart", async ({ page }) => {
   await expect(page).toHaveURL(/cart/, { timeout: 15000 });
 });
 
-test("register login logout", async ({ page }) => {
-  const email = `playwright.${Date.now()}@example.com`;
-  await page.goto("/en/register");
-  await page.locator("input[name=first_name]").fill("Play");
-  await page.locator("input[name=last_name]").fill("Wright");
-  await page.locator("input[name=email]").fill(email);
-  await page.locator("input[name=password]").fill("Secret12345");
-  await page.locator("input[name=confirm]").fill("Secret12345");
-  await page.getByTestId("register-submit").click();
-  await page.waitForURL((url) => !url.pathname.includes("/register"), { timeout: 20000 });
-  await expect(page.getByRole("button", { name: /Sign out/i })).toBeVisible();
-});
+test("registration uses the unified OTP login", async ({ page }) => {
+  await page.goto("/en/register")
+  await expect(page).toHaveURL(/login/)
+  await expect(page.locator("input[name=phone]")).toBeVisible()
+  await expect(page.getByTestId("google-sign-in")).toBeVisible()
+})
 
 test("rtl english turkish", async ({ page }) => {
   await page.goto("/");
@@ -42,7 +36,8 @@ test("rtl english turkish", async ({ page }) => {
 
 test("theme dark class", async ({ page }) => {
   await page.goto("/en");
-  await page.getByTestId("theme-select").selectOption("dark");
+  await page.locator(".preferences-menu .utility-button").click()
+  await page.locator(".theme-grid button").nth(1).click()
   await expect(page.locator("html")).toHaveClass(/dark/, { timeout: 10000 });
 });
 
@@ -60,6 +55,7 @@ test("support faq matcher", async ({ page }) => {
 });
 
 test("wholesale request", async ({ page }) => {
+  await signInCustomer(page)
   await page.goto("/en/wholesale/request");
   await page.getByPlaceholder("First name").fill("Reza");
   await page.getByPlaceholder("Company").fill("Shirin Co");
@@ -100,7 +96,7 @@ test("location combobox uses a searchable custom panel", async ({ page }) => {
   await expect(panel.locator(".app-select-option").first()).toContainText(/Türk|Turk/i);
 });
 
-test("retail checkout mock payment", async ({ page }) => {
+test("retail checkout with receipt", async ({ page }) => {
   await signInCustomer(page);
   await page.evaluate(() => localStorage.removeItem("damghan-cart"));
   await page.goto("/en/product");
@@ -113,6 +109,7 @@ test("retail checkout mock payment", async ({ page }) => {
   await page.getByPlaceholder("Last name").fill("Rezaei");
   await page.locator("input[type=email]").fill("ali.e2e@example.com");
   await page.getByPlaceholder("Phone").fill("09120000000");
+  await page.locator("select[name=shipping]").selectOption("iran-standard")
   await expect(page.getByTestId("loc-province")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("loc-province").selectOption("tehran");
   await expect(page.getByTestId("loc-city")).toBeEnabled();
@@ -120,12 +117,15 @@ test("retail checkout mock payment", async ({ page }) => {
   await page.getByPlaceholder("Address").fill("Valiasr 12");
   await page.locator("#checkout-field-postal_code").fill("1234567890");
   await expect(page.getByTestId("checkout-card-number")).toBeVisible({ timeout: 30000 });
+  await page.locator("input[name=reference]").fill("QA-" + Date.now())
+  await page.locator("input[name=paid_on]").fill(new Date().toISOString().slice(0,10))
   await page.locator("#checkout-receipt input[type=file]").setInputFiles({
-    name: "receipt.jpg",
-    mimeType: "image/jpeg",
-    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+    name: "receipt.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082","hex"),
   });
+  await page.getByTestId("terms-consent").check()
   await page.getByRole("button", { name: /Place order|Submit receipt|Pay/i }).click();
-  await page.waitForURL(/confirmation|pay-mock|checkout/, { timeout: 45000 });
-  await expect(page.locator("main")).toContainText(/Negin Sabz Iran|order received|Order received|Receipt received|receipt/i);
-});
+  await page.waitForURL(/confirmation/, { timeout: 15000 })
+  await expect(page.getByTestId("receipt-received")).toBeAttached()
+})

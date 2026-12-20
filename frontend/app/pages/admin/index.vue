@@ -5,6 +5,7 @@ const { t } = useI18n()
 const { show } = useToast()
 const metrics = ref<any>({})
 const loading = ref(true)
+const operations = ["review_queue","refusals","awaiting_customer","review_payments","refunds"]
 const keys = ["revenue", "orders", "pending_orders", "successful_payments", "failed_payments", "wholesale_requests", "export_requests", "open_tickets"]
 onMounted(async () => {
   try {
@@ -24,7 +25,16 @@ onMounted(async () => {
     <div class="mt-8 grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
       <article v-for="key in keys" :key="key" class="card p-5">
         <p class="text-xs uppercase tracking-widest text-[var(--muted)]">{{ t(`admin.metrics.${key}`) }}</p>
-        <p class="mt-2 font-display text-3xl">{{ metrics[key] ?? "—" }}</p>
+        <template v-if="key === 'revenue' && Object.keys(metrics.gross_by_currency || {}).length">
+          <p v-for="(value,currency) in metrics.gross_by_currency" :key="currency" class="mt-2 font-display text-xl" dir="ltr">{{ value }} {{ currency }}</p>
+        </template>
+        <p v-else class="mt-2 font-display text-3xl">{{ metrics[key] ?? "—" }}</p>
+      </article>
+      <article v-for="key in operations" :key="key" class="card p-5">
+        <p>{{ t("workflow."+key) }}</p><strong class="font-display text-3xl">{{ metrics[key] ?? "—" }}</strong>
+      </article>
+      <article v-for="(value,key) in metrics.stages" :key="key" class="card p-5">
+        <p>{{ t("status."+key) }}</p><strong class="font-display text-3xl">{{ value }}</strong>
       </article>
     </div>
   </div>

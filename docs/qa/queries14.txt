@@ -1,0 +1,4 @@
+admin/orders 1 rows 3 queries ['SELECT', 'SELECT', 'SELECT']
+admin/orders 13 rows 3 queries ['SELECT', 'SELECT', 'SELECT']
+admin/orders 50 rows 3 queries ['SELECT', 'SELECT', 'SELECT']
+admin/orders 100 rows 3 queries ['SELECT', 'SELECT', 'SELECT']

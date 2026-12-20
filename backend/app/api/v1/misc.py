@@ -2,6 +2,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 
 from app.config import settings
+from app.services.receiving import receiving
 from app.deps import CurrentUser, DbSession
 from app.exceptions import ForbiddenError, NotFoundError
 from app.models import Notification, ProformaInvoice, Ticket, User
@@ -36,33 +37,27 @@ async def location_cities(country: str, province: str, locale: str = "fa"):
 
 
 @router.get("/public-config")
-async def public_config():
+async def public_config(db: DbSession):
+    config = await receiving(db)
     return {
         "whatsapp_number": settings.whatsapp_number,
         "frontend_url": settings.frontend_url,
         "site_name": settings.app_name,
-        "bank": {
-            "name": settings.bank_name,
-            "holder": settings.bank_holder,
-            "card_number": settings.bank_card_number,
-            "sheba": settings.bank_sheba,
-        },
+        "bank": config.bank(),
+        "receiving_version": config.version,
     }
 
 
 def _owns_invoice(row: ProformaInvoice, user) -> bool:
-    if user.role == "admin":
-        return True
-    if row.user_id and row.user_id == user.id:
-        return True
-    customer = loads(row.customer_json, {})
-    email = str(customer.get("email") or "").lower()
-    return bool(user.email and email == user.email.lower())
+    return user.role == "admin" or row.user_id == user.id
 
 
 @router.get("/invoices")
 async def my_invoices(db: DbSession, user: CurrentUser):
-    rows = (await db.scalars(select(ProformaInvoice).order_by(ProformaInvoice.created_at.desc()).limit(200))).all()
+    stmt = select(ProformaInvoice)
+    if user.role != "admin":
+        stmt = stmt.where(ProformaInvoice.user_id == user.id)
+    rows = (await db.scalars(stmt.order_by(ProformaInvoice.created_at.desc()).limit(200))).all()
     return [serialize_proforma(row) for row in rows if _owns_invoice(row, user)]
 
 

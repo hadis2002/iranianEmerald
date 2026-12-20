@@ -124,7 +124,7 @@ const showLayoutHeader = computed(() => cartPhase.value === "filled")
         <ul class="retail-flow__lines">
           <li v-for="(item, i) in items" :key="cartLineKey(item)" class="retail-flow__line">
             <div class="retail-flow__line-media">
-              <img src="/images/product/baklava-hero.jpg" alt="" width="104" height="104" class="retail-flow__line-img" />
+              <img src="/media/product/baklava-hero.jpg.thumb.webp" alt="" width="104" height="104" class="retail-flow__line-img" />
             </div>
             <div class="retail-flow__line-body">
               <div class="retail-flow__line-head">
@@ -215,12 +215,12 @@ const showLayoutHeader = computed(() => cartPhase.value === "filled")
             </div>
             <div class="retail-flow__summary-row">
               <dt>{{ t("cart.shipping") }}</dt>
-              <dd>{{ formatMoney(quote.shipping_cost, quote.currency) }}</dd>
+              <dd>{{ t("trade.atCheckout") }}</dd>
             </div>
           </dl>
-          <p class="retail-flow__summary-shipping-note">{{ t("checkout.shippingIncludedNote") }}</p>
+
           <div class="retail-flow__summary-total">
-            <span>{{ t("cart.payable") }}</span>
+            <span>{{ t("trade.subtotal") }}</span>
             <span class="font-display">{{ formatMoney(quote.total, quote.currency) }}</span>
           </div>
         </template>

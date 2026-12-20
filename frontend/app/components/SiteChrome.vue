@@ -20,9 +20,8 @@ const { user, authStatus, logout } = useAuth()
 
 const { hydrated, cartLineCount } = useCart()
 
-if (import.meta.client) {
-  initClientCart()
-}
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
 
 const colorMode = useColorMode()
 
@@ -33,7 +32,7 @@ const route = useRoute()
 
 
 const cartCountLabel = computed(() => {
-  if (!hydrated.value) return null
+  if (!mounted.value || !hydrated.value) return null
   return cartLineCount()
 })
 
@@ -47,7 +46,7 @@ watch(() => route.fullPath, () => {
 
 
 
-const isLoggedIn = computed(() => authStatus.value === "user" && !!user.value)
+const isLoggedIn = computed(() => mounted.value && authStatus.value === "user" && !!user.value)
 
 
 
@@ -235,7 +234,7 @@ provide("friendlyError", friendlyError)
 
             size="sm"
 
-            :model-value="colorMode.preference"
+            :model-value="mounted ? colorMode.preference : 'system'"
 
             :options="themeOptions"
 

@@ -13,18 +13,21 @@ test("logged-in customer sees order number and can open order tracking", async (
   await page.getByPlaceholder("Last name").fill("Rezaei");
   await page.locator("input[type=email]").fill("ali.track@example.com");
   await page.getByPlaceholder("Phone").fill("09120000000");
-  await expect(page.getByTestId("loc-country").locator("option[value=IR]")).toHaveCount(1, { timeout: 15000 });
-  await page.getByTestId("loc-country").selectOption("IR");
+  await page.locator("select[name=shipping]").selectOption("iran-standard")
+  await page.locator("#checkout-field-postal_code").fill("1234567890")
+  await page.locator("input[name=reference]").fill("QA-" + Date.now())
+  await page.locator("input[name=paid_on]").fill(new Date().toISOString().slice(0,10))
   await page.getByTestId("loc-province").selectOption("tehran");
   await expect(page.getByTestId("loc-city")).toBeEnabled();
   await page.getByTestId("loc-city").selectOption({ index: 1 });
   await page.getByPlaceholder("Address").fill("Valiasr 12");
   await expect(page.getByTestId("checkout-card-number")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("checkout-receipt-input").setInputFiles({
-    name: "receipt.jpg",
-    mimeType: "image/jpeg",
-    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+    name: "receipt.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082","hex"),
   });
+  await page.getByTestId("terms-consent").check()
   await page.getByRole("button", { name: /Place order|Submit receipt|Pay/i }).click();
   await page.waitForURL(/confirmation/, { timeout: 45000 });
   const number = (await page.getByTestId("order-number").innerText()).trim();

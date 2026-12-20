@@ -109,7 +109,8 @@ async def process_batch(claimed: list[tuple[str, str]]) -> None:
 
 
 async def run() -> None:
-    await init_db()
+    if settings.app_env != "production":
+        await init_db()
     await ensure_current_database()
     last_geo_check = datetime.now(UTC)
     last_cleanup = datetime.now(UTC)

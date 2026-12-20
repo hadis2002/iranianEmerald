@@ -1,0 +1,4 @@
+version_num | users | orders
+-------------+-------+--------
+ 0007_sales  |     0 |      0
+(1 row)

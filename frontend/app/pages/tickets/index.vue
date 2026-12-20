@@ -7,11 +7,13 @@ const { user, loadMe } = useAuth()
 const tickets = ref<any[]>([])
 const loading = ref(true)
 const sending = ref(false)
-const composerOpen = ref(false)
+const requestedOrder = String(useRoute().query.order || "")
+const composerOpen = ref(Boolean(requestedOrder))
+const orderOptions = ref<any[]>([])
 const error = ref('')
 const query = ref('')
 const filter = ref<'all' | 'open' | 'closed'>('all')
-const form = reactive({ category: 'order', subject: '', message: '' })
+const form = reactive({ order_id: requestedOrder, category: 'order', subject: '', message: '' })
 
 const copy: Record<string, any> = {
   fa: { title: 'پشتیبانی من', subtitle: 'سؤال یا مشکلی دارید؟ گفت‌وگوهای شما با تیم پشتیبانی اینجا در دسترس است.', new: 'گفت‌وگوی جدید', all: 'همه', open: 'در حال پیگیری', closed: 'حل‌شده', search: 'جست‌وجو در گفت‌وگوها…', noResult: 'گفت‌وگویی پیدا نشد', noResultHint: 'عبارت جست‌وجو یا فیلتر انتخابی را تغییر دهید.', empty: 'هنوز گفت‌وگویی ندارید', emptyHint: 'اگر درباره سفارش، پرداخت یا ارسال سؤالی دارید، ما کنار شما هستیم.', category: 'موضوع کلی', subject: 'عنوان درخواست', subjectHint: 'مثلاً: زمان ارسال سفارش من', message: 'توضیحات', messageHint: 'موضوع را با جزئیات کافی بنویسید تا سریع‌تر راهنمایی‌تان کنیم.', send: 'ارسال درخواست', sending: 'در حال ارسال…', cancel: 'انصراف', updated: 'آخرین به‌روزرسانی', messages: 'پیام', ref: 'کد پیگیری', openChat: 'مشاهده گفت‌وگو', startHint: 'معمولاً در ساعات کاری پاسخ می‌دهیم.', categories: { order: 'سفارش', payment: 'پرداخت', shipping: 'ارسال', wholesale: 'خرید عمده', export: 'صادرات', other: 'سایر' } },
@@ -34,7 +36,11 @@ const visibleTickets = computed(() => {
     return statusMatch && searchMatch
   })
 })
-const categoryOptions = computed(() => Object.entries(c.value.categories).map(([value, label]) => ({ value, label })))
+const categoryOptions = computed(() => [
+  ...Object.entries(c.value.categories).map(([value, label]) => ({ value, label })),
+  ...["delayed","missing","damage","shortage","quality","hygiene","mismatch","wrong_payment","contract","documents","refunds","request"]
+    .map(value => ({value,label:t("workflow."+value)})),
+])
 
 onMounted(async () => {
   await loadMe()
@@ -42,7 +48,11 @@ onMounted(async () => {
     await navigateTo(useLocalePath()({ path: '/login', query: { redirect: '/tickets' } }))
     return
   }
-  try { tickets.value = await request('/api/v1/tickets') }
+  try {
+    const [ticketsData, orders] = await Promise.all([request<any[]>('/api/v1/tickets'), request<any[]>('/api/v1/orders')])
+    tickets.value = ticketsData
+    orderOptions.value = orders
+  } catch { error.value=t("errors.offline") }
   finally { loading.value = false }
 })
 
@@ -50,7 +60,7 @@ async function submit() {
   error.value = ''
   sending.value = true
   try {
-    const ticket: any = await request('/api/v1/tickets', { method: 'POST', body: form })
+    const ticket: any = await request('/api/v1/tickets', { method: 'POST', body: {...form,order_id:form.order_id || null} })
     await navigateTo(useLocalePath()(`/tickets/${ticket.id}`))
   } catch (err: any) { error.value = err.message || t('errors.generic') }
   finally { sending.value = false }
@@ -102,6 +112,7 @@ async function submit() {
         <form class="ticket-modal__panel" @submit.prevent="submit">
           <header><div><span>{{ c.new }}</span><p>{{ c.startHint }}</p></div><button type="button" :aria-label="c.cancel" @click="composerOpen = false"><svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></header>
           <div class="ticket-modal__body">
+            <label>{{ t("orders.number") }}<select v-model="form.order_id" class="field"><option value="">—</option><option v-for="order in orderOptions" :key="order.id" :value="order.id">{{ order.order_number }}</option></select></label>
             <label><span>{{ c.category }}</span><AppSelect v-model="form.category" :options="categoryOptions" /></label>
             <label><span>{{ c.subject }}</span><input v-model="form.subject" required class="field" :placeholder="c.subjectHint" /></label>
             <label><span>{{ c.message }}</span><textarea v-model="form.message" required class="field" rows="5" :placeholder="c.messageHint" /></label>

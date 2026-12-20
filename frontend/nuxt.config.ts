@@ -3,6 +3,18 @@ import { defineNuxtConfig } from "nuxt/config";
 export default defineNuxtConfig({
   compatibilityDate: "2026-09-01",
   ssr: true,
+  routeRules: Object.fromEntries(
+    ["", "/en", "/ar", "/tr"].flatMap(prefix =>
+      ["/admin", "/admin/**", "/cart", "/checkout", "/checkout/**", "/orders", "/orders/**",
+       "/login", "/register", "/forgot-password", "/reset-password", "/auth/**",
+       "/wholesale/request", "/export/request", "/wholesale/quotes", "/export/quotes",
+       "/tickets", "/tickets/**", "/account", "/notifications", "/agreement/**", "/invoices/**", "/packing/**"]
+        .map(path => [prefix + path, {
+          ssr: ["/login", "/register", "/forgot-password", "/reset-password"].includes(path),
+          headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" },
+        }]),
+    ),
+  ),
   css: ["~/assets/css/main.css", "~/assets/css/auth-ui.css"],
   modules: ["@nuxtjs/tailwindcss", "@nuxtjs/i18n", "@nuxtjs/color-mode"],
   colorMode: {

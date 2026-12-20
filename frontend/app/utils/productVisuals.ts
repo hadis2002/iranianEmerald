@@ -1,29 +1,29 @@
 /** Local product-page imagery (ingredients & packaging). */
 
 export const INGREDIENT_PHOTO: Record<string, string> = {
-  yufka: "/images/ingredients/yufka-cutout.png",
-  pistachio: "/images/ingredients/pistachio-cutout.png",
-  almond: "/images/ingredients/almond-cutout.png",
-  butter: "/images/ingredients/butter-cutout.png",
-  sugar: "/images/ingredients/sugar-cutout.png",
-  rosewater: "/images/ingredients/rosewater-cutout.png",
-  cardamom: "/images/ingredients/cardamom-cutout.png",
-  saffron: "/images/ingredients/saffron-cutout.png",
+  yufka: "/media/ingredients/yufka-cutout.png.webp",
+  pistachio: "/media/ingredients/pistachio-cutout.png.webp",
+  almond: "/media/ingredients/almond-cutout.png.webp",
+  butter: "/media/ingredients/butter-cutout.png.webp",
+  sugar: "/media/ingredients/sugar-cutout.png.webp",
+  rosewater: "/media/ingredients/rosewater-cutout.png.webp",
+  cardamom: "/media/ingredients/cardamom-cutout.png.webp",
+  saffron: "/media/ingredients/saffron-cutout.png.webp",
 }
 
 export const PACKAGING_PHOTO: Record<string, string> = {
-  economic: "/images/packaging/economic.jpg",
-  nowruz: "/images/packaging/nowruz.jpg",
-  organizational: "/images/packaging/organizational.jpg",
-  gift: "/images/packaging/gift.jpg",
-  luxury: "/images/packaging/luxury.jpg",
-  export: "/images/packaging/export.jpg",
+  economic: "/media/packaging/economic.jpg.webp",
+  nowruz: "/media/packaging/nowruz.jpg.webp",
+  organizational: "/media/packaging/organizational.jpg.webp",
+  gift: "/media/packaging/gift.jpg.webp",
+  luxury: "/media/packaging/luxury.jpg.webp",
+  export: "/media/packaging/export.jpg.webp",
 }
 
 export function ingredientPhotoSrc(key: string) {
-  return INGREDIENT_PHOTO[key] ?? "/images/ingredients/yufka-cutout.png"
+  return INGREDIENT_PHOTO[key] ?? "/media/ingredients/yufka-cutout.png.webp"
 }
 
 export function packagingPhotoSrc(code: string) {
-  return PACKAGING_PHOTO[code] ?? "/images/packaging/economic.jpg"
+  return PACKAGING_PHOTO[code] ?? "/media/packaging/economic.jpg.webp"
 }

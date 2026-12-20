@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = ""
 
-    sms_enabled: bool = True
+    sms_enabled: bool = False
     sms_provider: Literal["development", "smsir", "ghasedak"] = "development"
     smsir_api_key: str = ""
     smsir_template_id: int = 0
@@ -103,6 +103,15 @@ class Settings(BaseSettings):
     email_outbox_sent_retention_days: int = 30
     email_worker_heartbeat_path: str = "/tmp/email-worker-heartbeat"
     whatsapp_number: str = ""
+    sales_approved: bool = False
+    seller_identity: str = ""
+    food_safety_info: str = ""
+    crypto_enabled: bool = False
+    crypto_asset: str = ""
+    crypto_network: str = ""
+    crypto_address: str = ""
+    crypto_confirmations: int = 0
+
     bank_name: str = "Bank Melli Iran"
     bank_holder: str = "Negin Sabz Iran"
     bank_card_number: str = "6037-9974-0000-0000"

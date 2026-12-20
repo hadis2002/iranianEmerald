@@ -1,0 +1,5 @@
+◆ Client (vite) built in 15.3s · 1.16 MB (371.18 kB gzip)
+  Server (vite) built in 6.62s · 1.15 MB
+  Nitro (rollup) built in 27.8s · 2.50 MB
+◆ Build complete in 59.6s
+Listening on http://[::]:3000

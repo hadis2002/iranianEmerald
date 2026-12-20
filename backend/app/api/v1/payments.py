@@ -4,14 +4,15 @@ from fastapi.responses import RedirectResponse
 from app.config import settings
 from app.deps import DbSession
 from app.services.order_service import serialize_order
-from app.services.payment_service import handle_callback, start_payment, verify_payment
+from app.services.payment_service import handle_callback, verify_payment
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
 
 @router.post("/zibal/start/{order_id}")
 async def zibal_start(order_id: str, db: DbSession):
-    return await start_payment(db, order_id)
+    from app.exceptions import BadRequestError
+    raise BadRequestError("Gateway disabled")
 
 
 @router.get("/zibal/callback")

@@ -12,6 +12,19 @@ from app.notifications.worker import claim_batch, process_one
 from app.services.notify import emit
 
 
+async def claim_message(message_id):
+    # Other API tests may have enqueued more than one batch before this test.
+    seen = set()
+    while batch := await claim_batch():
+        assert len(batch) <= settings.email_outbox_batch_size
+        for row_id, token in batch:
+            assert row_id not in seen
+            seen.add(row_id)
+            if row_id == message_id:
+                return row_id, token
+    pytest.fail("Queued email was not claimed")
+
+
 @pytest.mark.anyio
 async def test_outbox_is_durable_idempotent_and_preserves_language(monkeypatch):
     await init_db()
@@ -22,8 +35,7 @@ async def test_outbox_is_durable_idempotent_and_preserves_language(monkeypatch):
         assert first is not None and duplicate is None
     async def accepted(*_args, **_kwargs): return True, "qa-message-id"
     monkeypatch.setattr("app.notifications.worker.email_service.send_with_receipt", accepted)
-    claimed = await claim_batch()
-    match = next(item for item in claimed if item[0] == first.id)
+    match = await claim_message(first.id)
     await process_one(*match)
     async with SessionLocal() as db:
         row = await db.get(EmailOutbox, first.id)
@@ -39,8 +51,7 @@ async def test_outbox_temporary_failure_retries_without_changing_language(monkey
         await db.commit()
     async def failed(*_args, **_kwargs): raise TimeoutError("provider timeout")
     monkeypatch.setattr("app.notifications.worker.email_service.send_with_receipt", failed)
-    claimed = await claim_batch()
-    match = next(item for item in claimed if item[0] == row.id)
+    match = await claim_message(row.id)
     await process_one(*match)
     async with SessionLocal() as db:
         saved = await db.get(EmailOutbox, row.id)
@@ -78,8 +89,7 @@ async def test_retry_exhaustion_stops_after_max_attempts(monkeypatch):
         await db.commit()
     async def failed(*_args, **_kwargs): raise TimeoutError("provider timeout")
     monkeypatch.setattr("app.notifications.worker.email_service.send_with_receipt", failed)
-    claimed = await claim_batch()
-    match = next(item for item in claimed if item[0] == row.id)
+    match = await claim_message(row.id)
     await process_one(*match)
     async with SessionLocal() as db:
         saved = await db.get(EmailOutbox, row.id)
@@ -127,8 +137,19 @@ async def test_expired_outbox_email_is_never_sent(monkeypatch):
         await db.commit()
     async def must_not_send(*_args, **_kwargs): raise AssertionError("expired email was sent")
     monkeypatch.setattr("app.notifications.worker.email_service.send_with_receipt", must_not_send)
-    claimed = await claim_batch()
-    match = next(item for item in claimed if item[0] == row.id)
+    match = await claim_message(row.id)
     await process_one(*match)
     async with SessionLocal() as db:
         assert (await db.get(EmailOutbox, row.id)).status == "expired"
+
+
+async def test_disabled_sms_keeps_email_for_buyer_with_phone(client, monkeypatch):
+    monkeypatch.setattr(settings, "sms_enabled", False)
+    async def forbidden(*args, **kwargs):
+        pytest.fail("SMS disabled")
+    monkeypatch.setattr("app.services.notify.sms_service.send_text", forbidden)
+    async with SessionLocal() as db:
+        await emit(db, "OrderCreated", user_email="both@example.com", user_phone="+10000000000",
+                   title="Order", body="Created", data={"order": "QA-BOTH"})
+        queued = await db.scalar(select(EmailOutbox).where(EmailOutbox.recipient == "both@example.com"))
+        assert queued and queued.status == "pending"

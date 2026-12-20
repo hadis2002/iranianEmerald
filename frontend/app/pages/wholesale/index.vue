@@ -15,7 +15,7 @@ const requestHref = computed(() =>
 <template>
   <div>
     <section class="relative overflow-hidden py-28">
-      <img src="/images/home/heritage.jpg" alt="" class="absolute inset-0 h-full w-full object-cover" />
+      <img src="/media/home/heritage.jpg.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
       <div class="absolute inset-0 bg-[#1a1410]/65" />
       <div class="container-page relative text-cream-50">
         <p class="section-kicker text-gold-200">{{ t('wholesale.kicker') }}</p>

@@ -1,0 +1,21 @@
+  version_num  | users | orders 
+---------------+-------+--------
+ 0008_commerce |     0 |      0
+(1 row)
+
+      version_num       | users | orders |             user_ids             
+------------------------+-------+--------+----------------------------------
+ 0006_email_lang_source |     2 |      0 | e540605957feb5ca6cb35fcdb8805541
+(1 row)
+
+ version_num | users | orders |             user_ids             
+-------------+-------+--------+----------------------------------
+ 0007_sales  |     2 |      0 | e540605957feb5ca6cb35fcdb8805541
+(1 row)
+
+  version_num  | users | orders |             user_ids             
+---------------+-------+--------+----------------------------------
+ 0008_commerce |     2 |      0 | e540605957feb5ca6cb35fcdb8805541
+(1 row)
+
+0008_commerce (head)

@@ -16,11 +16,6 @@ const form = reactive({
 })
 onMounted(() => {
   load("/api/v1/admin/faq")
-  if (!import.meta.client) return
-  document.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement | null
-    if (target?.closest("[data-testid=admin-create]")) showDialog.value = true
-  })
 })
 
 function openCreate() {
@@ -88,7 +83,7 @@ async function deactivate(row: any) {
     <h1 class="font-display text-4xl">{{ t('admin.faq') }}</h1>
     <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <input v-model="q" class="field max-w-md" :placeholder="t('admin.search')" />
-      <button type="button" class="btn btn-primary" data-testid="admin-create" @click="showDialog = true">{{ t('actions.create') }}</button>
+      <button type="button" class="btn btn-primary" data-testid="admin-create" :disabled="loading" @click="openCreate">{{ t('actions.create') }}</button>
     </div>
     <article v-for="row in rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q.trim().toLowerCase()))" :key="row.id" class="card mt-3 p-4">
       <p>{{ loc(row.question_i18n) }}</p>

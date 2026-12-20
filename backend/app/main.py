@@ -1,17 +1,20 @@
+import asyncio
 from contextlib import asynccontextmanager
+from sqlalchemy import text
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
+from redis.exceptions import RedisError
 
 from app.api.v1 import api_router
 from app.config import settings
 from app.database import SessionLocal, init_db
 from app.exceptions import AppError
 from app.seed import refresh_brand_content, refresh_tracking_faq, seed_if_empty
-from app.utils.cache import enforce_rate_limit
+from app.utils.cache import enforce_rate_limit, get_redis
 from app.notifications.geoip import database_age_hours
 import logging
 
@@ -20,6 +23,12 @@ log = logging.getLogger(__name__)
 
 def _validate_runtime_config() -> None:
     frontend = settings.frontend_url.lower()
+    if settings.app_env == "production" and (
+        settings.app_debug or not frontend.startswith("https://")
+        or len(settings.jwt_secret) < 32 or len(settings.secret_key) < 32
+        or settings.secret_key == settings.jwt_secret
+    ):
+        raise RuntimeError("Check HTTPS, debug mode and independent production secrets")
     if settings.app_env == "production" and ("localhost" in frontend or "127.0.0.1" in frontend):
         log.error("FRONTEND_URL must be the public HTTPS origin in production")
         raise RuntimeError("FRONTEND_URL must not be localhost when APP_ENV=production")
@@ -42,6 +51,8 @@ def _validate_runtime_config() -> None:
                 raise RuntimeError("EMAIL_ENABLED=true but the email provider is not ready")
         else:
             log.info("Email delivery ready via %s", settings.resolved_email_provider)
+    if not settings.sms_enabled:
+        return
     sms_errors = settings.sms_config_errors()
     if sms_errors:
         log.error("SMS is not ready: %s", "; ".join(sms_errors))
@@ -54,11 +65,12 @@ def _validate_runtime_config() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     _validate_runtime_config()
-    await init_db()
-    async with SessionLocal() as session:
-        await seed_if_empty(session)
-        await refresh_brand_content(session)
-        await refresh_tracking_faq(session)
+    if settings.app_env != "production":
+        await init_db()
+        async with SessionLocal() as session:
+            await seed_if_empty(session)
+            await refresh_brand_content(session)
+            await refresh_tracking_faq(session)
     yield
 
 
@@ -80,7 +92,13 @@ async def rate_and_errors(request: Request, call_next):
     try:
         if request.method != "OPTIONS" and request.url.path.startswith("/api/"):
             await enforce_rate_limit(f"ip:{client}:global", settings.rate_limit_per_minute)
-        return await call_next(request)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "private, no-store"
+        return response
+    except RedisError as exc:
+        log.error("Redis unavailable: %s", type(exc).__name__)
+        return JSONResponse(status_code=503, content={"code": "unavailable", "message": "Service unavailable.", "details": {}})
     except AppError as exc:
         return JSONResponse(status_code=exc.status_code, content=exc.detail, headers=exc.headers)
 
@@ -118,13 +136,39 @@ async def validation_handler(_: Request, exc: RequestValidationError):
 
 @app.exception_handler(SQLAlchemyError)
 async def db_handler(_: Request, exc: SQLAlchemyError):
-    log.error("Database request failed: %s", type(exc).__name__, exc_info=exc)
+    log.error("Database request failed: %s", type(exc).__name__)
     return JSONResponse(status_code=503, content={"code": "unavailable", "message": "The service is temporarily unavailable.", "details": {}})
 
 
 @app.exception_handler(Exception)
 async def catch_all(_: Request, __: Exception):
     return JSONResponse(status_code=500, content={"code": "server_error", "message": "Something went wrong. Please try again.", "details": {}})
+
+
+@app.get("/ready")
+async def readiness():
+    try:
+        async with asyncio.timeout(3):
+            async with SessionLocal() as db:
+                await db.execute(text("SELECT trade_json FROM orders LIMIT 0"))
+                await db.execute(text("SELECT proof_key FROM payment_transactions LIMIT 0"))
+                await db.execute(text("SELECT order_id, details_json FROM proforma_invoices LIMIT 0"))
+                await db.execute(text("SELECT channel, details_json FROM wholesale_requests LIMIT 0"))
+                await db.execute(text("SELECT details_json FROM export_requests LIMIT 0"))
+                await db.execute(text("SELECT details_json FROM packaging LIMIT 0"))
+                await db.execute(text("SELECT version FROM sales_publications LIMIT 0"))
+                await db.execute(text("SELECT version FROM order_documents LIMIT 0"))
+                await db.execute(text("SELECT id FROM refund_records LIMIT 0"))
+                await db.execute(text("SELECT user_id FROM business_profiles LIMIT 0"))
+            redis = await get_redis()
+            if redis is not None:
+                await redis.ping()
+            elif settings.app_env == "production":
+                raise RuntimeError("Missing Redis")
+    except Exception as exc:
+        log.warning("Readiness failed: %s", type(exc).__name__)
+        return JSONResponse(status_code=503, content={"status": "unavailable"})
+    return {"status": "ready"}
 
 
 @app.get("/health")

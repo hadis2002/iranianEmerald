@@ -37,3 +37,4 @@ coverage/
 .cache/
 *.mmdb
 last-successful-update.txt
+frontend/public/media/

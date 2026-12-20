@@ -231,7 +231,7 @@ function formatWeight(w: number) {
       </section>
 
       <div v-if="firstItem" class="confirmation-page__compact">
-        <img src="/images/product/baklava-hero.jpg" alt="" width="48" height="48" class="confirmation-page__compact-thumb" />
+        <img src="/media/product/baklava-hero.jpg.webp" alt="" width="48" height="48" class="confirmation-page__compact-thumb" />
         <div class="confirmation-page__compact-text">
           <p class="confirmation-page__compact-name">{{ t("brand.product") }}</p>
           <p class="confirmation-page__compact-meta">
@@ -250,7 +250,7 @@ function formatWeight(w: number) {
         <NuxtLinkLocale to="/product" class="confirmation-page__shop-link">{{ t("confirmation.backToShop") }}</NuxtLinkLocale>
       </div>
 
-      <section v-if="order.bank && paymentPending" class="confirmation-page__pay" data-testid="bank-card">
+      <section v-if="order.bank?.card_number && paymentPending" class="confirmation-page__pay" data-testid="bank-card">
         <h2 class="confirmation-page__pay-title">{{ t("checkout.paymentInfo") }}</h2>
         <p class="confirmation-page__pay-lead">{{ t("confirmation.payBeforeReceipt") }}</p>
         <BankCardPanel

@@ -213,7 +213,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             max_weight_g=25000,
             min_qty=1,
             max_qty=40,
-            allowed_channels_json=dumps(["export", "wholesale"]),
+            allowed_channels_json=dumps(["export", "wholesale_foreign", "retail_foreign"]),
             extra_price=Decimal("0"),
             sort_order=6,
         ),

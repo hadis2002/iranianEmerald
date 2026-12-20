@@ -2,22 +2,17 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.deps import AdminUser, DbSession, OptionalUser
+from app.deps import DbSession, OptionalUser
 from app.exceptions import NotFoundError
 from app.models import ExportQuote, ExportRequest, WholesaleQuote, WholesaleRequest
-from app.models.b2b import ProformaInvoice
-from app.schemas.common import ExportRequestIn, QuoteCreateIn, RevisionIn, WholesaleRequestIn
+from app.schemas.common import ExportRequestIn, RevisionIn, WholesaleRequestIn
 from app.services.b2b_service import (
     accept_quote_and_order,
-    add_quote_version,
     decline_quote,
     can_access,
-    create_export_quote,
     create_export_request,
-    create_wholesale_quote,
     create_wholesale_request,
     request_revision,
-    serialize_proforma,
     serialize_quote,
     serialize_request,
 )
@@ -43,7 +38,7 @@ async def my_wholesale_requests(db: DbSession, user: OptionalUser, token: str | 
     if token:
         stmt = stmt.where(WholesaleRequest.access_token == token)
     elif user and user.role != "admin":
-        stmt = stmt.where((WholesaleRequest.user_id == user.id) | (WholesaleRequest.email == user.email))
+        stmt = stmt.where(WholesaleRequest.user_id == user.id)
     elif not user:
         return []
     rows = (await db.scalars(stmt.order_by(WholesaleRequest.created_at.desc()))).all()
@@ -88,9 +83,6 @@ async def wholesale_quote_detail(quote_id: str, db: DbSession, user: OptionalUse
     if not quote:
         raise NotFoundError("Quote not found")
     can_access(quote, user, token)
-    if quote.status == "sent":
-        quote.status = "viewed"
-        await db.commit()
     return serialize_quote(quote)
 
 
@@ -107,14 +99,14 @@ async def wholesale_revision(quote_id: str, payload: RevisionIn, db: DbSession, 
 
 
 @wholesale_router.post("/quotes/{quote_id}/accept")
-async def wholesale_accept(quote_id: str, db: DbSession, user: OptionalUser, token: str | None = None):
+async def wholesale_accept(quote_id: str, db: DbSession, user: OptionalUser, version: int = Query(ge=1), terms_version: int = Query(ge=0), token: str | None = None):
     quote = await db.scalar(
         select(WholesaleQuote).options(selectinload(WholesaleQuote.versions), selectinload(WholesaleQuote.request)).where(WholesaleQuote.id == quote_id)
     )
     if not quote:
         raise NotFoundError("Quote not found")
     can_access(quote, user, token)
-    order = await accept_quote_and_order(db, quote, "wholesale")
+    order = await accept_quote_and_order(db, quote, version, terms_version)
     from sqlalchemy.orm import selectinload as _s
     from app.models import Order
 
@@ -140,7 +132,7 @@ async def my_export_requests(db: DbSession, user: OptionalUser, token: str | Non
     if token:
         stmt = stmt.where(ExportRequest.access_token == token)
     elif user and user.role != "admin":
-        stmt = stmt.where((ExportRequest.user_id == user.id) | (ExportRequest.email == user.email))
+        stmt = stmt.where(ExportRequest.user_id == user.id)
     elif not user:
         return []
     rows = (await db.scalars(stmt.order_by(ExportRequest.created_at.desc()))).all()
@@ -183,9 +175,6 @@ async def export_quote_detail(quote_id: str, db: DbSession, user: OptionalUser, 
     if not quote:
         raise NotFoundError("Quote not found")
     can_access(quote, user, token)
-    if quote.status == "sent":
-        quote.status = "viewed"
-        await db.commit()
     return serialize_quote(quote)
 
 
@@ -202,14 +191,14 @@ async def export_revision(quote_id: str, payload: RevisionIn, db: DbSession, use
 
 
 @export_router.post("/quotes/{quote_id}/accept")
-async def export_accept(quote_id: str, db: DbSession, user: OptionalUser, token: str | None = None):
+async def export_accept(quote_id: str, db: DbSession, user: OptionalUser, version: int = Query(ge=1), terms_version: int = Query(ge=0), token: str | None = None):
     quote = await db.scalar(
         select(ExportQuote).options(selectinload(ExportQuote.versions), selectinload(ExportQuote.request)).where(ExportQuote.id == quote_id)
     )
     if not quote:
         raise NotFoundError("Quote not found")
     can_access(quote, user, token)
-    order = await accept_quote_and_order(db, quote, "export")
+    order = await accept_quote_and_order(db, quote, version, terms_version)
     from sqlalchemy.orm import selectinload as _s
     from app.models import Order
 

@@ -1,0 +1,50 @@
+{
+  "en": {
+    "retail": "Check the recipient and delivery cost before transferring the full amount. Preparation starts after verification. Save your receipt and order number. Report errors to support before dispatch.",
+    "retail_foreign": "A request does not guarantee delivery. We check the destination first. Review the price, delivery cost and destination charges on the proforma before acceptance and full payment. Customs may delay delivery.",
+    "wholesale": "We verify capacity and minimum weight before quoting. Review the wholesale price, packaging, preparation time and delivery terms. Full payment follows acceptance of the proforma. No separate contract is required. Report shortages or damage with your order number.",
+    "wholesale_foreign": "We review import eligibility, shelf life and transport before accepting an order. Both parties must sign a contract specifying quantities, price, packaging, delivery point, Incoterms® 2020, customs, costs, delays and damage. Pay in full only after approval.",
+    "export": "An inquiry creates no commitment to export. We review capacity, quality, documents and destination restrictions. Both parties must sign the agreed price, quantity, named place, delivery rule, carriage, insurance and customs responsibilities before full payment. Disputes follow the agreement and applicable law.",
+    "shipping": "Delivery times are estimates. Check packaging, lot and dates on receipt. Keep the label, photos and carrier record if a parcel is late, missing, damaged or short. Contact support with the tracking number.",
+    "refunds": "Request cancellation from the order or contact support. We review preparation, dispatch, evidence and applicable rights. Approved refunds are recorded manually after verifying the destination and payment. Report unsafe, defective or incorrect goods. Acceptance does not waive mandatory rights.",
+    "privacy": "We use contact, delivery, order and proof information to process purchases, support and required records. Provide only necessary data. Delivery details may be shared with the carrier. For access or corrections contact support. Never upload passwords or private keys.",
+    "crypto": "Use only the address, asset and network shown on your order before the rate expires. You pay the network fee. The seller must receive the full amount. A transfer may be irreversible. A TxID alone does not confirm payment. Report discrepancies before sending more funds.",
+    "safety": "Read the ingredient, allergen and cross-contact declarations on your batch. Follow the producer’s storage, opening and expiry instructions. Ask before ordering if information is missing. Report a suspected safety issue with the batch code."
+  },
+  "fa": {
+    "retail": "پیش از انتقال کامل مبلغ، گیرنده و هزینه ارسال را بررسی کنید. آماده‌سازی پس از تأیید واریز آغاز می‌شود. رسید و شماره سفارش را نگه دارید و اشتباه را پیش از ارسال به پشتیبانی اطلاع دهید.",
+    "retail_foreign": "درخواست به معنی پذیرش قطعی نیست. ابتدا امکان ارسال به مقصد بررسی می‌شود. قیمت، کرایه و هزینه‌های مقصد را پیش از پذیرش پیش‌فاکتور و پرداخت کامل بررسی کنید. ترخیص ممکن است تحویل را به تأخیر بیندازد.",
+    "wholesale": "ظرفیت تأمین و حداقل وزن پیش از قیمت‌گذاری بررسی می‌شود. قیمت عمده، بسته‌بندی، زمان آماده‌سازی و تحویل را در پیش‌فاکتور بررسی کنید. پس از پذیرش، کل مبلغ را بپردازید. قرارداد جداگانه لازم نیست. کسری یا آسیب را با شماره سفارش گزارش کنید.",
+    "wholesale_foreign": "پذیرش سفارش به بررسی امکان واردات، ماندگاری و حمل وابسته است. مقدار، قیمت، بسته‌بندی، محل تحویل، اینکوترمز ۲۰۲۰، گمرک، هزینه‌ها، تأخیر و خسارت باید در قرارداد امضاشده طرفین ثبت شود. فقط پس از تأیید نهایی کل مبلغ را بپردازید.",
+    "export": "استعلام تعهد صادرات ایجاد نمی‌کند. ظرفیت، کیفیت، مدارک و محدودیت مقصد بررسی می‌شود. قبل از پرداخت کامل، طرفین باید قرارداد شامل قیمت، مقدار، مکان و قاعده تحویل، مسئولیت حمل، بیمه و گمرک را امضا کنند. رسیدگی به اختلاف تابع توافق و قانون قابل اجرا است.",
+    "shipping": "زمان تحویل تخمینی است. هنگام دریافت، بسته، شناسه تولید و تاریخ‌ها را بررسی کنید. برای تأخیر، مفقودی، خرابی یا کسری، برچسب، عکس و مدرک حمل را نگه دارید و با کد رهگیری به پشتیبانی اطلاع دهید.",
+    "refunds": "از صفحه سفارش درخواست لغو بدهید یا با پشتیبانی تماس بگیرید. وضعیت آماده‌سازی، ارسال، شواهد و حقوق قانونی بررسی می‌شود. بازپرداخت تأییدشده پس از کنترل مقصد و پرداخت به‌صورت دستی ثبت می‌شود. کالای ناسالم، معیوب یا مغایر را گزارش کنید. پذیرش شرایط، حقوق الزامی شما را از بین نمی‌برد.",
+    "privacy": "اطلاعات تماس، تحویل، سفارش و رسید برای اجرای خرید، پشتیبانی و ثبت سوابق ضروری استفاده می‌شود. فقط داده لازم را وارد کنید. مشخصات تحویل ممکن است به حامل داده شود. برای دسترسی یا اصلاح با پشتیبانی تماس بگیرید. رمز عبور یا کلید خصوصی بارگذاری نکنید.",
+    "crypto": "فقط تا پایان اعتبار نرخ، از آدرس، دارایی و شبکه درج‌شده در سفارش خود استفاده کنید. کارمزد شبکه با شماست و فروشنده باید کل مبلغ را دریافت کند. انتقال ممکن است برگشت‌ناپذیر باشد. شناسه تراکنش به معنی تأیید پرداخت نیست. پیش از هر واریز دیگر مغایرت را اطلاع دهید.",
+    "safety": "مواد تشکیل‌دهنده، آلرژن‌ها و احتمال تماس متقاطع را روی برچسب همان سری تولید بررسی کنید. دستور تولیدکننده برای نگهداری، پس از باز کردن و انقضا را رعایت کنید. ابهام را پیش از خرید بپرسید و مشکل بهداشتی را با شماره سری ساخت گزارش کنید."
+  },
+  "ar": {
+    "retail": "تحقق من المستلم وتكلفة التوصيل قبل دفع المبلغ كاملاً. يبدأ التحضير بعد تأكيد التحويل. احتفظ بالإيصال ورقم الطلب وأبلغ الدعم عن أي خطأ قبل الشحن.",
+    "retail_foreign": "الطلب لا يضمن التسليم. نتحقق من الوجهة أولاً. راجع السعر وأجرة الشحن ورسوم الوجهة في الفاتورة الأولية قبل قبولها والدفع الكامل. قد تؤخر الجمارك التسليم.",
+    "wholesale": "نتحقق من القدرة والحد الأدنى للوزن قبل التسعير. راجع سعر الجملة والتغليف ووقت التحضير والتسليم. ادفع بالكامل بعد قبول الفاتورة الأولية. لا يلزم عقد منفصل. أبلغ عن النقص أو الضرر مع رقم الطلب.",
+    "wholesale_foreign": "نراجع شروط الاستيراد والصلاحية والنقل قبل قبول الطلب. يجب أن يوقع الطرفان عقداً يحدد الكمية والسعر والتغليف ومكان التسليم وإنكوترمز ٢٠٢٠ والجمارك والتكاليف والتأخير والأضرار. ادفع بالكامل بعد الاعتماد فقط.",
+    "export": "الاستفسار لا يلزم بالتصدير. نراجع القدرة والجودة والمستندات وقيود الوجهة. يجب توقيع عقد السعر والكمية ومكان وقاعدة التسليم ومسؤوليات النقل والتأمين والجمارك قبل الدفع الكامل. تُعالج النزاعات وفق الاتفاق والقانون المنطبق.",
+    "shipping": "وقت التسليم تقديري. تحقق من العبوة والدفعة والتواريخ عند الاستلام. احتفظ بالملصق والصور وإثبات النقل عند التأخير أو الفقد أو الضرر أو النقص وتواصل مع الدعم برقم التتبع.",
+    "refunds": "اطلب الإلغاء من الطلب أو تواصل مع الدعم. نراجع التحضير والشحن والأدلة والحقوق المطبقة. نسجل الاسترداد المعتمد يدوياً بعد التحقق من الوجهة والدفع. أبلغ عن المنتجات غير الآمنة أو المعيبة أو المخالفة. الموافقة لا تسقط الحقوق الإلزامية.",
+    "privacy": "نستخدم بيانات التواصل والتسليم والطلب والإثبات لتنفيذ الشراء والدعم والسجلات اللازمة. قد نشارك بيانات التسليم مع الناقل. قدّم المعلومات الضرورية فقط وتواصل مع الدعم للوصول أو التصحيح. لا ترفع كلمات المرور أو المفاتيح الخاصة.",
+    "crypto": "استخدم فقط عنوان الطلب والأصل والشبكة المحددة قبل انتهاء السعر. تتحمل رسوم الشبكة ويجب أن يصل المبلغ كاملاً. قد يتعذر عكس التحويل. رقم المعاملة لا يؤكد الدفع. أبلغ عن أي فرق قبل إرسال المزيد.",
+    "safety": "راجع المكونات ومسببات الحساسية واحتمال التلامس المتبادل على ملصق الدفعة. اتبع تعليمات المنتج للتخزين وما بعد الفتح والصلاحية. استفسر قبل الشراء عند نقص المعلومات وأبلغ عن مشكلة السلامة برقم الدفعة."
+  },
+  "tr": {
+    "retail": "Tam tutarı göndermeden önce alıcıyı ve teslimat ücretini kontrol edin. Hazırlık ödeme doğrulandıktan sonra başlar. Dekontu ve sipariş numarasını saklayın. Hataları sevkiyattan önce bildirin.",
+    "retail_foreign": "Talep teslimat garantisi vermez. Önce varış yerini kontrol ederiz. Proformadaki fiyatı, taşıma ve varış masraflarını kabul ve tam ödemeden önce inceleyin. Gümrük teslimatı geciktirebilir.",
+    "wholesale": "Teklif öncesi kapasite ve asgari ağırlık incelenir. Toptan fiyatı, ambalajı, hazırlık süresini ve teslimi kontrol edin. Proformayı kabul ettikten sonra tamamını ödeyin. Ayrı sözleşme gerekmez. Eksik veya hasar için sipariş numarasını bildirin.",
+    "wholesale_foreign": "Siparişten önce ithalat uygunluğu, raf ömrü ve taşıma incelenir. Miktar, fiyat, ambalaj, teslim noktası, Incoterms® 2020, gümrük, masraflar, gecikme ve hasar iki tarafın imzaladığı sözleşmede yer alır. Onaydan sonra tam ödeme yapın.",
+    "export": "Talep ihracat taahhüdü oluşturmaz. Kapasite, kalite, belgeler ve varış kısıtları incelenir. Ödeme öncesinde fiyat, miktar, teslim yeri ve kuralı, taşıma, sigorta ve gümrük sorumlulukları iki tarafça imzalanır. Uyuşmazlıklarda anlaşma ve geçerli hukuk esas alınır.",
+    "shipping": "Teslim süresi tahminidir. Teslimde ambalajı, partiyi ve tarihleri kontrol edin. Gecikme, kayıp, hasar veya eksiklikte etiketi, fotoğrafları ve taşıma belgesini saklayıp takip numarasıyla desteğe başvurun.",
+    "refunds": "Siparişten iptal isteyin veya desteğe başvurun. Hazırlık, sevkiyat, kanıtlar ve haklar incelenir. Onaylı iade, hedef ve ödeme kontrolünden sonra elle kaydedilir. Güvensiz, kusurlu veya yanlış ürünü bildirin. Kabul, zorunlu haklardan feragat anlamına gelmez.",
+    "privacy": "İletişim, teslimat, sipariş ve makbuz bilgileri satın alma, destek ve gerekli kayıtlar için kullanılır. Teslim bilgileri taşıyıcıya verilebilir. Yalnız gerekli bilgileri iletin. Erişim ve düzeltme için desteğe başvurun. Parola veya özel anahtar yüklemeyin.",
+    "crypto": "Kur geçerliyken yalnızca siparişteki adresi, varlığı ve ağı kullanın. Ağ ücreti size aittir ve satıcı tutarın tamamını almalıdır. Transfer geri alınamayabilir. İşlem kimliği tek başına ödeme onayı değildir. Ek ödeme yapmadan farkı bildirin.",
+    "safety": "Parti etiketindeki bileşenleri, alerjenleri ve çapraz temas uyarısını inceleyin. Üreticinin saklama, açıldıktan sonra kullanım ve tarih talimatlarını izleyin. Eksik bilgiyi siparişten önce sorun ve güvenlik sorununu parti koduyla bildirin."
+  }
+}

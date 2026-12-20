@@ -1,0 +1,17 @@
+QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=8.19..8.19 rows=1 width=937) (actual time=0.253..0.254 rows=1 loops=1)
+   Buffers: shared hit=8
+   ->  Sort  (cost=8.19..8.19 rows=1 width=937) (actual time=0.251..0.252 rows=1 loops=1)
+         Sort Key: effective_from DESC, id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=8
+         ->  Index Scan using ix_prices_channel on prices  (cost=0.14..8.18 rows=1 width=937) (actual time=0.150..0.151 rows=1 loops=1)
+               Index Cond: ((channel)::text = 'retail'::text)
+               Filter: (is_authoritative AND ((status)::text = ANY ('{active,scheduled}'::text[])) AND (amount > '0'::numeric) AND ((currency)::text = 'IRR'::text) AND (effective_from <= CURRENT_TIMESTAMP) AND ((effective_to IS NULL) OR (effective_to > CURRENT_TIMESTAMP)))
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=194
+ Planning Time: 4.265 ms
+ Execution Time: 0.393 ms
+(14 rows)

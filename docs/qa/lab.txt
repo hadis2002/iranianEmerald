@@ -1,0 +1,4 @@
+{"site":13000,"path":"/en/product","requests":53,"lcp":860,"cls":0.021213738692011853,"load":1102.7000000476837,"bytes":12392656,"rows":0}
+{"site":13000,"path":"/en/admin/orders","requests":49,"lcp":284,"cls":0.007319922440959051,"load":334.5,"bytes":680169,"rows":12}
+{"site":13006,"path":"/en/product","requests":54,"lcp":1256,"cls":0.020894080468378207,"load":1701,"bytes":12394148,"rows":0}
+{"site":13006,"path":"/en/admin/orders","requests":53,"lcp":208,"cls":0.043785594710734066,"load":245.5,"bytes":686704,"rows":12}

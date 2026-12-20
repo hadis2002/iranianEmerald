@@ -1,12 +1,10 @@
 """Local DB-IP Country Lite lookup and atomic updater."""
 from __future__ import annotations
 
-import asyncio
 import gzip
 import ipaddress
 import logging
 import os
-import shutil
 import tempfile
 import threading
 from datetime import datetime, timezone

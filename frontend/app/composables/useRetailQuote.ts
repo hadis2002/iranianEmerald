@@ -1,7 +1,5 @@
-/** Retail baklava: 1,800,000 Toman per 1000g → 1800 Toman per gram (per package, excl. packaging). */
-export const RETAIL_TOMAN_PER_GRAM = 1800
 export const RETAIL_MIN_WEIGHT_G = 1
-export const RETAIL_MAX_WEIGHT_G = 2000
+export const RETAIL_MAX_WEIGHT_G = 50000
 
 export type QuoteLineLike = {
   weight_g?: number | string

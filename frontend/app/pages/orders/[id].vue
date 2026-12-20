@@ -33,16 +33,31 @@ const addressLine = computed(() => {
   return [a.province, a.city, a.line1, a.line2, a.postal_code ? `${c.value.postal || "Postal code"}: ${a.postal_code}` : ""].filter(Boolean).join("، ")
 })
 
+let revision = 0
 async function loadOrder() {
-  if (authStatus.value === "booting" || !orderId.value) { loading.value = authStatus.value === "booting"; return }
-  loading.value = true
+  const requestId = ++revision
+  if (authStatus.value === "booting" || !orderId.value) {
+    loading.value = authStatus.value === "booting"
+    return
+  }
+  const id = orderId.value
+  loading.value = order.value?.id !== id
   loadError.value = ""
-  try { order.value = await request(`/api/v1/orders/${orderId.value}`) }
-  catch (err: any) { order.value = null; lastFetchError.value = err; logDev("detail", err); loadError.value = messageFor(err) }
-  finally { loading.value = false }
+  try {
+    const data = await request("/api/v1/orders/" + id)
+    if (requestId === revision) order.value = data
+  } catch (err: any) {
+    if (requestId !== revision) return
+    order.value = null
+    lastFetchError.value = err
+    logDev("detail", err)
+    loadError.value = messageFor(err)
+  } finally {
+    if (requestId === revision) loading.value = false
+  }
 }
 
-watch([() => authStatus.value, orderId], () => void loadOrder(), { immediate: true })
+watch([authStatus, orderId], () => void loadOrder(), { immediate: true })
 
 function lineMeasure(item: any) {
   const basis = item.snapshot?.order_basis || item.order_basis
@@ -67,7 +82,7 @@ async function copyTracking() {
 </script>
 
 <template>
-  <main class="order-detail-page">
+  <section class="order-detail-page">
     <div class="container-page order-detail-shell">
       <div v-if="loading" class="order-skeleton" aria-live="polite">
         <span class="skeleton-line skeleton-line--sm" /><span class="skeleton-line skeleton-line--lg" /><div class="skeleton-card" />
@@ -107,6 +122,7 @@ async function copyTracking() {
 
         <div class="order-detail-grid">
           <div class="order-detail-main">
+            <SettlementPanel :key="order.id" :order="order" @update="order = $event" />
             <section class="detail-panel card">
               <div class="detail-panel__head"><div><p class="section-kicker">{{ order.items.length }} {{ c.package }}</p><h2>{{ c.items }}</h2></div></div>
               <article v-for="item in order.items" :key="item.id" class="order-line">
@@ -143,7 +159,7 @@ async function copyTracking() {
         </div>
       </template>
     </div>
-  </main>
+  </section>
 </template>
 
 <style scoped>

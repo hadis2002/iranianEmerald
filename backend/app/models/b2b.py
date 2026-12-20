@@ -11,6 +11,7 @@ from app.models.user import utcnow
 
 class WholesaleRequest(Base):
     __tablename__ = "wholesale_requests"
+    details_json: Mapped[str | None] = mapped_column(Text)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     request_number: Mapped[str] = mapped_column(String(32), unique=True, index=True)
@@ -24,6 +25,7 @@ class WholesaleRequest(Base):
     province: Mapped[str | None] = mapped_column(String(120), nullable=True)
     city: Mapped[str] = mapped_column(String(120))
     address_line: Mapped[str | None] = mapped_column(Text, nullable=True)
+    channel: Mapped[str] = mapped_column(String(16), default="wholesale", server_default="wholesale")
     buyer_type: Mapped[str] = mapped_column(String(64), default="distributor")
     product_id: Mapped[str] = mapped_column(String(36), ForeignKey("products.id"))
     packaging_id: Mapped[str] = mapped_column(String(36), ForeignKey("packaging.id"))
@@ -84,6 +86,7 @@ class WholesaleQuoteVersion(Base):
 
 class ExportRequest(Base):
     __tablename__ = "export_requests"
+    details_json: Mapped[str | None] = mapped_column(Text)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     request_number: Mapped[str] = mapped_column(String(32), unique=True, index=True)
@@ -160,6 +163,8 @@ class ProformaInvoice(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     number: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"), unique=True)
+    details_json: Mapped[str | None] = mapped_column(Text)
     base_number: Mapped[str] = mapped_column(String(32), index=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
     kind: Mapped[str] = mapped_column(String(16), index=True)

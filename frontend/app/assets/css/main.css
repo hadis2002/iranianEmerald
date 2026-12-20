@@ -3580,3 +3580,16 @@ html[dir="rtl"] .guide-faq__item[open] .guide-faq__chevron {
   max-width: 28rem;
   margin-inline: auto;
 }
+
+
+/* Shared paged media rules for invoices, agreements and packing lists. */
+.sales-paper { overflow-wrap: anywhere; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body:has(.sales-paper), .sales-paper { background: white; color: #221c18; }
+  .sales-paper { max-width: none; padding: 0; font-size: 11pt; line-height: 1.65; }
+  .sales-paper :is(nav,button) { display:none; }
+  .sales-paper header { border-bottom: 2pt solid #6e3a42; break-after: avoid; }
+  .sales-paper :is(section, dl > div) { break-inside: avoid; }
+  .sales-paper p { orphans: 3; widows: 3; }
+}

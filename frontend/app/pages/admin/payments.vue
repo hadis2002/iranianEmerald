@@ -2,19 +2,22 @@
 definePageMeta({ layout: "admin" })
 const { t } = useI18n()
 const { formatDateTime } = useFormatDate()
-const { rows, loading, q, page, paged, totalPages, load, run, request } = useAdminPage<any>()
-onMounted(() => load("/api/v1/admin/payments"))
+const { rows, loading, q, page, paged, totalPages, load, run, request } = useAdminPage<any>("/api/v1/admin/payments")
 function statusLabel(status: string) {
   const key = `status.${status}`
   const translated = t(key)
   return translated === key ? status : translated
 }
-async function review(row: any, action: "approve" | "reject") {
-  if (!row.order_id) return
-  await run(async () => {
-    await request(`/api/v1/admin/orders/${row.order_id}/receipt/review`, { method: "POST", body: { action } })
-    await load("/api/v1/admin/payments")
-  }, "admin.updated")
+const selected = ref<any>()
+async function review(row: any) {
+  selected.value = await request("/api/v1/orders/" + row.order_id)
+}
+function update(order: any) {
+  selected.value = order
+  for (const payment of order.payments) {
+    const row = rows.value.find(r => r.id === payment.id)
+    if (row) row.status = payment.status
+  }
 }
 </script>
 
@@ -22,6 +25,9 @@ async function review(row: any, action: "approve" | "reject") {
   <div>
     <h1 class="font-display text-4xl">{{ t('admin.payments') }}</h1>
     <p class="mt-2 text-sm text-[var(--muted)]">{{ t('admin.paymentsImmutable') }}</p>
+    <AdminDialog :open="!!selected" :title="selected?.order_number || ''" @close="selected = null">
+      <SettlementPanel v-if="selected" :order="selected" admin @update="update" />
+    </AdminDialog>
     <AdminToolbar v-model:q="q" :loading="loading" />
     <p v-if="!loading && !paged.length" class="mt-6 text-sm text-[var(--muted)]">{{ t('admin.empty') }}</p>
     <div class="mt-6 table-scroll">
@@ -43,8 +49,7 @@ async function review(row: any, action: "approve" | "reject") {
             <td class="p-2 text-[var(--muted)]">{{ formatDateTime(row.created_at) }}</td>
             <td class="p-2">
               <div v-if="row.status === 'receipt_submitted'" class="flex flex-wrap gap-2">
-                <button class="btn btn-primary !py-1 text-xs" @click="review(row, 'approve')">{{ t('admin.approveReceipt') }}</button>
-                <button class="btn btn-ghost !py-1 text-xs" @click="review(row, 'reject')">{{ t('admin.rejectReceipt') }}</button>
+                <button class="btn btn-ghost" @click="review(row)">{{ t('admin.updateStatus') }}</button>
               </div>
             </td>
           </tr>

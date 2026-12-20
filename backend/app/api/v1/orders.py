@@ -1,17 +1,20 @@
 import json
+from datetime import date
+from decimal import Decimal
 
 from fastapi import APIRouter, File, Form, UploadFile
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.deps import CurrentUser, DbSession, OptionalUser
-from app.exceptions import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from app.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.models import Order
 from app.models.enums import PaymentStatus
 from app.schemas.common import CheckoutIn, TrackIn
 from app.services.order_service import create_retail_order, serialize_order
-from app.services.payment_service import start_payment, submit_receipt, validate_receipt_content
+from app.services.payment_service import start_payment, submit_receipt
 
 router = APIRouter(tags=["orders"])
 
@@ -44,17 +47,19 @@ async def checkout_complete(
     user: OptionalUser,
     payload: str = Form(...),
     receipt: UploadFile = File(...),
+    reference: str = Form(..., min_length=4, max_length=80),
+    paid_on: date | None = Form(None),
+    declared_amount: Decimal | None = Form(None, gt=0, decimal_places=0, max_digits=14),
 ):
     if not receipt.filename:
         raise BadRequestError("Receipt file is required", code="receipt_required", details={"field": "receipt"})
     try:
         data = CheckoutIn.model_validate(json.loads(payload))
-    except json.JSONDecodeError as exc:
+    except (ValidationError, json.JSONDecodeError) as exc:
         raise BadRequestError("Invalid checkout payload", code="validation_error") from exc
-    content = await receipt.read()
-    validate_receipt_content(receipt.filename or "receipt.jpg", content)
+    content = await receipt.read(settings.max_upload_mb * 1024 * 1024 + 1)
 
-    order = await create_retail_order(db, data, user.id if user else None)
+    order = await create_retail_order(db, data, user.id if user else None, with_receipt=True)
 
     async def load_order(order_id: str) -> Order:
         result = await db.execute(
@@ -67,22 +72,13 @@ async def checkout_complete(
         return row
 
     order_row = await load_order(order.id)
-    await start_payment(db, order_row.id)
-    order_row = await load_order(order.id)
-    tx = next((p for p in (order_row.payments or []) if p.provider == "card_to_card"), None)
+    tx = next((p for p in order_row.payments if p.provider == "card_to_card" and p.status in {"success", "receipt_submitted"}), None)
     if tx and tx.status in {PaymentStatus.SUCCESS.value, PaymentStatus.RECEIPT_SUBMITTED.value} and tx.receipt_path:
         return await serialize_order(order_row, include_token=True)
-    try:
-        await submit_receipt(
-            db,
-            order=order_row,
-            filename=receipt.filename or "receipt.jpg",
-            content=content,
-            reference=None,
-            user_id=user.id if user else None,
-        )
-    except ConflictError:
-        pass
+    await submit_receipt(
+        db, order=order_row, filename=receipt.filename, content=content,
+        reference=reference, paid_on=paid_on, declared_amount=declared_amount, user_id=user.id if user else None,
+    )
     order_row = await load_order(order.id)
     return await serialize_order(order_row, include_token=True)
 
@@ -121,7 +117,7 @@ async def order_detail(order_id: str, db: DbSession, user: CurrentUser):
         raise NotFoundError("Order not found")
     if user.role != "admin" and order.user_id != user.id:
         raise ForbiddenError("You cannot access this order")
-    return await serialize_order(order, include_token=user.role == "admin")
+    return await serialize_order(order, internal=user.role == "admin")
 
 
 @router.post("/orders/{order_id}/receipt")
@@ -130,19 +126,22 @@ async def upload_receipt(
     db: DbSession,
     user: OptionalUser,
     file: UploadFile = File(...),
-    reference: str | None = Form(None),
+    reference: str = Form(..., min_length=4, max_length=80),
+    paid_on: date | None = Form(None),
+    declared_amount: Decimal | None = Form(None, gt=0, decimal_places=0, max_digits=14),
     tracking_token: str | None = Form(None),
 ):
     order = await db.scalar(select(Order).execution_options(populate_existing=True).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
     if not order:
         raise NotFoundError("Order not found")
-    if user and user.role != "admin" and order.user_id not in {None, user.id}:
+    authenticated = user and (user.role == "admin" or order.user_id == user.id)
+    if not authenticated and (order.user_id is not None or not tracking_token or tracking_token != order.tracking_token):
         raise ForbiddenError()
-    if not user and (not tracking_token or tracking_token != order.tracking_token):
-        raise ForbiddenError()
-    content = await file.read()
-    await submit_receipt(db, order=order, filename=file.filename or "receipt.jpg", content=content, reference=reference, user_id=user.id if user else None)
+    content = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
+    await submit_receipt(db, order=order, filename=file.filename or "receipt.jpg", content=content, reference=reference, paid_on=paid_on, declared_amount=declared_amount, user_id=user.id if user else None)
     order = await db.scalar(select(Order).execution_options(populate_existing=True).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
+    if not authenticated:
+        return tracking_view(order)
     return await serialize_order(order, include_token=True)
 
 
@@ -155,4 +154,17 @@ async def track_order(payload: TrackIn, db: DbSession):
     )
     if not order:
         raise NotFoundError("Order not found")
-    return await serialize_order(order)
+    return tracking_view(order)
+
+
+def tracking_view(order: Order):
+    # A tracking link is transferable. Never expose the full buyer or settlement record.
+    return {
+        "id": order.id, "order_number": order.order_number, "status": order.status,
+        "tracking_number": order.tracking_number, "total": str(order.total), "currency": order.currency,
+        "items": [{"weight_g": i.weight_g, "quantity": i.quantity} for i in order.items],
+        "payments": [
+            {"provider": p.provider, "status": p.status, "has_receipt": bool(p.receipt_path)}
+            for p in sorted(order.payments, key=lambda p: p.created_at, reverse=True)
+        ],
+    }

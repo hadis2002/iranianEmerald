@@ -1,13 +1,8 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const { user, loadMe, logout } = useAuth()
+const { user, logout } = useAuth()
 const navOpen = ref(false)
 const route = useRoute()
-
-onMounted(async () => {
-  await loadMe()
-  if (!user.value || user.value.role !== "admin") navigateTo(useLocalePath()("/login"))
-})
 
 watch(() => route.fullPath, () => {
   navOpen.value = false

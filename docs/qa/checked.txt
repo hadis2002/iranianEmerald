@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ok 1 [chromium] › tests\e2e\sales.spec.ts:17:7 › retail through manual settlement and delivery (13.6s)
+  ok 2 [chromium] › tests\e2e\sales.spec.ts:17:7 › retail_foreign through manual settlement and delivery (17.2s)
+  ok 3 [chromium] › tests\e2e\sales.spec.ts:17:7 › wholesale through manual settlement and delivery (11.6s)
+  ok 4 [chromium] › tests\e2e\sales.spec.ts:17:7 › wholesale_foreign through manual settlement and delivery (13.1s)
+  ok 5 [chromium] › tests\e2e\sales.spec.ts:17:7 › export through manual settlement and delivery (15.6s)
+  5 passed (1.2m)

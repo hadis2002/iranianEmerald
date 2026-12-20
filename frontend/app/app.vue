@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const { locale, locales, t } = useI18n()
 const colorMode = useColorMode()
+const route = useRoute()
+const privatePage = computed(() => /\/(admin|orders|invoices|agreement|packing|account|checkout|tickets|cart|login|register|notifications|track-order|reset-password|forgot-password|auth|quotes|request)(\/|$)/.test(route.path))
+useSeoMeta({ robots: () => privatePage.value ? "noindex,nofollow" : "index,follow" })
 
 const dir = computed(() => {
   const current = (locales.value as { code: string; dir?: string }[]).find((l) => l.code === locale.value)

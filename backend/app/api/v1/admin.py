@@ -1,9 +1,7 @@
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Query
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.deps import AdminUser, DbSession
@@ -25,7 +23,6 @@ from app.models import (
     Price,
     PriceHistory,
     Product,
-    ProformaInvoice,
     ShippingMethod,
     SiteSetting,
     Ticket,
@@ -34,14 +31,18 @@ from app.models import (
     WholesaleQuote,
     WholesaleRequest,
 )
+from app.services.sales import utc
+from app.services.receiving import KEY as RECEIVING_KEY, ChangeReceiving, receiving, save_receiving
 from app.schemas.common import (
     ArticleIn,
     CategoryIn,
     FAQIn,
     HomepageSectionIn,
     PackagingIn,
+    PaymentReviewIn,
     PageIn,
     PriceCreateIn,
+    PRODUCT_IMAGES,
     ProductIn,
     ProformaCreateIn,
     QuoteCreateIn,
@@ -65,6 +66,7 @@ from app.services.b2b_service import (
 )
 from app.services.order_service import serialize_order
 from app.services.payment_service import review_receipt
+from app.services.settlement import locked_order, transition
 from app.services.support_service import serialize_ticket
 from app.utils.helpers import dumps, loads
 
@@ -121,24 +123,22 @@ async def dashboard(db: DbSession, admin: AdminUser):
 
 
 @router.get("/orders")
-async def admin_orders(db: DbSession, admin: AdminUser, q: str | None = None, status: str | None = None):
-    stmt = select(Order).options(selectinload(Order.items), selectinload(Order.payments)).order_by(Order.created_at.desc())
+async def admin_orders(db: DbSession, admin: AdminUser, q: str | None = None, status: str | None = None,
+                       offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100), oldest: bool = False):
+    stmt = select(Order).options(selectinload(Order.items), selectinload(Order.payments))
     if status:
         stmt = stmt.where(Order.status == status)
-    rows = (await db.scalars(stmt)).all()
-    if q:
-        rows = [row for row in rows if q.lower() in row.order_number.lower()]
-    return [await serialize_order(row, include_token=True) for row in rows]
+    if q and q.strip():
+        stmt = stmt.where(Order.order_number.icontains(q.strip(), autoescape=True))
+    sort = Order.created_at.asc() if oldest else Order.created_at.desc()
+    rows = (await db.scalars(stmt.order_by(sort, Order.id.asc() if oldest else Order.id.desc()).offset(offset).limit(limit))).all()
+    return [await serialize_order(row, internal=True) for row in rows]
 
 
 @router.post("/orders/{order_id}/status")
 async def admin_order_status(order_id: str, payload: StatusIn, db: DbSession, admin: AdminUser):
-    order = await db.scalar(select(Order).options(selectinload(Order.items), selectinload(Order.payments)).where(Order.id == order_id))
-    if not order:
-        raise NotFoundError("Order not found")
-    order.status = payload.status
-    if payload.tracking_number:
-        order.tracking_number = payload.tracking_number
+    order = await locked_order(db, order_id)
+    transition(order, payload)
     audit = AuditLog(actor_id=admin.id, action="order.status", entity_type="order", entity_id=order.id, after_json=dumps(payload.model_dump()))
     db.add(audit)
     await db.flush()
@@ -155,24 +155,38 @@ async def admin_order_status(order_id: str, payload: StatusIn, db: DbSession, ad
         data={"order": order.order_number, "status": order.status},
         idempotency_key=f"order-status:{audit.id}",
     )
-    return await serialize_order(order, include_token=True)
+    return await serialize_order(order, internal=True)
 
 
 @router.post("/orders/{order_id}/receipt/review")
-async def admin_review_receipt(order_id: str, payload: dict, db: DbSession, admin: AdminUser):
-    action = str((payload or {}).get("action") or "")
-    note = (payload or {}).get("note")
-    order = await review_receipt(db, order_id, action, admin.id, note)
-    return await serialize_order(order, include_token=True)
+async def admin_review_receipt(order_id: str, payload: PaymentReviewIn, db: DbSession, admin: AdminUser):
+    order = await review_receipt(db, order_id, payload, admin.id)
+    return await serialize_order(order, internal=True)
+
+
+async def _admin_list(db, model, columns, q, page, per_page, serialize, *filters):
+    stmt = select(model).where(*filters)
+    if term := q.strip():
+        stmt = stmt.where(or_(*(column.icontains(term, autoescape=True) for column in columns)))
+    ordered = stmt.order_by(model.created_at.desc(), model.id.desc())
+    # Keep the original array response for existing integrations.
+    if page is None:
+        return [serialize(row) for row in await db.scalars(ordered)]
+    total = await db.scalar(select(func.count()).select_from(stmt.subquery()))
+    rows = await db.scalars(ordered.offset((page - 1) * per_page).limit(per_page))
+    return {"items": [serialize(row) for row in rows], "total": total}
 
 
 @router.get("/customers")
-async def admin_customers(db: DbSession, admin: AdminUser):
-    rows = (await db.scalars(select(User).where(User.role == "customer").order_by(User.created_at.desc()))).all()
-    return [
-        {"id": u.id, "email": u.email, "first_name": u.first_name, "last_name": u.last_name, "phone": u.phone, "is_active": u.is_active, "created_at": u.created_at.isoformat()}
-        for u in rows
-    ]
+async def admin_customers(
+    db: DbSession, admin: AdminUser, q: str = Query("", max_length=150),
+    page: int | None = Query(None, ge=1), per_page: int = Query(12, ge=1, le=100),
+):
+    def serialize(u: User):
+        return {"id": u.id, "email": u.email, "first_name": u.first_name, "last_name": u.last_name, "phone": u.phone, "is_active": u.is_active, "created_at": u.created_at.isoformat()}
+
+    columns = (User.email, User.phone, User.first_name, User.last_name)
+    return await _admin_list(db, User, columns, q, page, per_page, serialize, User.role == "customer")
 
 
 @router.get("/products")
@@ -187,6 +201,7 @@ async def admin_products(db: DbSession, admin: AdminUser):
             "description_i18n": loads(p.description_json, {}),
             "story_i18n": loads(p.story_json, {}),
             "images": loads(p.images_json, []),
+            "available_images": PRODUCT_IMAGES,
             "is_active": p.is_active,
         }
         for p in rows
@@ -200,7 +215,10 @@ async def update_product(slug: str, payload: ProductIn, db: DbSession, admin: Ad
         raise NotFoundError("Product not found")
     item.name_json = dumps(payload.name_json)
     item.description_json = dumps(payload.description_json)
-    item.story_json = dumps(payload.story_json)
+    if payload.story_json is not None:
+        item.story_json = dumps(payload.story_json)
+    if payload.images is not None:
+        item.images_json = dumps(payload.images)
     item.is_active = payload.is_active
     db.add(AuditLog(actor_id=admin.id, action="product.update", entity_type="product", entity_id=item.id))
     await db.commit()
@@ -229,26 +247,47 @@ async def admin_pricing(db: DbSession, admin: AdminUser):
 
 @router.post("/pricing")
 async def create_price(payload: PriceCreateIn, db: DbSession, admin: AdminUser):
-    product = await db.scalar(select(Product).where(Product.slug == "damghan-baklava"))
+    product = await db.scalar(select(Product).where(Product.slug == "damghan-baklava").with_for_update())
     if not product:
         raise NotFoundError("Product not found")
-    if payload.status == "active":
-        current = (await db.scalars(select(Price).where(Price.product_id == product.id, Price.status == "active", Price.channel == payload.channel))).all()
-        for item in current:
+    if payload.amount <= 0 or payload.channel not in {"retail", "wholesale", "export"} or payload.currency not in {"IRR", "USD"} or (payload.channel == "export" and payload.currency != "USD"):
+        raise BadRequestError("Invalid price")
+    now = datetime.now(UTC)
+    start = payload.effective_from or now
+    if not start.tzinfo or (payload.effective_to and not payload.effective_to.tzinfo):
+        raise BadRequestError("Price dates require a timezone")
+    if payload.effective_to and payload.effective_to <= max(start, now):
+        raise BadRequestError("Invalid price range")
+    if payload.currency == "IRR" and payload.amount != payload.amount.to_integral_value():
+        raise BadRequestError("Use whole rials")
+    # Keep the current price available until the scheduled replacement actually starts.
+    same_market = select(Price).where(
+        Price.product_id == product.id, Price.status.in_(["active", "scheduled"]),
+        Price.channel == payload.channel, Price.currency == payload.currency,
+    )
+    for item in await db.scalars(same_market):
+        previous_start = utc(item.effective_from)
+        if previous_start == start:
+            raise ConflictError("Duplicate price start time")
+        if start <= now and previous_start < start:
+            if not item.effective_to or utc(item.effective_to) > start:
+                item.effective_to = start
             item.status = "archived"
-            item.effective_to = payload.effective_from or datetime.now(UTC)
     price = Price(
         product_id=product.id,
         amount=payload.amount,
         currency=payload.currency,
         channel=payload.channel,
-        effective_from=payload.effective_from or datetime.now(UTC),
+        effective_from=start,
         effective_to=payload.effective_to,
-        status=payload.status,
+        status="scheduled" if start > now else "active",
         note=payload.note,
         is_authoritative=True,
     )
     db.add(price)
+    await db.flush()
+    db.add(AuditLog(actor_id=admin.id, action="price.create", entity_type="price", entity_id=price.id,
+                    after_json=payload.model_dump_json()))
     db.add(
         PriceHistory(
             product_id=product.id,
@@ -296,6 +335,7 @@ async def admin_packaging(db: DbSession, admin: AdminUser):
             "min_qty": p.min_qty,
             "max_qty": p.max_qty,
             "allowed_channels": loads(p.allowed_channels_json, []),
+            "details": loads(p.details_json, {}),
             "extra_price": str(p.extra_price),
             "is_active": p.is_active,
         }
@@ -308,6 +348,8 @@ async def update_packaging(pack_id: str, payload: PackagingIn, db: DbSession, ad
     pack = await db.scalar(select(Packaging).where(Packaging.id == pack_id))
     if not pack:
         raise NotFoundError("Packaging not found")
+    if payload.details:
+        pack.details_json = payload.details.model_dump_json()
     pack.title_json = dumps(payload.title_json)
     pack.description_json = dumps(payload.description_json)
     pack.material_json = dumps(payload.material_json)
@@ -318,6 +360,8 @@ async def update_packaging(pack_id: str, payload: PackagingIn, db: DbSession, ad
     pack.allowed_channels_json = dumps(payload.allowed_channels)
     pack.extra_price = payload.extra_price
     pack.is_active = payload.is_active
+    db.add(AuditLog(actor_id=admin.id, action="packaging.update", entity_type="packaging", entity_id=pack.id,
+                    after_json=payload.model_dump_json()))
     await db.commit()
     return {"id": pack.id, "code": pack.code}
 
@@ -331,6 +375,7 @@ async def create_packaging(payload: PackagingIn, db: DbSession, admin: AdminUser
     if existing:
         raise ConflictError("Packaging code already exists")
     pack = Packaging(
+        details_json=payload.details.model_dump_json() if payload.details else None,
         code=code,
         title_json=dumps(payload.title_json),
         description_json=dumps(payload.description_json),
@@ -344,6 +389,7 @@ async def create_packaging(payload: PackagingIn, db: DbSession, admin: AdminUser
         is_active=payload.is_active,
     )
     db.add(pack)
+    await db.flush()
     db.add(AuditLog(actor_id=admin.id, action="packaging.create", entity_type="packaging", entity_id=pack.id))
     await db.commit()
     await db.refresh(pack)
@@ -382,10 +428,13 @@ async def update_shipping(ship_id: str, payload: ShippingIn, db: DbSession, admi
     method.channel = payload.channel
     method.base_cost = payload.base_cost
     method.per_kg_cost = payload.per_kg_cost
+    method.currency = payload.currency
     method.countries_json = dumps(payload.countries)
     method.min_days = payload.min_days
     method.max_days = payload.max_days
     method.is_active = payload.is_active
+    db.add(AuditLog(actor_id=admin.id, action="shipping.update", entity_type="shipping", entity_id=method.id,
+                    after_json=dumps(payload.model_dump(mode="json"))))
     await db.commit()
     return {"id": method.id}
 
@@ -412,6 +461,7 @@ async def create_shipping(payload: ShippingIn, db: DbSession, admin: AdminUser):
         is_active=payload.is_active,
     )
     db.add(method)
+    await db.flush()
     db.add(AuditLog(actor_id=admin.id, action="shipping.create", entity_type="shipping", entity_id=method.id))
     await db.commit()
     await db.refresh(method)
@@ -419,9 +469,12 @@ async def create_shipping(payload: ShippingIn, db: DbSession, admin: AdminUser):
 
 
 @router.get("/wholesale/requests")
-async def admin_ws_requests(db: DbSession, admin: AdminUser):
-    rows = (await db.scalars(select(WholesaleRequest).order_by(WholesaleRequest.created_at.desc()))).all()
-    return [serialize_request(r, include_token=True) for r in rows]
+async def admin_ws_requests(
+    db: DbSession, admin: AdminUser, q: str = Query("", max_length=150),
+    page: int | None = Query(None, ge=1), per_page: int = Query(12, ge=1, le=100),
+):
+    columns = (WholesaleRequest.request_number, WholesaleRequest.name, WholesaleRequest.city, WholesaleRequest.company, WholesaleRequest.country, WholesaleRequest.email, WholesaleRequest.status)
+    return await _admin_list(db, WholesaleRequest, columns, q, page, per_page, serialize_request)
 
 
 @router.post("/wholesale/requests/{request_id}/status")
@@ -453,7 +506,7 @@ async def admin_ws_version(quote_id: str, payload: QuoteCreateIn, db: DbSession,
     quote = await db.scalar(select(WholesaleQuote).options(selectinload(WholesaleQuote.versions), selectinload(WholesaleQuote.request)).where(WholesaleQuote.id == quote_id))
     if not quote:
         raise NotFoundError("Quote not found")
-    await add_quote_version(db, quote, payload, admin.id, quote.request.weight_g, quote.request.quantity)
+    await add_quote_version(db, quote, payload, admin.id)
     db.expunge_all()
     quote = await db.scalar(
         select(WholesaleQuote)
@@ -470,9 +523,12 @@ async def admin_ws_quotes(db: DbSession, admin: AdminUser):
 
 
 @router.get("/export/requests")
-async def admin_ex_requests(db: DbSession, admin: AdminUser):
-    rows = (await db.scalars(select(ExportRequest).order_by(ExportRequest.created_at.desc()))).all()
-    return [serialize_request(r, include_token=True) for r in rows]
+async def admin_ex_requests(
+    db: DbSession, admin: AdminUser, q: str = Query("", max_length=150),
+    page: int | None = Query(None, ge=1), per_page: int = Query(12, ge=1, le=100),
+):
+    columns = (ExportRequest.request_number, ExportRequest.contact_name, ExportRequest.city, ExportRequest.company, ExportRequest.country, ExportRequest.email, ExportRequest.status)
+    return await _admin_list(db, ExportRequest, columns, q, page, per_page, serialize_request)
 
 
 @router.post("/export/requests/{request_id}/status")
@@ -504,7 +560,7 @@ async def admin_ex_version(quote_id: str, payload: QuoteCreateIn, db: DbSession,
     quote = await db.scalar(select(ExportQuote).options(selectinload(ExportQuote.versions), selectinload(ExportQuote.request)).where(ExportQuote.id == quote_id))
     if not quote:
         raise NotFoundError("Quote not found")
-    await add_quote_version(db, quote, payload, admin.id, quote.request.weight_g, quote.request.quantity)
+    await add_quote_version(db, quote, payload, admin.id)
     db.expunge_all()
     quote = await db.scalar(
         select(ExportQuote)
@@ -551,7 +607,11 @@ async def admin_ticket_status(ticket_id: str, payload: StatusIn, db: DbSession, 
     ticket = await db.scalar(select(Ticket).options(selectinload(Ticket.messages)).where(Ticket.id == ticket_id))
     if not ticket:
         raise NotFoundError("Ticket not found")
+    if payload.status not in {"open","in_progress","waiting_for_customer","resolved","declined","closed"}:
+        raise BadRequestError("Invalid ticket status")
     ticket.status = payload.status
+    db.add(AuditLog(actor_id=admin.id, entity_type="ticket", entity_id=ticket.id,
+                    action="ticket.status", after_json=dumps({"status": ticket.status})))
     await db.commit()
     return serialize_ticket(ticket)
 
@@ -670,7 +730,7 @@ async def update_user(user_id: str, payload: UserAdminIn, db: DbSession, admin: 
     user = await db.scalar(select(User).where(User.id == user_id))
     if not user:
         raise NotFoundError("User not found")
-    if user.id == admin.id and payload.is_active is False:
+    if user.id == admin.id and (payload.is_active is False or payload.role == "customer"):
         raise BadRequestError("Cannot deactivate your own account")
     if payload.role is not None:
         if payload.role not in {"customer", "admin"}:
@@ -684,10 +744,12 @@ async def update_user(user_id: str, payload: UserAdminIn, db: DbSession, admin: 
 
 
 @router.get("/payments")
-async def admin_payments(db: DbSession, admin: AdminUser):
-    rows = (await db.scalars(select(PaymentTransaction).order_by(PaymentTransaction.created_at.desc()))).all()
-    return [
-        {
+async def admin_payments(
+    db: DbSession, admin: AdminUser, q: str = Query("", max_length=150),
+    page: int | None = Query(None, ge=1), per_page: int = Query(12, ge=1, le=100),
+):
+    def serialize(p: PaymentTransaction):
+        return {
             "id": p.id,
             "order_id": p.order_id,
             "provider": p.provider,
@@ -699,8 +761,9 @@ async def admin_payments(db: DbSession, admin: AdminUser):
             "has_receipt": bool(p.receipt_path),
             "created_at": p.created_at.isoformat() if p.created_at else None,
         }
-        for p in rows
-    ]
+
+    columns = (PaymentTransaction.order_id, PaymentTransaction.track_id, PaymentTransaction.ref_number, PaymentTransaction.provider, PaymentTransaction.currency, PaymentTransaction.status)
+    return await _admin_list(db, PaymentTransaction, columns, q, page, per_page, serialize)
 
 
 @router.get("/notifications")
@@ -783,11 +846,13 @@ async def delete_category(cat_id: str, db: DbSession, admin: AdminUser):
 async def admin_settings(db: DbSession, admin: AdminUser):
     from app.config import settings as app_settings
 
-    rows = (await db.scalars(select(SiteSetting))).all()
+    rows = (await db.scalars(select(SiteSetting).where(SiteSetting.key != RECEIVING_KEY))).all()
+    config = await receiving(db)
     return {
         "telegram_configured": bool(app_settings.telegram_bot_token and app_settings.telegram_admin_chat_id),
         "telegram_enabled": app_settings.telegram_enabled,
         "zibal_mock": app_settings.zibal_mock,
+        "crypto_enabled": bool(config.crypto_enabled and config.address),
         "email_enabled": app_settings.email_enabled,
         "email_ready": app_settings.email_ready,
         "email_provider": app_settings.resolved_email_provider,
@@ -796,8 +861,20 @@ async def admin_settings(db: DbSession, admin: AdminUser):
     }
 
 
+@router.get("/receiving")
+async def receiving_details(db: DbSession, admin: AdminUser):
+    return await receiving(db)
+
+
+@router.put("/receiving")
+async def change_receiving(payload: ChangeReceiving, db: DbSession, admin: AdminUser):
+    return await save_receiving(db, payload.data, admin.id)
+
+
 @router.patch("/settings/{key}")
 async def update_setting(key: str, payload: SettingIn, db: DbSession, admin: AdminUser):
+    if key == RECEIVING_KEY:
+        raise BadRequestError("Use the receiving settings form")
     data = payload.model_dump(exclude_unset=True)
     item = await db.scalar(select(SiteSetting).where(SiteSetting.key == key))
     if not item:

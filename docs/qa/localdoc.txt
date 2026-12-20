@@ -1,0 +1,3 @@
+Running 1 test using 1 worker
+  ok 1 [chromium] › tests\e2e\printed-documents.spec.ts:7:5 › export invoice at mobile and desktop widths in all four languages (5.9s)
+  1 passed (13.7s)

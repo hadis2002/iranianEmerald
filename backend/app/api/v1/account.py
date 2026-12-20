@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from app.deps import CurrentUser, DbSession
 from app.exceptions import BadRequestError, NotFoundError
-from app.models import Address, Order, PaymentTransaction, UserPreference
+from app.models import Address, Order, UserPreference
 from app.schemas.common import AddressIn, EmailLanguagePreferenceIn, PreferencesIn
 from app.notifications.language import country_for_request, get_preference, language_for_country
 
@@ -39,19 +39,20 @@ async def set_only_default(db: DbSession, user_id: str, selected_id: str) -> Non
 
 @router.get("/overview")
 async def overview(user: CurrentUser, db: DbSession):
-    orders = (
-        await db.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.created_at.desc()))
-    ).all()
-    active_states = {"pending_confirmation", "awaiting_payment", "paid", "processing", "shipped"}
-    latest = orders[0] if orders else None
+    active_states = {"pending_confirmation", "awaiting_payment", "awaiting_contract", "confirmed",
+                     "paid", "processing", "preparing", "ready_to_ship", "shipped"}
+    count, active = (await db.execute(select(func.count(Order.id),
+        func.count(Order.id).filter(Order.status.in_(active_states))).where(Order.user_id == user.id))).one()
+    latest = await db.scalar(select(Order).where(Order.user_id == user.id)
+                             .order_by(Order.created_at.desc(), Order.id).limit(1))
     address_count = await db.scalar(select(func.count(Address.id)).where(Address.user_id == user.id))
     methods = sum(bool(value) for value in (user.email and user.is_email_verified, user.phone and user.is_phone_verified, user.google_sub))
     profile_fields = [user.first_name, user.last_name]
     completion = round(sum(bool(item) for item in profile_fields) / len(profile_fields) * 100)
     return {
         "profile_completion": completion,
-        "order_count": len(orders),
-        "active_order_count": sum(order.status in active_states for order in orders),
+        "order_count": count,
+        "active_order_count": active,
         "address_count": int(address_count or 0),
         "sign_in_method_count": methods,
         "recommend_alternative_sign_in": methods < 2,

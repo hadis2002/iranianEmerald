@@ -88,7 +88,7 @@ async def test_idor_wholesale_request_and_invoice(client):
     admin = await auth_header(client, "admin@damghan.com", "AdminPass123!")
     invoice = await client.post(
         f"/api/v1/admin/wholesale/requests/{request_id}/proforma",
-        json={"unit_price": "1800000", "shipping": "0", "currency": "IRR"},
+        json={"reviewed": True, "unit_price": "1800000", "shipping": "0", "currency": "IRR"},
         headers=admin,
     )
     assert invoice.status_code == 200, invoice.text

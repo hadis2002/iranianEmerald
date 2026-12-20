@@ -7,6 +7,8 @@ const form = reactive({
   code: "",
   title_json: emptyI18n(),
   channel: "retail",
+  description_json: emptyI18n(),
+  currency: "IRR",
   base_cost: "0",
   per_kg_cost: "0",
   countries: ["IR"],
@@ -35,6 +37,7 @@ async function save(row: any) {
         title_json: row.title_i18n,
         description_json: row.description_i18n || {},
         channel: row.channel,
+        currency: row.currency,
         base_cost: row.base_cost,
         per_kg_cost: row.per_kg_cost,
         countries: row.countries,
@@ -54,8 +57,8 @@ async function save(row: any) {
     <article v-for="row in rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q.trim().toLowerCase()))" :key="row.id" class="card mt-4 grid gap-3 p-5 md:grid-cols-4">
       <p class="md:col-span-4 font-medium">{{ row.code }} · {{ loc(row.title_i18n) }}</p>
       <AdminLocaleFields v-model="row.title_i18n" class="md:col-span-4" />
-      <input v-model="row.base_cost" class="field" :placeholder="t('admin.baseCost')" />
-      <input v-model="row.per_kg_cost" class="field" :placeholder="t('admin.perKg')" />
+      <AdminLocaleFields v-model="row.description_i18n" multiline class="md:col-span-4" />
+      <ShippingFields :tariff="row" />
       <label class="flex items-center gap-2 text-sm"><input v-model="row.is_active" type="checkbox" /> {{ t('admin.isActive') }}</label>
       <button class="btn btn-ghost" @click="save(row)">{{ t('actions.save') }}</button>
     </article>
@@ -63,15 +66,8 @@ async function save(row: any) {
       <form class="space-y-3" @submit.prevent="create">
         <input v-model="form.code" required class="field" :placeholder="t('admin.code')" />
         <AdminLocaleFields v-model="form.title_json" required />
-        <AppSelect
-          v-model="form.channel"
-          :options="[
-            { value: 'retail', label: t('nav.product') },
-            { value: 'wholesale', label: t('nav.wholesale') },
-            { value: 'export', label: t('nav.export') },
-          ]"
-        />
-        <input v-model="form.base_cost" class="field" :placeholder="t('admin.baseCost')" />
+        <AdminLocaleFields v-model="form.description_json" multiline />
+        <ShippingFields :tariff="form" />
         <button class="btn btn-primary">{{ t('actions.submit') }}</button>
       </form>
     </AdminDialog>

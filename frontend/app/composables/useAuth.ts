@@ -1,3 +1,4 @@
+let bootstrapInFlight: Promise<void> | null = null
 let refreshInFlight: Promise<boolean> | null = null
 
 export function useAuth() {
@@ -28,9 +29,15 @@ export function useAuth() {
     return refreshInFlight
   }
 
-  async function bootstrapAuth() {
+  function bootstrapAuth() {
+    if (!import.meta.client) return Promise.resolve()
+    bootstrapInFlight ??= restoreSession().finally(() => { bootstrapInFlight = null })
+    return bootstrapInFlight
+  }
+
+  async function restoreSession() {
     if (!import.meta.client) return
-    authStatus.value = "booting"
+    if (!user.value) authStatus.value = "booting"
     if (!token.value) token.value = localStorage.getItem("damghan-access")
 
     async function fetchMe() {

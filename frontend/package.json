@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "nuxt dev",
     "dev:e2e": "nuxt dev --host localhost --port 3000",
+    "prebuild": "node scripts/prepare-media.mjs",
+    "predev": "node scripts/prepare-media.mjs",
+    "predev:e2e": "node scripts/prepare-media.mjs",
     "build": "nuxt build",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
@@ -19,6 +22,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",
+    "oxc-parser": "0.162.0",
+    "sharp": "0.35.6",
     "typescript": "^5.8.3"
   }
 }

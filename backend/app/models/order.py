@@ -4,15 +4,17 @@ from datetime import datetime, timezone
 UTC = timezone.utc
 from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from sqlalchemy import Index
 from app.database import Base
 from app.models.user import utcnow
 
 
 class Order(Base):
     __tablename__ = "orders"
+    __table_args__ = (Index("ix_sales_status_created","status","created_at","id"), Index("ix_sales_user_created","user_id","created_at","id"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     order_number: Mapped[str] = mapped_column(String(32), unique=True, index=True)
@@ -28,6 +30,7 @@ class Order(Base):
     discount: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
     total: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
     currency: Mapped[str] = mapped_column(String(8), default="IRR")
+    trade_json: Mapped[str | None] = mapped_column(Text)
     shipping_method_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("shipping_methods.id"), nullable=True)
     tracking_number: Mapped[str | None] = mapped_column(String(80), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -68,6 +71,7 @@ class PaymentTransaction(Base):
     currency: Mapped[str] = mapped_column(String(8), default="IRR")
     status: Mapped[str] = mapped_column(String(32), default="pending", index=True)
     ref_number: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    proof_key: Mapped[str | None] = mapped_column(String(64), unique=True)
     raw_request: Mapped[str | None] = mapped_column(Text, nullable=True)
     raw_callback: Mapped[str | None] = mapped_column(Text, nullable=True)
     raw_verify: Mapped[str | None] = mapped_column(Text, nullable=True)

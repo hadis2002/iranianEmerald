@@ -39,7 +39,7 @@ async function setStatus(id: string, status: string) {
     <AdminToolbar v-model:q="q" :loading="loading" />
     <article v-for="ticket in rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q.trim().toLowerCase()))" :key="ticket.id" class="card mt-4 overflow-hidden">
       <div class="border-b px-5 py-3" style="border-color: var(--line)">
-        {{ ticket.ticket_number }} · {{ ticket.subject }} · {{ t(`status.${ticket.status}`) }}
+        {{ ticket.ticket_number }} · {{ ticket.subject }} · {{ t(ticket.status === "declined" ? "workflow.declined" : `status.${ticket.status}`) }}
       </div>
       <div class="max-h-72 space-y-2 overflow-y-auto p-4">
         <p v-for="msg in ticket.messages || []" :key="msg.id" class="max-w-[90%] rounded-2xl px-3 py-2 text-sm" :class="msg.is_admin ? 'ms-auto bg-[var(--bg-soft)]' : 'bg-[var(--surface)]'">
@@ -52,6 +52,7 @@ async function setStatus(id: string, status: string) {
         <button v-for="s in stickers" :key="s" class="btn btn-ghost !px-2" @click="send(ticket.id, s)">{{ s }}</button>
         <textarea v-model="drafts[ticket.id]" class="field flex-1" :placeholder="t('admin.reply')" @focus="activeId = ticket.id" />
         <button class="btn btn-primary" @click="send(ticket.id)">{{ t('actions.send') }}</button>
+        <button class="btn btn-ghost" @click="setStatus(ticket.id, 'declined')">{{ t("workflow.reject") }}</button>
         <button class="btn btn-ghost" @click="setStatus(ticket.id, 'resolved')">{{ t('status.resolved') }}</button>
       </div>
     </article>

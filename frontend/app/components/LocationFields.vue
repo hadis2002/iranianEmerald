@@ -6,6 +6,7 @@ const props = defineProps<{
   required?: boolean
   /** Retail Iran checkout: hide country, keep province/city for IR only */
   domesticOnly?: boolean
+  foreignOnly?: boolean
 }>()
 
 const DOMESTIC_COUNTRY = "IR"
@@ -25,84 +26,58 @@ const loadingProvinces = ref(false)
 const loadingCities = ref(false)
 const error = ref("")
 
-const countryOptions = computed(() => countries.value.map((item) => ({ value: item.code, label: item.name })))
+const countryOptions = computed(() => countries.value.filter(item => !props.foreignOnly || item.code !== "IR").map((item) => ({ value: item.code, label: item.name })))
 const provinceOptions = computed(() => provinces.value.map((item) => ({ value: item.code, label: item.name })))
 const cityOptions = computed(() => cities.value.map((item) => ({ value: item.code, label: item.name })))
 
-async function loadCountries() {
-  loadingCountries.value = true
-  error.value = ""
-  try {
-    const data = await request<any>("/api/v1/locations/countries", { query: { locale: locale.value } })
-    countries.value = data.countries || []
-  } catch (err: any) {
-    error.value = err.message || t("errors.offline")
-  } finally {
-    loadingCountries.value = false
-  }
-}
+const mounted = ref(false)
+const countryCode = computed(() => props.domesticOnly ? DOMESTIC_COUNTRY : props.country)
 
-async function loadProvinces(code: string) {
-  loadingProvinces.value = true
-  provinces.value = []
-  cities.value = []
-  try {
-    if (!code) return
-    const data = await request<any>("/api/v1/locations/provinces", { query: { country: code, locale: locale.value } })
-    provinces.value = data.provinces || []
-  } finally {
-    loadingProvinces.value = false
-  }
-}
-
-async function loadCities(country: string, province: string) {
-  loadingCities.value = true
-  cities.value = []
-  try {
-    if (!country || !province) return
-    const data = await request<any>("/api/v1/locations/cities", { query: { country, province, locale: locale.value } })
-    cities.value = data.cities || []
-  } finally {
-    loadingCities.value = false
-  }
-}
-
-onMounted(async () => {
-  if (props.domesticOnly) {
-    if (props.country !== DOMESTIC_COUNTRY) emit("update:country", DOMESTIC_COUNTRY)
-    await loadProvinces(DOMESTIC_COUNTRY)
-    if (props.province) await loadCities(DOMESTIC_COUNTRY, props.province)
-    return
-  }
-  await loadCountries()
-  if (props.country) await loadProvinces(props.country)
-  if (props.country && props.province) await loadCities(props.country, props.province)
+onMounted(() => {
+  if (props.domesticOnly && props.country !== DOMESTIC_COUNTRY) emit("update:country", DOMESTIC_COUNTRY)
+  mounted.value = true
 })
 
-watch(() => locale.value, async () => {
-  if (props.domesticOnly) {
-    await loadProvinces(DOMESTIC_COUNTRY)
-    if (props.province) await loadCities(DOMESTIC_COUNTRY, props.province)
-    return
-  }
-  await loadCountries()
-  if (props.country) await loadProvinces(props.country)
-  if (props.country && props.province) await loadCities(props.country, props.province)
-})
+// Invalidate late responses on destination or language changes, including saved addresses.
+function locationOptions(
+  resource: "countries" | "provinces" | "cities",
+  rows: Ref<any[]>, pending: Ref<boolean>, query: () => Record<string, string> | null,
+) {
+  watch(() => mounted.value ? query() : null, async (params, _, cleanup) => {
+    let current = true
+    cleanup(() => { current = false })
+    rows.value = []
+    pending.value = !!params
+    if (!params) return
+    error.value = ""
+    try {
+      const result = await request<Record<string, any[]>>("/api/v1/locations/" + resource, { query: params })
+      if (current) rows.value = result[resource] || []
+    } catch (err: any) {
+      if (current) error.value = err.message || t("errors.offline")
+    } finally {
+      if (current) pending.value = false
+    }
+  })
+}
+
+locationOptions("countries", countries, loadingCountries, () => props.domesticOnly ? null : { locale: locale.value })
+locationOptions("provinces", provinces, loadingProvinces, () => countryCode.value
+  ? { country: countryCode.value, locale: locale.value } : null)
+locationOptions("cities", cities, loadingCities, () => countryCode.value && props.province
+  ? { country: countryCode.value, province: props.province, locale: locale.value } : null)
 
 function setCountry(code: string) {
   if (code === props.country) return
   emit("update:country", code)
   emit("update:province", "")
   emit("update:city", "")
-  loadProvinces(code)
 }
 
 function setProvince(code: string) {
   if (code === props.province) return
   emit("update:province", code)
   emit("update:city", "")
-  loadCities(props.domesticOnly ? DOMESTIC_COUNTRY : props.country, code)
 }
 </script>
 

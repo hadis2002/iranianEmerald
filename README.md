@@ -26,7 +26,7 @@ The project goes beyond a simple product showcase: it covers authentication, che
 
 - Premium product page with gallery, custom weight, packaging selection, and live pricing
 - Persistent shopping cart and complete checkout flow
-- Mock gateway and card-to-card payment with receipt upload
+- Domestic bank transfers and manually reviewed international transfers. Commercial activation is gated.
 - Registration, login, password recovery, and password management
 - Google OAuth sign-in
 - Customer account area and order history
@@ -92,6 +92,12 @@ FastAPI Backend :8000
 | Testing | Pytest, Playwright |
 | DevOps | Docker, Docker Compose, health checks |
 
+## Sales release
+
+See the [delivery report and operations guide](docs/DELIVERY.fa.md) and [open checklist](docs/TODO.fa.md).
+Read the database section before upgrading an existing installation. Production startup does not seed the API database.
+Use a dedicated sandbox for the end-to-end sales tests. No live transactions are needed.
+
 ## Quick start with Docker
 
 ### Prerequisites
@@ -104,7 +110,7 @@ FastAPI Backend :8000
 
 ```bash
 git clone https://github.com/hadis2002/iranianEmerald.git
-cd shop-project
+cd iranianEmerald
 ```
 
 ### 2. Create the environment file
@@ -112,13 +118,13 @@ cd shop-project
 Linux or macOS:
 
 ```bash
-cp .env.example .env
+test -e .env || cp .env.example .env
 ```
 
 PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 > Replace `SECRET_KEY` and `JWT_SECRET` with long, randomly generated values before using the application outside local development.
@@ -155,15 +161,11 @@ Stop the stack:
 docker compose down
 ```
 
-Stop the stack and remove development volumes:
-
-```bash
-docker compose down -v
-```
+Keep the PostgreSQL data volume and back up the uploads directory before upgrading.
 
 ## Development accounts
 
-On an empty database, the backend automatically creates the development users configured in `.env.example`:
+On an empty local development database, the backend automatically creates the development users configured in `.env.example`:
 
 | Role | Email | Password |
 |---|---|---|
@@ -191,6 +193,8 @@ Install the dependencies, run migrations, and start the API:
 
 ```bash
 pip install -r requirements.txt
+# Only for an existing, verified versioned database. See docs/DELIVERY.fa.md for first use.
+alembic current
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -243,7 +247,7 @@ The complete configuration template and inline documentation are available in [`
 | `EMAIL_PROVIDER` | Transactional email provider |
 | `SMTP_*` | SMTP connection settings |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token |
-| `ZIBAL_MERCHANT` | Zibal payment merchant identifier |
+| `SALES_APPROVED` | Defaults to false. Enable only after review of commercial settings. |
 
 Never commit a real `.env` file, production credentials, API keys, or access tokens.
 

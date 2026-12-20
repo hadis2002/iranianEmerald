@@ -1,0 +1,6 @@
+iranianemerald-backend-1 healthy
+iranianemerald-email-worker-1 healthy
+iranianemerald-frontend-1 healthy
+iranianemerald-mailpit-1 healthy
+iranianemerald-postgres-1 healthy
+iranianemerald-redis-1 healthy

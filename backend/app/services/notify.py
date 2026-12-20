@@ -54,11 +54,13 @@ async def emit(
     telegram: bool = False,
     data: dict[str, Any] | None = None,
     idempotency_key: str | None = None,
+    defer_commit: bool = False,
 ) -> None:
     subject = email_subject or title
     text = email_text or body
 
-    if user_id and not user_phone:
+    recipient = None
+    if user_id and (not user_phone or not settings.sms_enabled):
         try:
             recipient = await db.scalar(select(User).where(User.id == user_id))
             if recipient:
@@ -74,8 +76,7 @@ async def emit(
             for admin_id in await _admin_ids(db):
                 if admin_id != user_id:
                     await _create(db, admin_id, event, title, body, data)
-        if user_email and not user_phone:
-            recipient = await db.scalar(select(User).where(User.id == user_id)) if user_id else None
+        if user_email and not (user_phone and settings.sms_enabled):
             language = await resolve_user_language(db, recipient)
             await enqueue(
                 db, event=event, recipient=user_email, user_id=user_id, language=language,
@@ -93,7 +94,8 @@ async def emit(
                     else f"admin:{event}:{settings.admin_notify_email}:{dumps(data or {})}"
                 ),
             )
-        await db.commit()
+        if not defer_commit:
+            await db.commit()
     except Exception:
         log.exception("Failed to persist notification/outbox for %s", event)
         await db.rollback()
@@ -101,17 +103,20 @@ async def emit(
 
     async def _deliver_non_email() -> None:
         try:
-            if user_phone:
+            if settings.sms_enabled and user_phone:
                 await sms_service.send_text(user_phone, text)
         except SmsDeliveryError:
             log.error("Notification SMS failed for event=%s", event)
         if telegram or notify_admins:
             await send_telegram(f"{subject}\n{text}")
 
-    try:
+    # A multipart checkout stages both events on its request-scoped session.
+    # No external effects should happen until its receipt is committed.
+    if defer_commit:
+        db.info.setdefault("deferred_notifications", []).append(_deliver_non_email)
+        return
+    for deliver in [*db.info.pop("deferred_notifications", []), _deliver_non_email]:
         if settings.app_env == "test":
-            await _deliver_non_email()
+            await deliver()
         else:
-            asyncio.get_running_loop().create_task(_deliver_non_email())
-    except RuntimeError:
-        await _deliver_non_email()
+            asyncio.get_running_loop().create_task(deliver())

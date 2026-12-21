@@ -1,0 +1,134 @@
+# Disposable QA only. Does not extend or mount the main Compose stack or its volumes.
+name: ieqa21
+services:
+  db:
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    environment:
+      POSTGRES_USER: qa
+      POSTGRES_PASSWORD: qa-local-test-only
+      POSTGRES_DB: qa
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U qa]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: public.ecr.aws/docker/library/redis:7-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    image: ieaudit-api21
+    build: ./backend
+    environment:
+      APP_ENV: test
+      APP_DEBUG: 'false'
+      DATABASE_URL: postgresql+asyncpg://qa:qa-local-test-only@db:5432/qa
+      REDIS_URL: redis://cache:6379/0
+      JWT_SECRET: isolated-qa21-jwt-secret-not-for-production
+      SECRET_KEY: isolated-qa21-app-secret-not-for-production
+      FRONTEND_URL: http://localhost:13021
+      BACKEND_URL: http://localhost:18021
+      CORS_ORIGINS: http://localhost:13021,http://127.0.0.1:13021
+      EMAIL_ENABLED: 'false'
+      SMS_ENABLED: 'false'
+      TELEGRAM_ENABLED: 'false'
+      CRYPTO_ENABLED: 'true'
+      CRYPTO_ASSET: TEST
+      CRYPTO_NETWORK: sandbox
+      CRYPTO_ADDRESS: test-only-not-a-real-address
+      CRYPTO_CONFIRMATIONS: '3'
+      RATE_LIMIT_PER_MINUTE: '10000'
+      AUTH_RATE_LIMIT_PER_MINUTE: '10000'
+      VOICE_ENABLED: 'true'
+      AI_ENABLED: 'true'
+      LIVEKIT_INTERNAL_URL: http://livekit:7880
+      LIVEKIT_PUBLIC_URL: ws://localhost:17821
+      LIVEKIT_API_KEY: qa-voice-key
+      LIVEKIT_API_SECRET: qa-only-livekit-secret-not-for-production-21
+    ports: ['127.0.0.1:18021:8000']
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    image: ieaudit-web21
+    build: ./frontend
+    environment:
+      NUXT_API_BASE: http://api:8000
+      NUXT_PUBLIC_API_BASE: http://localhost:18021
+      NUXT_PUBLIC_SITE_URL: http://localhost:13021
+    ports: ['127.0.0.1:13021:3000']
+    depends_on:
+      api: {condition: service_healthy}
+  livekit:
+    image: livekit/livekit-server:v1.9.9
+    command: ['--config', '/etc/livekit.yaml']
+    volumes: ['./infra/livekit.qa.yaml:/etc/livekit.yaml:ro']
+    ports: ['127.0.0.1:17821:7880', '127.0.0.1:17822:17822/udp', '127.0.0.1:17823:17823']
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes: ['qa_ollama_models:/root/.ollama']
+    cpus: 2
+    mem_limit: 2500m
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  ai-worker:
+    image: ieaudit-ai21
+    build:
+      context: ./backend
+      target: ai
+    command: [python, -m, app.collaboration.worker]
+    environment:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://qa_collaboration:qa-worker-test-only-21@db:5432/qa
+      REDIS_URL: redis://cache:6379/0
+      EMAIL_ENABLED: 'false'
+      SMS_ENABLED: 'false'
+      TELEGRAM_ENABLED: 'false'
+      AI_ENABLED: 'true'
+      AI_RUNTIME: llama_cpp
+      LLAMA_CPP_URL: http://llama:8080
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen3:0.6b
+      WHISPER_MODEL: tiny
+      AI_MODEL_DIR: /models
+    volumes: ['qa_whisper_models:/models']
+    cpus: 1
+    mem_limit: 1200m
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import os,time; assert time.time()-os.stat('/tmp/collaboration-heartbeat').st_mtime<60"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    environment:
+      LLAMA_CACHE: /models
+    command: ['--hf-repo','Qwen/Qwen3-0.6B-GGUF:Q8_0','--ctx-size','8192','--threads','2','--parallel','1','--host','0.0.0.0','--port','8080','--alias','qwen3:0.6b','--jinja','--chat-template-kwargs','{"enable_thinking":false}','--no-webui']
+    volumes: ['qa_llama_models:/models']
+    cpus: 2
+    mem_limit: 2500m
+volumes:
+  qa_llama_models:
+  qa_ollama_models:
+  qa_whisper_models:

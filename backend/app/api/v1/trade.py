@@ -1,6 +1,6 @@
 """Authenticated order documents, manual settlement and refund records."""
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
@@ -165,7 +165,7 @@ async def document(order_id: str, kind: Literal["buyer", "seller", "receipt"], d
 async def issue_rate(order_id: str, payload: Rate, db: DbSession, admin: AdminUser):
     order = await locked_order(db, order_id)
     trade = await payable(db, order, "crypto")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if any(p.status == "receipt_submitted" for p in order.payments):
         raise ConflictError("Review pending payment")
     if trade.get("crypto"):
@@ -185,7 +185,7 @@ async def submit_crypto(order_id: str, payload: Proof, db: DbSession, user: Curr
     owner(order, user)
     trade = await payable(db, order, "crypto")
     crypto = trade.get("crypto")
-    if not crypto or datetime.fromisoformat(crypto["expires"]) <= datetime.now(timezone.utc):
+    if not crypto or datetime.fromisoformat(crypto["expires"]) <= datetime.now(UTC):
         raise BadRequestError("Current payment instructions required")
     txid = payload.txid.removeprefix("0x").lower()
     if any(p.status == "receipt_submitted" for p in order.payments):
@@ -240,7 +240,7 @@ async def record_refund(order_id: str, payload: Refund, db: DbSession, admin: Ad
     invoice = await db.scalar(select(ProformaInvoice).where(ProformaInvoice.order_id == order.id).with_for_update())
     if not invoice:
         raise BadRequestError("Invoice not found")
-    entry = {**payload.model_dump(mode="json"), "at": datetime.now(timezone.utc).isoformat(),
+    entry = {**payload.model_dump(mode="json"), "at": datetime.now(UTC).isoformat(),
              "number": generate_number("RF"), "currency": order.currency, "state": "refunded",
              "method": "crypto" if foreign else "bank", "order": order.order_number}
     record = RefundRecord(actor_id=admin.id, order_id=order.id,
@@ -268,7 +268,7 @@ async def order_case(order_id: str, payload: Case, db: DbSession, user: CurrentU
         owner(order, user)
     elif user.role != "admin":
         raise ForbiddenError()
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     if payload.action == "note":
         trade.setdefault("internal_notes", []).append({"message": payload.reason, "at": now, "actor": user.id})
         order.trade_json = dumps(trade)

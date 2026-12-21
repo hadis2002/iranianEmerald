@@ -2,7 +2,16 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
+
+from app.services.publications import Business
 
 
 class APIModel(BaseModel):
@@ -233,9 +242,6 @@ def _resolve_basis(values: "WholesaleRequestIn | ExportRequestIn") -> None:
             values.weight_g = 0
 
 
-from app.services.publications import Business
-
-
 class WholesaleRequestIn(APIModel):
     business: Business | None = None
     channel: Literal["retail", "wholesale"] = "wholesale"
@@ -309,7 +315,8 @@ class QuoteCreateIn(APIModel):
     valid_days: int = Field(default=14, ge=1, le=365)
     notes: str | None = Field(default=None, max_length=2000)
     terms: str | None = Field(default=None, max_length=12000)
-    incoterm: Literal["EXW", "FCA", "DAP"] | None = None
+    incoterm: Literal["EXW", "FCA", "CPT", "CIP", "DAP", "DPU", "DDP", "FAS", "FOB", "CFR", "CIF"] | None = None
+    transport_mode: Literal["road", "air", "rail", "sea", "inland_waterway", "multimodal"] | None = None
     named_place: str | None = Field(default=None, min_length=2, max_length=250)
     reviewed: bool = False
 

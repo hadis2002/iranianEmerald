@@ -1,22 +1,22 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
-from sqlalchemy import text
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import SQLAlchemyError
 from redis.exceptions import RedisError
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1 import api_router
 from app.config import settings
 from app.database import SessionLocal, init_db
 from app.exceptions import AppError
+from app.notifications.geoip import database_age_hours
 from app.seed import refresh_brand_content, refresh_tracking_faq, seed_if_empty
 from app.utils.cache import enforce_rate_limit, get_redis
-from app.notifications.geoip import database_age_hours
-import logging
 
 log = logging.getLogger(__name__)
 
@@ -160,12 +160,18 @@ async def readiness():
                 await db.execute(text("SELECT version FROM order_documents LIMIT 0"))
                 await db.execute(text("SELECT id FROM refund_records LIMIT 0"))
                 await db.execute(text("SELECT user_id FROM business_profiles LIMIT 0"))
+                await db.execute(text("SELECT revision, current_offer FROM negotiation_rooms LIMIT 0"))
+                await db.execute(text("SELECT sequence FROM negotiation_messages LIMIT 0"))
+                await db.execute(text("SELECT version FROM negotiation_offers LIMIT 0"))
+                await db.execute(text("SELECT version FROM collaboration_consents LIMIT 0"))
+                await db.execute(text("SELECT status FROM collaboration_jobs LIMIT 0"))
+                await db.execute(text("SELECT version FROM collaboration_artifacts LIMIT 0"))
             redis = await get_redis()
             if redis is not None:
                 await redis.ping()
             elif settings.app_env == "production":
                 raise RuntimeError("Missing Redis")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - Readiness fails closed for every dependency or configuration failure.
         log.warning("Readiness failed: %s", type(exc).__name__)
         return JSONResponse(status_code=503, content={"status": "unavailable"})
     return {"status": "ready"}

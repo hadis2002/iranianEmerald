@@ -1,6 +1,6 @@
 """Versioned public product data and terms. Commercial activation is separate."""
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Literal
@@ -139,6 +139,6 @@ async def check_market(db, sale, grams, consent=None):
         return entry["version"]
     if consent != entry["version"]:
         raise ConflictError("Terms changed. Read the current terms before accepting.")
-    return {"version": consent, "accepted_at": datetime.now(timezone.utc).isoformat(),
+    return {"version": consent, "accepted_at": datetime.now(UTC).isoformat(),
             "market": sale.packaging_channel, "remaining_days": content["remaining_days"],
             "shelf_days": content["shelf_days"]}

@@ -83,8 +83,8 @@ async def quote_cart(
     ))
     available = {p.code: p for p in packs if channel in loads(p.allowed_channels_json, [])}
     quoted = []
-    subtotal = Decimal("0")
-    total_kg = Decimal("0")
+    subtotal = Decimal(0)
+    total_kg = Decimal(0)
     counts = {}
     for item in items:
         pack = available.get(item.packaging_code)
@@ -114,7 +114,7 @@ async def quote_cart(
             }
         )
     await check_market(db, sale, int(total_kg * 1000))
-    shipping_cost = Decimal("0")
+    shipping_cost = Decimal(0)
     shipping = None
     if shipping_code:
         shipping = await db.scalar(

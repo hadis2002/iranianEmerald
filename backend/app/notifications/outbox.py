@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +15,6 @@ from app.models import EmailOutbox
 from app.utils.helpers import dumps
 
 log = logging.getLogger(__name__)
-UTC = timezone.utc
 ALLOWED_STATUSES = {"pending", "processing", "retrying", "sent", "dead", "expired"}
 
 

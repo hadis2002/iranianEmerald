@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
@@ -8,7 +8,6 @@ from app.models import AuditLog, OtpChallenge, User
 from app.services import auth_service
 from app.utils.helpers import sha256
 from scripts.provision_admin import provision
-
 from tests.conftest import auth_header
 
 
@@ -28,7 +27,7 @@ async def test_provisioned_admin_otp_and_google_share_one_account(client):
                 channel="email",
                 purpose="sign_in",
                 code_hash=sha256(code),
-                expires_at=datetime.now(timezone.utc) + timedelta(minutes=10),
+                expires_at=datetime.now(UTC) + timedelta(minutes=10),
             )
         )
         await db.commit()

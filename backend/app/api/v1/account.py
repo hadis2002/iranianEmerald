@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request
 from sqlalchemy import func, select
@@ -6,8 +6,12 @@ from sqlalchemy import func, select
 from app.deps import CurrentUser, DbSession
 from app.exceptions import BadRequestError, NotFoundError
 from app.models import Address, Order, UserPreference
+from app.notifications.language import (
+    country_for_request,
+    get_preference,
+    language_for_country,
+)
 from app.schemas.common import AddressIn, EmailLanguagePreferenceIn, PreferencesIn
-from app.notifications.language import country_for_request, get_preference, language_for_country
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -93,7 +97,7 @@ async def update_address(address_id: str, payload: AddressIn, user: CurrentUser,
         raise NotFoundError("Address not found")
     for field, value in payload.model_dump().items():
         setattr(row, field, value)
-    row.updated_at = datetime.now(timezone.utc)
+    row.updated_at = datetime.now(UTC)
     if payload.is_default:
         await set_only_default(db, user.id, row.id)
     await db.commit()

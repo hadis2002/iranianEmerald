@@ -1,5 +1,5 @@
 """The contract references a frozen, accepted proforma. Money is never editable here."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import Field
@@ -19,7 +19,7 @@ class ContractAction(Strict):
 
 def initial_contract(pf, trade):
     return {"number": generate_number("CT"), "version": 1, "state": "draft",
-            "created": datetime.now(timezone.utc).isoformat(), "proforma": pf.number,
+            "created": datetime.now(UTC).isoformat(), "proforma": pf.number,
             "terms": trade["terms"], "buyer": loads(pf.customer_json, {}), "seller": trade["seller"],
             "items": loads(pf.items_json, []), "currency": pf.currency, "total": str(pf.total),
             "incoterm": trade["incoterm"], "named_place": trade["named_place"]}
@@ -39,7 +39,7 @@ def change_contract(order, user, payload: ContractAction):
     elif order.user_id != user.id:
         raise ForbiddenError()
     state = contract["state"]
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     if action in {"draft","issue"} and state in {"draft","revision_requested"}:
         if state == "revision_requested":
             trade.setdefault("contract_history", []).append({**contract, "state":"superseded"})

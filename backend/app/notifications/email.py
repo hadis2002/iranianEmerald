@@ -4,7 +4,7 @@ import asyncio
 import logging
 import re
 import smtplib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import format_datetime, make_msgid, parseaddr
 from html import escape
@@ -55,7 +55,7 @@ class SmtpProvider:
         from_domain = from_address.rsplit("@", 1)[-1].lower() if "@" in from_address else ""
         # An explicit +0000 offset is a well-defined timezone. formatdate()
         # emits -0000 ("timezone unknown"), which some filters score as spam.
-        message["Date"] = format_datetime(datetime.now(timezone.utc))
+        message["Date"] = format_datetime(datetime.now(UTC))
         # Gmail issues its own Message-ID for submitted mail. Never invent an
         # @gmail.com Message-ID: it is not a domain this application controls,
         # and a fresh value on every retry defeats recipient duplicate folding.
@@ -156,7 +156,7 @@ class ElasticEmailProvider:
             detail = ""
             try:
                 detail = str(response.json().get("Error") or response.json().get("error") or "")[:240]
-            except Exception:
+            except (ValueError, TypeError, AttributeError):
                 detail = ""
             if detail:
                 log.error("Elastic Email delivery failed status=%s detail=%s", response.status_code, detail)
@@ -165,7 +165,7 @@ class ElasticEmailProvider:
             raise EmailDeliveryError("Elastic Email delivery failed")
         try:
             body = response.json()
-        except Exception:
+        except (ValueError, TypeError):
             body = {}
         if not (body.get("TransactionID") or body.get("MessageID")):
             log.error("Elastic Email response missing message id status=%s", response.status_code)
@@ -194,7 +194,7 @@ class ResendProvider:
             raise EmailDeliveryError("Resend delivery failed")
         try:
             payload = response.json()
-        except Exception:
+        except (ValueError, TypeError):
             payload = {}
         if not payload.get("id"):
             log.error("Resend response had no message id status=%s", response.status_code)
@@ -267,7 +267,7 @@ async def send_email(to: str | None, subject: str, body: str, html: str | None =
         raise
     except Exception:
         log.exception("Failed to send email")
-        raise EmailDeliveryError("Email delivery failed")
+        raise EmailDeliveryError("Email delivery failed") from None
 
 
 async def send_password_reset_email(

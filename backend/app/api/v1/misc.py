@@ -2,15 +2,20 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 
 from app.config import settings
-from app.services.receiving import receiving
 from app.deps import CurrentUser, DbSession
 from app.exceptions import ForbiddenError, NotFoundError
 from app.models import Notification, ProformaInvoice, Ticket, User
 from app.security import decode_token
 from app.services.b2b_service import serialize_proforma
-from app.utils.helpers import loads
-from app.services.locations import list_cities, list_countries, list_provinces, location_tree
+from app.services.locations import (
+    list_cities,
+    list_countries,
+    list_provinces,
+    location_tree,
+)
+from app.services.receiving import receiving
 from app.services.support_service import ensure_ticket_access
+from app.utils.helpers import loads
 from app.ws.hub import hub
 
 router = APIRouter(tags=["misc"])
@@ -144,7 +149,7 @@ async def ticket_socket(websocket: WebSocket, ticket_id: str):
                 return
             try:
                 ensure_ticket_access(ticket, user)
-            except Exception:
+            except ForbiddenError:
                 await websocket.close(code=4403)
                 return
 

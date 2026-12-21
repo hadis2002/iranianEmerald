@@ -4,7 +4,13 @@ from unittest.mock import MagicMock
 import pytest
 
 from app.config import Settings, settings
-from app.notifications.email import ElasticEmailProvider, EmailDeliveryError, EmailService, ResendProvider, SmtpProvider
+from app.notifications.email import (
+    ElasticEmailProvider,
+    EmailDeliveryError,
+    EmailService,
+    ResendProvider,
+    SmtpProvider,
+)
 from app.notifications.templates import render_password_reset
 from app.utils.helpers import normalize_email
 from app.utils.urls import public_frontend_url

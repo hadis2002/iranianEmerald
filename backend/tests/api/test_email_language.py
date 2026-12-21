@@ -3,12 +3,20 @@ import string
 from pathlib import Path
 
 import pytest
-from starlette.requests import Request
 from sqlalchemy import select
+from starlette.requests import Request
 
 from app.database import SessionLocal
 from app.models import User, UserPreference
-from app.notifications.language import _geolocation_url, client_ip, country_for_request, language_for_country, refresh_automatic_language_for_request, resolve_auth_language, resolve_user_language
+from app.notifications.language import (
+    _geolocation_url,
+    client_ip,
+    country_for_request,
+    language_for_country,
+    refresh_automatic_language_for_request,
+    resolve_auth_language,
+    resolve_user_language,
+)
 from app.notifications.registry import EVENTS, render_event_email
 from tests.conftest import auth_header
 
@@ -128,7 +136,8 @@ def test_every_registered_event_has_complete_fa_and_en_templates():
         assert set(translations) == {"fa", "en"}, event
         for language in ("fa", "en"):
             assert {"subject", "title", "body"} <= set(translations[language]), (event, language)
-        fields = lambda value: {name for _, name, _, _ in string.Formatter().parse(value) if name}
+        def fields(value):
+            return {name for _, name, _, _ in string.Formatter().parse(value) if name}
         assert fields(translations["fa"]["body"]) == fields(translations["en"]["body"]), event
     subject, text, html = render_event_email("OrderCreated", "fa", {"order": "IR-100"})
     assert "IR-100" in text and "IR-100" in html
@@ -148,9 +157,10 @@ def test_every_emitted_event_is_registered_and_uses_shared_layout():
                     emitted.add(value.value)
                 elif isinstance(value, ast.IfExp):
                     emitted.update(part.value for part in (value.body, value.orelse) if isinstance(part, ast.Constant) and isinstance(part.value, str))
-            if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "event" for target in node.targets):
-                if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                    emitted.add(node.value.value)
+            if (isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == "event" for target in node.targets)
+                    and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+                emitted.add(node.value.value)
     assert emitted <= set(EVENTS), sorted(emitted - set(EVENTS))
     for event in emitted:
         for language, direction in (("fa", "rtl"), ("en", "ltr")):

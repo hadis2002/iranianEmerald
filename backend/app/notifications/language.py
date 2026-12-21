@@ -199,7 +199,7 @@ async def country_for_request(request: Request) -> str | None:
             value = str(data.get("country_code") or "").upper()
             if data.get("success") is not False and len(value) == 2 and value.isalpha():
                 country = value
-    except Exception:
+    except Exception:  # noqa: BLE001 - Preserve the established language fallback when optional lookup fails.
         cache_ttl = min(cache_ttl, 120)
         log.warning("IP country lookup unavailable; email language falls back safely")
     await cache_set(key, country or "-", ttl=cache_ttl)

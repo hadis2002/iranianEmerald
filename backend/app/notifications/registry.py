@@ -9,6 +9,10 @@ log = logging.getLogger(__name__)
 BRAND = "Iranian Emerald"
 
 EVENTS: dict[str, dict[str, dict[str, str]]] = {
+    "NegotiationUpdated": {
+        "en": {"subject":"Private trade update","title":"Your private trade room was updated","body":"Sign in to review the new message, proposal or meeting. A message alone does not confirm an agreement."},
+        "fa": {"subject":"به‌روزرسانی مذاکره خصوصی","title":"اتاق تجارت خصوصی شما به‌روز شد","body":"برای بررسی پیام، پیشنهاد یا جلسه جدید وارد حساب شوید. پیام به‌تنهایی به معنی تأیید توافق نیست."},
+    },
     "UserRegistered": {
         "en": {"subject": "New customer account", "title": "A new customer registered", "body": "Review the account in the administration panel."},
         "fa": {"subject": "حساب مشتری جدید", "title": "کاربر جدیدی ثبت‌نام کرد", "body": "حساب را در پنل مدیریت بررسی کنید."},

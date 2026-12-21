@@ -4,7 +4,6 @@ from typing import Literal
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 _LOCAL_SINKS = ("mailpit", "mailhog", "mailcatcher")
 
 
@@ -20,6 +19,18 @@ class Settings(BaseSettings):
     app_debug: bool = False
     secret_key: str = "dev-secret-change-me"
     api_prefix: str = "/api/v1"
+    voice_enabled: bool = False
+    ai_enabled: bool = False
+    ai_runtime: Literal["ollama", "llama_cpp"] = "ollama"
+    llama_cpp_url: str = "http://llama:8080"
+    ollama_url: str = "http://ollama:11434"
+    ollama_model: str = "qwen3:1.7b"
+    whisper_model: str = "tiny"
+    ai_model_dir: str = "/models"
+    livekit_internal_url: str = "http://livekit:7880"
+    livekit_public_url: str = ""
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
     frontend_url: str = Field(
         default="http://localhost:3000",
         validation_alias=AliasChoices("FRONTEND_URL", "FRONTEND_BASE_URL", "frontend_url"),

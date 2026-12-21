@@ -1,5 +1,4 @@
 from tests.evidence import receipt_bytes
-from app.config import settings
 
 
 async def test_health(client):

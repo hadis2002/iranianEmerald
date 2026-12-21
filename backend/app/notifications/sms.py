@@ -62,7 +62,7 @@ class SmsIrProvider:
             data = response.json()
         except Exception as exc:
             raise SmsDeliveryError("SMS.ir request failed") from exc
-        if response.status_code >= 400 or data.get("status") not in {1, "1", True}:
+        if response.status_code >= 400 or data.get("status") not in {1, "1"}:
             raise SmsDeliveryError("SMS.ir rejected the message")
         message_id = str((data.get("data") or {}).get("messageId") or "") or None
         return SmsResult(self.name, True, message_id=message_id)

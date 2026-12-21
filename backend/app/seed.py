@@ -1,6 +1,4 @@
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -8,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models import (
+    FAQ,
     Article,
     ArticleCategory,
-    FAQ,
     HomepageSection,
     Packaging,
     Page,
@@ -24,7 +22,6 @@ from app.models import (
 )
 from app.security import hash_password
 from app.utils.helpers import dumps
-
 
 I18N = dict[str, str]
 
@@ -118,7 +115,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
     db.add(
         Price(
             product_id=product.id,
-            amount=Decimal("1800000"),
+            amount=Decimal(1800000),
             currency="IRR",
             channel="retail",
             effective_from=now,
@@ -130,7 +127,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
     db.add(
         PriceHistory(
             product_id=product.id,
-            amount=Decimal("1800000"),
+            amount=Decimal(1800000),
             currency="IRR",
             channel="retail",
             effective_from=now,
@@ -149,7 +146,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=20,
             allowed_channels_json=dumps(["retail", "wholesale"]),
-            extra_price=Decimal("0"),
+            extra_price=Decimal(0),
             sort_order=1,
         ),
         Packaging(
@@ -162,7 +159,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=8,
             allowed_channels_json=dumps(["retail"]),
-            extra_price=Decimal("120000"),
+            extra_price=Decimal(120000),
             sort_order=2,
         ),
         Packaging(
@@ -175,7 +172,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=40,
             allowed_channels_json=dumps(["retail", "wholesale"]),
-            extra_price=Decimal("180000"),
+            extra_price=Decimal(180000),
             sort_order=3,
         ),
         Packaging(
@@ -188,7 +185,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=12,
             allowed_channels_json=dumps(["retail"]),
-            extra_price=Decimal("250000"),
+            extra_price=Decimal(250000),
             sort_order=4,
         ),
         Packaging(
@@ -201,7 +198,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=6,
             allowed_channels_json=dumps(["retail", "wholesale"]),
-            extra_price=Decimal("420000"),
+            extra_price=Decimal(420000),
             sort_order=5,
         ),
         Packaging(
@@ -214,7 +211,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=40,
             allowed_channels_json=dumps(["export", "wholesale_foreign", "retail_foreign"]),
-            extra_price=Decimal("0"),
+            extra_price=Decimal(0),
             sort_order=6,
         ),
         Packaging(
@@ -227,7 +224,7 @@ async def seed_if_empty(db: AsyncSession) -> None:
             min_qty=1,
             max_qty=20,
             allowed_channels_json=dumps(["wholesale"]),
-            extra_price=Decimal("0"),
+            extra_price=Decimal(0),
             sort_order=7,
         ),
     ]
@@ -240,8 +237,8 @@ async def seed_if_empty(db: AsyncSession) -> None:
                 title_json=dumps(t("ارسال سریع تهران", "Tehran express", "توصيل طهران السريع", "Tahran ekspres")),
                 description_json=dumps(t("۱ تا ۲ روز کاری", "1–2 business days", "١–٢ يوم عمل", "1–2 iş günü")),
                 channel="retail",
-                base_cost=Decimal("85000"),
-                per_kg_cost=Decimal("25000"),
+                base_cost=Decimal(85000),
+                per_kg_cost=Decimal(25000),
                 currency="IRR",
                 countries_json=dumps(["IR"]),
                 min_days=1,
@@ -252,8 +249,8 @@ async def seed_if_empty(db: AsyncSession) -> None:
                 title_json=dumps(t("ارسال سراسری ایران", "Iran nationwide", "الشحن داخل إيران", "İran genel kargo")),
                 description_json=dumps(t("۲ تا ۵ روز کاری", "2–5 business days", "٢–٥ أيام عمل", "2–5 iş günü")),
                 channel="retail",
-                base_cost=Decimal("120000"),
-                per_kg_cost=Decimal("35000"),
+                base_cost=Decimal(120000),
+                per_kg_cost=Decimal(35000),
                 currency="IRR",
                 countries_json=dumps(["IR"]),
                 min_days=2,
@@ -263,8 +260,8 @@ async def seed_if_empty(db: AsyncSession) -> None:
                 code="wholesale-freight",
                 title_json=dumps(t("باربری عمده", "Wholesale freight", "شحن الجملة", "Toptan nakliye")),
                 channel="wholesale",
-                base_cost=Decimal("0"),
-                per_kg_cost=Decimal("0"),
+                base_cost=Decimal(0),
+                per_kg_cost=Decimal(0),
                 currency="IRR",
                 countries_json=dumps(["IR", "*"]),
                 min_days=3,
@@ -274,8 +271,8 @@ async def seed_if_empty(db: AsyncSession) -> None:
                 code="export-air",
                 title_json=dumps(t("هوایی صادراتی", "Export air freight", "الشحن الجوي للتصدير", "İhracat hava kargo")),
                 channel="export",
-                base_cost=Decimal("0"),
-                per_kg_cost=Decimal("0"),
+                base_cost=Decimal(0),
+                per_kg_cost=Decimal(0),
                 currency="USD",
                 countries_json=dumps(["*"]),
                 min_days=5,

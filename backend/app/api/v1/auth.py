@@ -1,26 +1,51 @@
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
+from sqlalchemy import select
 
 from app.config import settings
 from app.deps import CurrentUser, DbSession
-from app.exceptions import BadRequestError, ConflictError, ServiceUnavailableError, UnauthorizedError
+from app.exceptions import (
+    BadRequestError,
+    ConflictError,
+    ServiceUnavailableError,
+    UnauthorizedError,
+)
 from app.models import OtpChallenge, RefreshToken, User
 from app.notifications.email import EmailDeliveryError, email_service
+from app.notifications.language import (
+    otp_language_choice,
+    persist_authenticated_language,
+    resolve_auth_language,
+)
 from app.notifications.sms import SmsDeliveryError, sms_service
 from app.notifications.templates import render_otp_email
-from app.notifications.language import otp_language_choice, persist_authenticated_language, resolve_auth_language
-from app.utils.cache import cache_delete, cache_get, cache_set
-from sqlalchemy import select
-from app.schemas.common import ChangePasswordIn, ForgotPasswordIn, LoginIn, OtpCompleteProfileIn, OtpRequestIn, OtpVerifyIn, PendingIdentityIn, ProfileUpdateIn, RegisterIn, ResetPasswordIn, TokenOut
-from app.services import auth_service
-from app.services import google_oauth
-from app.utils.cache import enforce_rate_limit
+from app.schemas.common import (
+    ChangePasswordIn,
+    ForgotPasswordIn,
+    LoginIn,
+    OtpCompleteProfileIn,
+    OtpRequestIn,
+    OtpVerifyIn,
+    PendingIdentityIn,
+    ProfileUpdateIn,
+    RegisterIn,
+    ResetPasswordIn,
+    TokenOut,
+)
+from app.services import auth_service, google_oauth
+from app.utils.cache import cache_delete, cache_get, cache_set, enforce_rate_limit
+from app.utils.helpers import (
+    dumps,
+    loads,
+    normalize_email,
+    normalize_iran_phone,
+    sha256,
+)
 from app.utils.urls import public_frontend_url
-from app.utils.helpers import dumps, loads, normalize_email, normalize_iran_phone, sha256
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -117,7 +142,7 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
         channel=payload.channel,
         purpose=payload.purpose,
         code_hash=sha256(code),
-        expires_at=datetime.now(timezone.utc) + timedelta(seconds=ttl),
+        expires_at=datetime.now(UTC) + timedelta(seconds=ttl),
         ip_address=ip,
     )
     db.add(challenge)
@@ -157,8 +182,8 @@ async def request_otp(payload: OtpRequestIn, request: Request, db: DbSession):
 @router.post("/otp/verify")
 async def verify_otp(payload: OtpVerifyIn, request: Request, response: Response, db: DbSession):
     challenge = await db.scalar(select(OtpChallenge).where(OtpChallenge.id == payload.challenge_id))
-    now = datetime.now(timezone.utc)
-    if not challenge or challenge.consumed_at or challenge.expires_at.replace(tzinfo=timezone.utc) < now:
+    now = datetime.now(UTC)
+    if not challenge or challenge.consumed_at or challenge.expires_at.replace(tzinfo=UTC) < now:
         raise UnauthorizedError("Verification challenge is invalid or expired", code="otp_expired")
     if challenge.attempts >= 5:
         raise UnauthorizedError("Verification challenge is locked", code="otp_attempts_exceeded")
@@ -294,7 +319,7 @@ async def sessions(user: CurrentUser, request: Request, db: DbSession):
         "created_at": row.created_at,
         "expires_at": row.expires_at,
         "last_activity": row.created_at,
-        "is_active": row.revoked_at is None and row.expires_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc),
+        "is_active": row.revoked_at is None and row.expires_at.replace(tzinfo=UTC) > datetime.now(UTC),
     } for row in rows]
 
 
@@ -303,7 +328,7 @@ async def revoke_session(session_id: str, user: CurrentUser, db: DbSession):
     row = await db.scalar(select(RefreshToken).where(RefreshToken.id == session_id, RefreshToken.user_id == user.id))
     if not row:
         raise BadRequestError("Session not found", code="session_not_found")
-    row.revoked_at = datetime.now(timezone.utc)
+    row.revoked_at = datetime.now(UTC)
     await db.commit()
     return {"code": "ok"}
 
@@ -464,7 +489,7 @@ async def google_callback(
         )
         redirect = public_frontend_url("/auth/google/callback", locale, {"code": exchange_code})
         return RedirectResponse(redirect, status_code=302)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - OAuth callback must return a safe public failure for unexpected provider errors.
         from app.exceptions import AppError
 
         code_name = exc.code if isinstance(exc, AppError) else "google_auth_failed"

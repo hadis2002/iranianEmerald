@@ -22,10 +22,10 @@ def bootstrap(connection):
     config = Config(str(root / "alembic.ini"))
     config.set_main_option("script_location", str(root / "alembic"))
     scripts = ScriptDirectory.from_config(config)
-    if scripts.get_current_head() != "0008_commerce":
+    if scripts.get_current_head() != "0010_collaboration":
         raise RuntimeError("Review schema bootstrap against the new migration head")
     Base.metadata.create_all(connection, checkfirst=False)
-    MigrationContext.configure(connection).stamp(scripts, "0008_commerce")
+    MigrationContext.configure(connection).stamp(scripts, "0010_collaboration")
 
 
 async def main():

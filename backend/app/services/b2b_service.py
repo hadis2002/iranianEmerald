@@ -169,6 +169,22 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
     if item.converted_order_id or item.status not in {"submitted", "under_review", "awaiting_customer", "quoted"}:
         raise BadRequestError("Request is not open")
     sale = request_sale(item)
+    from app.models import NegotiationRoom
+    from app.services.incoterms import validate_transport
+    from app.services.negotiation import agreed_terms
+
+    room = await db.scalar(select(NegotiationRoom).where(
+        NegotiationRoom.kind == ("export" if sale.channel == "export" else "wholesale"),
+        NegotiationRoom.request_id == item.id).with_for_update().execution_options(populate_existing=True))
+    agreement = None
+    if room:
+        if room.finalized_at:
+            raise ConflictError("Negotiation has already been finalized")
+        agreement, approved = await agreed_terms(db, room)
+        fields = ("unit_price", "shipping", "packaging_cost", "additional_costs", "currency",
+                  "expiry", "terms", "notes", "incoterm", "named_place", "transport_mode")
+        if any(getattr(payload, k) != getattr(approved, k) for k in fields):
+            raise ConflictError("Proforma must match the mutually approved offer")
     await sale.check_open(db)
     if not payload.reviewed:
         raise BadRequestError("Confirm production, delivery and regulatory review")
@@ -177,7 +193,8 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
     if sale.contract:
         if not (payload.incoterm and payload.named_place and payload.terms):
             raise BadRequestError("Named delivery place and contract terms required")
-    elif payload.incoterm or payload.named_place:
+        validate_transport(payload.incoterm, payload.transport_mode)
+    elif payload.incoterm or payload.named_place or payload.transport_mode:
         raise BadRequestError("Incoterms unavailable for this sale")
     if payload.additional_costs and not payload.notes:
         raise BadRequestError("Explain additional charges")
@@ -228,6 +245,11 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
         previous.status = "superseded"
         base = previous.base_number
     details = {"template_version": template_version, "incoterm": payload.incoterm, "named_place": payload.named_place,
+               "transport_mode": payload.transport_mode,
+               "agreement": {"room_id": room.id, "version": agreement.version,
+                             "terms": loads(agreement.data_json),
+                             "buyer_approved_by": agreement.buyer_approved_by,
+                             "seller_approved_by": agreement.seller_approved_by} if agreement else None,
                "terms": payload.terms, "seller": (await snapshot(db, sale))["seller"]}
     customer = {key: getattr(item, key) for key in ("company", "email", "phone", "country", "province", "city", "address_line")}
     customer["name"] = item.contact_name if export else item.name
@@ -244,6 +266,8 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
         status="issued", notes=payload.notes,
     )
     db.add(invoice)
+    if room:
+        room.finalized_at = now
     item.status = "awaiting_customer"
     db.add(AuditLog(actor_id=admin_id, action="proforma.issue", entity_type="quote",
                     entity_id=quote.id, after_json=dumps({"version": version, "number": invoice.number})))

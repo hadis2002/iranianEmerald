@@ -1,13 +1,10 @@
 import uuid
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from sqlalchemy import Index
 from app.database import Base
 from app.models.user import utcnow
 
@@ -25,10 +22,10 @@ class Order(Base):
     guest_email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     customer_json: Mapped[str] = mapped_column(Text, default="{}")
     address_json: Mapped[str] = mapped_column(Text, default="{}")
-    subtotal: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
-    shipping_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
-    discount: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
-    total: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    shipping_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    discount: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    total: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
     currency: Mapped[str] = mapped_column(String(8), default="IRR")
     trade_json: Mapped[str | None] = mapped_column(Text)
     shipping_method_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("shipping_methods.id"), nullable=True)
@@ -53,7 +50,7 @@ class OrderItem(Base):
     weight_g: Mapped[int] = mapped_column(Integer)
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price_per_kg: Mapped[Decimal] = mapped_column(Numeric(14, 2))
-    packaging_extra: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
+    packaging_extra: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
     line_total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     product_snapshot_json: Mapped[str] = mapped_column(Text, default="{}")
 

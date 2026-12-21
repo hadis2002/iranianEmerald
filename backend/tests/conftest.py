@@ -1,3 +1,5 @@
+# ruff: noqa: E402
+# Configure the disposable environment before importing the application.
 import os
 import tempfile
 from pathlib import Path

@@ -8,10 +8,10 @@ from app.models import ExportQuote, ExportRequest, WholesaleQuote, WholesaleRequ
 from app.schemas.common import ExportRequestIn, RevisionIn, WholesaleRequestIn
 from app.services.b2b_service import (
     accept_quote_and_order,
-    decline_quote,
     can_access,
     create_export_request,
     create_wholesale_request,
+    decline_quote,
     request_revision,
     serialize_quote,
     serialize_request,
@@ -108,6 +108,7 @@ async def wholesale_accept(quote_id: str, db: DbSession, user: OptionalUser, ver
     can_access(quote, user, token)
     order = await accept_quote_and_order(db, quote, version, terms_version)
     from sqlalchemy.orm import selectinload as _s
+
     from app.models import Order
 
     order = await db.scalar(select(Order).options(_s(Order.items), _s(Order.payments)).where(Order.id == order.id))
@@ -200,6 +201,7 @@ async def export_accept(quote_id: str, db: DbSession, user: OptionalUser, versio
     can_access(quote, user, token)
     order = await accept_quote_and_order(db, quote, version, terms_version)
     from sqlalchemy.orm import selectinload as _s
+
     from app.models import Order
 
     order = await db.scalar(select(Order).options(_s(Order.items), _s(Order.payments)).where(Order.id == order.id))

@@ -1,10 +1,8 @@
 import hashlib
 import json
-import secrets
 import re
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+import secrets
+from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -70,11 +68,11 @@ def generate_number(prefix: str) -> str:
     return f"{prefix}-{stamp}-{secrets.randbelow(900000) + 100000}"
 
 
-def money(value: Decimal | int | float | str) -> Decimal:
+def money(value: Decimal | float | str) -> Decimal:
     return Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def price_for_weight(price_per_kg: Decimal, weight_g: int, quantity: int, extra: Decimal = Decimal("0")) -> Decimal:
+def price_for_weight(price_per_kg: Decimal, weight_g: int, quantity: int, extra: Decimal = Decimal(0)) -> Decimal:
     if weight_g <= 0 or quantity <= 0:
         raise ValueError("invalid_quantity")
     line = (price_per_kg * Decimal(weight_g) / Decimal(1000)) * Decimal(quantity)

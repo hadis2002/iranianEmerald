@@ -1,6 +1,6 @@
 """Policy shared by checkout, request review, conversion and settlement."""
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from app.config import settings
@@ -61,11 +61,11 @@ async def snapshot(db, sale: Sale) -> dict:
 
 
 def utc(value: datetime) -> datetime:
-    return value.astimezone(timezone.utc) if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value.astimezone(UTC) if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 def check_total(amount: Decimal, currency: str):
-    if amount <= 0 or amount >= Decimal("1000000000000") or (
+    if amount <= 0 or amount >= Decimal(1000000000000) or (
         currency == "IRR" and amount != amount.to_integral_value()
     ):
         raise BadRequestError("Invalid total for settlement currency")

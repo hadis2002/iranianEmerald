@@ -6,7 +6,7 @@ import os
 import secrets
 import signal
 import socket
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, or_, select
 
@@ -20,7 +20,6 @@ from app.notifications.registry import render_event_email
 from app.utils.helpers import loads
 
 log = logging.getLogger(__name__)
-UTC = timezone.utc
 stop = asyncio.Event()
 worker_id = f"{socket.gethostname()}:{os.getpid()}"
 
@@ -66,7 +65,7 @@ async def process_one(row_id: str, token: str) -> None:
         accepted, provider_message_id = await email_service.send_with_receipt(recipient, subject, text, html)
         if not accepted:
             raise EmailDeliveryError("Email provider is not configured")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - Persist retry and dead-letter state even for unexpected provider failures.
         async with SessionLocal() as db:
             row = await db.get(EmailOutbox, row_id)
             if not row or row.lock_token != token:

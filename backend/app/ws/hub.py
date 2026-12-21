@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import WebSocket
+from fastapi import WebSocket, WebSocketDisconnect
 
 log = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ class TicketHub:
         for socket in targets:
             try:
                 await socket.send_json(payload)
-            except Exception:
+            except (WebSocketDisconnect, RuntimeError, OSError):
                 dead.append(socket)
         for socket in dead:
             self.disconnect(ticket_id, socket)

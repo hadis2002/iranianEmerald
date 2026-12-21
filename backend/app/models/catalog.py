@@ -1,7 +1,5 @@
 import uuid
-from datetime import datetime, timezone
-
-UTC = timezone.utc
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
@@ -44,7 +42,7 @@ class Packaging(Base):
     min_qty: Mapped[int] = mapped_column(Integer, default=1)
     max_qty: Mapped[int] = mapped_column(Integer, default=50)
     allowed_channels_json: Mapped[str] = mapped_column(Text, default='["retail"]')
-    extra_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
+    extra_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
     image: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
@@ -90,8 +88,8 @@ class ShippingMethod(Base):
     title_json: Mapped[str] = mapped_column(Text)
     description_json: Mapped[str] = mapped_column(Text, default="{}")
     channel: Mapped[str] = mapped_column(String(32), default="retail", index=True)
-    base_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
-    per_kg_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0"))
+    base_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
+    per_kg_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal(0))
     currency: Mapped[str] = mapped_column(String(8), default="IRR")
     countries_json: Mapped[str] = mapped_column(Text, default='["IR"]')
     min_days: Mapped[int] = mapped_column(Integer, default=1)

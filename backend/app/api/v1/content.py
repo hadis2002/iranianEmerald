@@ -4,12 +4,17 @@ from sqlalchemy.orm import selectinload
 
 from app.deps import CurrentUser, DbSession, OptionalUser
 from app.exceptions import NotFoundError
-from app.models import Article, FAQ, HomepageSection, Page, Ticket, TicketMessage
-from app.schemas.common import ContactIn, FAQAskIn, TicketCreateIn, TicketMessageIn
-from app.services.support_service import answer_faq, create_ticket, ensure_ticket_access, serialize_ticket
-from app.utils.helpers import dumps, loads, localized
+from app.models import FAQ, Article, HomepageSection, Page, Ticket, TicketMessage
 from app.models.cms import ContactMessage
+from app.schemas.common import ContactIn, FAQAskIn, TicketCreateIn, TicketMessageIn
 from app.services.notify import emit
+from app.services.support_service import (
+    answer_faq,
+    create_ticket,
+    ensure_ticket_access,
+    serialize_ticket,
+)
+from app.utils.helpers import dumps, loads, localized
 from app.ws.hub import hub
 
 router = APIRouter(tags=["content"])

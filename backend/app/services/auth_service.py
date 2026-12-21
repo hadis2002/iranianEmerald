@@ -1,23 +1,32 @@
-from datetime import datetime, timedelta, timezone
-
-UTC = timezone.utc
 import logging
 import secrets
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.exceptions import BadRequestError, ConflictError, NotFoundError, ServiceUnavailableError, UnauthorizedError
+from app.exceptions import (
+    BadRequestError,
+    ConflictError,
+    NotFoundError,
+    ServiceUnavailableError,
+    UnauthorizedError,
+)
 from app.models import PasswordReset, RefreshToken, User, UserRole
 from app.notifications.email import EmailDeliveryError, send_password_reset_email
+from app.notifications.language import resolve_user_language
 from app.schemas.common import LoginIn, RegisterIn, TokenOut, UserOut
+from app.security import (
+    create_access_token,
+    create_refresh_token,
+    hash_password,
+    verify_password,
+)
 from app.services.notify import emit
-from app.security import create_access_token, create_refresh_token, hash_password, verify_password
 from app.utils.cache import enforce_rate_limit
 from app.utils.helpers import normalize_email, sha256
 from app.utils.urls import email_is_configured, public_frontend_url
-from app.notifications.language import resolve_user_language
 
 log = logging.getLogger(__name__)
 
@@ -335,9 +344,8 @@ async def request_password_reset(db: AsyncSession, email: str, ttl_seconds: int 
 
 
 async def change_password(db: AsyncSession, user: User, current: str | None, new_password: str) -> None:
-    if user.password_hash:
-        if not current or not verify_password(current, user.password_hash):
-            raise BadRequestError("Current password is incorrect", code="invalid_password", details={"field": "current_password"})
+    if user.password_hash and (not current or not verify_password(current, user.password_hash)):
+        raise BadRequestError("Current password is incorrect", code="invalid_password", details={"field": "current_password"})
     user.password_hash = hash_password(new_password)
     _sync_auth_provider(user)
     tokens = (await db.scalars(select(RefreshToken).where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None)))).all()

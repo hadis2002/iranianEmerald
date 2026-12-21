@@ -1,7 +1,6 @@
-import jwt
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-UTC = timezone.utc
+import jwt
 
 from app.config import settings
 from tests.conftest import auth_header

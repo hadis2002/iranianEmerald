@@ -1,5 +1,5 @@
 """Settlement invariants. All mutations hold the parent order lock until commit."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
@@ -35,9 +35,9 @@ async def payable(db, order: Order, provider: str) -> dict:
     check_total(order.total, order.currency)
     if trade.get("cancellation", {}).get("state") in {"requested", "refund_due"}:
         raise BadRequestError("Cancellation pending")
-    if trade.get("proforma_until") and datetime.fromisoformat(trade["proforma_until"]) <= datetime.now(timezone.utc):
-        if not any(p.status == "receipt_submitted" for p in order.payments):
-            raise BadRequestError("Payment window expired")
+    if (trade.get("proforma_until") and datetime.fromisoformat(trade["proforma_until"]) <= datetime.now(UTC)
+            and not any(p.status == "receipt_submitted" for p in order.payments)):
+        raise BadRequestError("Payment window expired")
     if order.status not in OPEN or order.currency != sale.currency:
         raise BadRequestError("Payment unavailable")
     if sale.foreign != (provider == "crypto") or (sale.review and not trade.get("proforma_id")):
@@ -54,7 +54,7 @@ def issue_invoice(db, order: Order, tx: PaymentTransaction, trade: dict):
               "packaging_code": loads(i.product_snapshot_json, {}).get("packaging_code"),
               "packaging_extra": str(i.packaging_extra), "line_total": str(i.line_total)} for i in order.items]
     number = generate_number("CI" if order.channel == "export" else "INV")
-    details = {k: trade.get(k) for k in ("seller", "proforma", "incoterm", "named_place", "terms", "crypto")}
+    details = {k: trade.get(k) for k in ("seller", "proforma", "incoterm", "named_place", "terms", "crypto", "transport_mode", "agreement")}
     details.update(template_version=trade.get("consent", {}).get("version"),
                    order=order.order_number, payment=tx.provider, reference=tx.ref_number,
                    address=loads(order.address_json, {}))
@@ -88,7 +88,7 @@ def transition(order: Order, payload):
                  for p in order.payments):
         raise BadRequestError("Full payment required")
     if payload.status == "shipped":
-        today = datetime.now(timezone.utc).date()
+        today = datetime.now(UTC).date()
         if not (payload.tracking_number and payload.tracking_number.strip() and payload.batch
                 and payload.batch.strip() and payload.produced_on and payload.expires_on
                 and payload.produced_on <= today < payload.expires_on):

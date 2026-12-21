@@ -1,12 +1,12 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
 
+from app.config import settings
 from app.database import SessionLocal, init_db
 from app.models import EmailOutbox
-from app.config import settings
 from app.notifications.outbox import enqueue, stable_key
 from app.notifications.worker import claim_batch, process_one
 from app.services.notify import emit
@@ -61,7 +61,7 @@ async def test_outbox_temporary_failure_retries_without_changing_language(monkey
 
 @pytest.mark.anyio
 async def test_worker_sends_batch_sequentially_without_parallel_smtp_bursts(monkeypatch):
-    import app.notifications.worker as worker
+    from app.notifications import worker
 
     active = peak = 0
 
@@ -132,7 +132,7 @@ async def test_expired_outbox_email_is_never_sent(monkeypatch):
         row = await enqueue(
             db, event="OrderCreated", recipient="expired@example.com", user_id=None, language="en",
             data={"order": "IR-3"}, idempotency_key="expired-case",
-            expires_at=datetime.now(timezone.utc) - timedelta(seconds=1),
+            expires_at=datetime.now(UTC) - timedelta(seconds=1),
         )
         await db.commit()
     async def must_not_send(*_args, **_kwargs): raise AssertionError("expired email was sent")

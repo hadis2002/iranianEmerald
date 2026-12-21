@@ -1,11 +1,12 @@
 from datetime import date, timedelta
 from decimal import Decimal
+
 import pytest
 
 from app.config import settings
 from app.services.sales import Sale
-from tests.evidence import receipt_bytes, sample_pdf
 from tests.conftest import auth_header
+from tests.evidence import receipt_bytes, sample_pdf
 
 
 @pytest.mark.parametrize("channel,country,currency,review,contract", [
@@ -25,8 +26,8 @@ def test_matrix(channel, country, currency, review, contract):
     ("wholesale", "IR", "bulk"), ("wholesale", "AE", "export"), ("export", "IT", "export"),
 ])
 async def test_sales_flow(client, monkeypatch, channel, country, pack):
-    for key, value in dict(crypto_enabled=True, crypto_asset="TEST", crypto_network="sandbox",
-                           crypto_address="test-only-not-a-real-address", crypto_confirmations=3).items():
+    for key, value in {"crypto_enabled": True, "crypto_asset": "TEST", "crypto_network": "sandbox",
+                           "crypto_address": "test-only-not-a-real-address", "crypto_confirmations": 3}.items():
         monkeypatch.setattr(settings, key, value)
     buyer = await auth_header(client, "customer@damghan.com", "CustomerPass123!")
     admin = await auth_header(client, "admin@damghan.com", "AdminPass123!")
@@ -38,15 +39,15 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
         assert res.status_code == code, (path, res.text)
         return res.json()
 
-    identity = dict(email="customer@damghan.com", phone="09120000000")
-    line = dict(packaging_code=pack, weight_g=5000 if sale.review else 500, quantity=1)
+    identity = {"email": "customer@damghan.com", "phone": "09120000000"}
+    line = {"packaging_code": pack, "weight_g": 5000 if sale.review else 500, "quantity": 1}
     if sale.review:
         path = "export" if channel == "export" else "wholesale"
         who = {"contact_name": "QA"} if channel == "export" else {"name": "QA", "channel": channel}
         req = await post(path + "/requests", dict(**who, **identity, **line, country=country,
                                                     city="Test", company="Test", address_line="QA"))
         url = f"admin/{path}/requests/{req['id']}/proforma"
-        terms = dict(unit_price="100", shipping="20", packaging_cost="2", reviewed=True)
+        terms = {"unit_price": "100", "shipping": "20", "packaging_cost": "2", "reviewed": True}
         await post(url, dict(terms, discount=1), admin, 422)
         await post(url, dict(terms, currency="IRR" if sale.foreign else "USD"), admin, 400)
         await post(url, dict(terms, reviewed=False), admin, 400)
@@ -62,8 +63,8 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
         await post(accept, code=400)
         assert order["trade"]["proforma"] == pf["number"]
     else:
-        body = dict(items=[line], customer=identity, shipping_code="iran-standard",
-                    address=dict(full_name="QA", phone=identity["phone"], city="Tehran", line1="Test"))
+        body = {"items": [line], "customer": identity, "shipping_code": "iran-standard",
+                    "address": {"full_name": "QA", "phone": identity["phone"], "city": "Tehran", "line1": "Test"}}
         order = await post("checkout", body)
         assert not order["trade"].get("proforma")
     assert order["currency"] == sale.currency and not order["trade"].get("invoice")
@@ -71,7 +72,7 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
     manage = "admin/" + url
     await post(manage + "status", {"status": "preparing"}, admin, 400)
     if sale.foreign:
-        rate = dict(usd_per_coin="2", precision=6, minutes=30, source="fixture", legal_review=True)
+        rate = {"usd_per_coin": "2", "precision": 6, "minutes": 30, "source": "fixture", "legal_review": True}
         await post(manage + "rate", rate, buyer, 403)
         if sale.contract:
             await post(manage + "rate", rate, admin, 400)
@@ -79,10 +80,10 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
             await post(url + "contract?version=1", actor=admin, code=400, files=pdf)
             await post(url + "contract?version=1", code=400, files=pdf)
             agreement = url + "agreement"
-            await post(agreement, dict(action="issue", version=1, reviewed=True), buyer, 403)
-            await post(agreement, dict(action="issue", version=1, reviewed=True), admin)
-            await post(agreement, dict(action="review", version=1))
-            await post(agreement, dict(action="accept", version=1))
+            await post(agreement, {"action": "issue", "version": 1, "reviewed": True}, buyer, 403)
+            await post(agreement, {"action": "issue", "version": 1, "reviewed": True}, admin)
+            await post(agreement, {"action": "review", "version": 1})
+            await post(agreement, {"action": "accept", "version": 1})
             await post(url + "contract?version=1", files=pdf)
             await post(manage + "rate", rate, admin, 400)
             seller_file = "/api/v1/" + url + "files/seller"
@@ -103,7 +104,7 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
         received = order["total"]
         await post(url + "receipt", files={"file": ("test.jpg", receipt_bytes(), "image/jpeg")},
                    data={"reference": "test-" + channel})
-    review = dict(action="approve", received=received, confirmations=3, verified=True)
+    review = {"action": "approve", "received": received, "confirmations": 3, "verified": True}
     await post(manage + "receipt/review", dict(review, received="1"), admin, 400)
     if sale.foreign:
         await post(manage + "receipt/review", dict(review, confirmations=2), admin, 400)
@@ -116,25 +117,25 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
     assert final[0]["details"]["seller"] == "QA seller"
     assert len(final) == 1 and final[0]["total"] == paid["total"] and final[0]["status"] == "final"
     for status in ("preparing", "ready_to_ship"):
-        await post(manage + "status", dict(status=status), admin)
-    manifest = dict(shipment="TEST", packages=5, cartons=1, gross_g=5200,
-                    dimensions_cm="20x30x40", materials="QA", marks="TEST-1..5")
+        await post(manage + "status", {"status": status}, admin)
+    manifest = {"shipment": "TEST", "packages": 5, "cartons": 1, "gross_g": 5200,
+                    "dimensions_cm": "20x30x40", "materials": "QA", "marks": "TEST-1..5"}
     await post(manage + "packing", manifest, buyer, 403)
     await post(manage + "packing", dict(manifest, gross_g=1), admin, 400)
     packed = await post(manage + "packing", manifest, admin)
     assert packed["trade"]["packing"]["net_g"] == line["weight_g"]
-    await post(manage + "status", dict(status="shipped"), admin, 400)
-    await post(manage + "status", dict(status="shipped", batch="QA", tracking_number="test",
-               produced_on=str(date.today() - timedelta(days=1)), expires_on=str(date.today() + timedelta(days=2)),
-               clearance_checked=True), admin)
+    await post(manage + "status", {"status": "shipped"}, admin, 400)
+    await post(manage + "status", {"status": "shipped", "batch": "QA", "tracking_number": "test",
+               "produced_on": str(date.today() - timedelta(days=1)), "expires_on": str(date.today() + timedelta(days=2)),
+               "clearance_checked": True}, admin)
     await post(manage + "packing", manifest, admin, 400)
-    await post(manage + "status", dict(status="delivered"), admin)
-    tracked = await post("orders/track", dict(order_number=order["order_number"], tracking_token=order["tracking_token"]))
+    await post(manage + "status", {"status": "delivered"}, admin)
+    tracked = await post("orders/track", {"order_number": order["order_number"], "tracking_token": order["tracking_token"]})
     assert tracked["status"] == "delivered"
     assert not ({"customer", "address", "notes", "trade", "bank", "tracking_token"} & tracked.keys())
     assert set(tracked["payments"][0]) == {"provider", "status", "has_receipt"}
-    refund = dict(amount=order["total"], reason="Test refund", reference="TEST-" + order["id"],
-                  verified=True, destination_hint="1234", network="sandbox" if sale.foreign else None)
+    refund = {"amount": order["total"], "reason": "Test refund", "reference": "TEST-" + order["id"],
+                  "verified": True, "destination_hint": "1234", "network": "sandbox" if sale.foreign else None}
     refunded = await post(manage + "refunds", refund, admin)
     assert refunded["status"] == "refunded"
     await post(manage + "refunds", refund, admin, 409)

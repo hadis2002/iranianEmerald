@@ -1,0 +1,12 @@
+
+Running 5 tests using 1 worker
+
+(node:8888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\e2e\commerce-admin.spec.ts:59:1 › a late province response cannot replace the selected country (3.4s)
+  ok 2 [chromium] › tests\e2e\forgot-password.spec.ts:16:1 › forgot password page renders and shows success (1.0s)
+  ok 3 [chromium] › tests\e2e\forgot-password.spec.ts:23:1 › forgot password works for newly registered password user (1.9s)
+  ok 4 [chromium] › tests\e2e\forgot-password.spec.ts:32:1 › forgot password unknown email still shows generic success (937ms)
+  ok 5 [chromium] › tests\e2e\journeys.spec.ts:90:1 › location combobox uses a searchable custom panel (2.6s)
+
+  5 passed (11.9s)

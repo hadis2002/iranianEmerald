@@ -1,0 +1,148 @@
+ Image ieaudit-api21 Building 
+ Image ieaudit-ai21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.08kB 0.0s done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 542B 0.0s done
+#2 DONE 0.2s
+
+#3 [ai-worker internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#3 DONE 12.4s
+
+#4 [api internal] load .dockerignore
+#4 transferring context: 156B done
+#4 DONE 0.0s
+
+#5 [api internal] load build context
+#5 transferring context: 86.64kB 0.0s done
+#5 DONE 0.1s
+
+#6 [api base 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#6 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.1s done
+#6 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.1s done
+#6 DONE 0.1s
+
+#7 [api base 2/5] WORKDIR /app
+#7 CACHED
+
+#8 [api base 3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [api base 4/5] RUN pip install --no-cache-dir --upgrade pip==26.3.1 && pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [api base 5/5] COPY . .
+#10 DONE 0.4s
+
+#10 [api base 5/5] COPY . .
+#10 DONE 0.4s
+
+#11 [api] exporting to image
+#11 exporting layers
+#11 exporting layers 0.4s done
+#11 exporting manifest sha256:1d8f68db9fdbe73a70a3eb47b59aca08db2ecdc91d771cf36d208da61e07f31b 0.0s done
+#11 exporting config sha256:b8903b113b95659a4f99ee379497c543cf01566f562327db20f20613c61e01f0 0.0s done
+#11 exporting attestation manifest sha256:33a72700cd80abc5a9d070c060523cf6ad553ca69579480e07483aabcd1d57f1
+#11 exporting attestation manifest sha256:33a72700cd80abc5a9d070c060523cf6ad553ca69579480e07483aabcd1d57f1 0.1s done
+#11 exporting manifest list sha256:2144bc782dcc78a6df7089e428825b7acd83b88f66fc180be642c42b9c69141b 0.1s done
+#11 naming to docker.io/library/ieaudit-api21:latest
+#11 naming to docker.io/library/ieaudit-api21:latest done
+#11 unpacking to docker.io/library/ieaudit-api21:latest 0.1s done
+#11 DONE 0.9s
+
+#12 [ai-worker ai 1/1] RUN pip install --no-cache-dir -r requirements.ai.txt
+#12 ...
+
+#13 [api] resolving provenance for metadata file
+#13 DONE 0.1s
+
+#12 [ai-worker ai 1/1] RUN pip install --no-cache-dir -r requirements.ai.txt
+#12 3.924 Collecting faster-whisper==1.2.1 (from -r requirements.ai.txt (line 1))
+#12 4.641   Downloading faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)
+#12 4.978 Collecting av==19.1.0 (from -r requirements.ai.txt (line 2))
+#12 5.073   Downloading av-19.1.0-cp312-abi3-manylinux_2_28_x86_64.whl.metadata (5.4 kB)
+#12 5.382 Collecting ctranslate2==4.9.4 (from -r requirements.ai.txt (line 3))
+#12 5.486   Downloading ctranslate2-4.9.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+#12 5.663 Collecting huggingface-hub>=0.21 (from faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 5.770   Downloading huggingface_hub-2.8.0-py3-none-any.whl.metadata (16 kB)
+#12 6.083 Collecting tokenizers<1,>=0.13 (from faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 6.184   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+#12 6.386 Collecting onnxruntime<2,>=1.14 (from faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 6.482   Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+#12 6.631 Collecting tqdm (from faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 6.730   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#12 7.242 Collecting numpy (from ctranslate2==4.9.4->-r requirements.ai.txt (line 3))
+#12 7.328   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#12 7.335 Requirement already satisfied: pyyaml<7,>=5.3 in /usr/local/lib/python3.12/site-packages (from ctranslate2==4.9.4->-r requirements.ai.txt (line 3)) (6.0.5)
+#12 7.434 Collecting flatbuffers (from onnxruntime<2,>=1.14->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 7.525   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#12 7.533 Requirement already satisfied: packaging in /usr/local/lib/python3.12/site-packages (from onnxruntime<2,>=1.14->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (26.4)
+#12 7.824 Collecting protobuf>=4.25.8 (from onnxruntime<2,>=1.14->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 7.912   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#12 7.929 Requirement already satisfied: click<9.0.0,>=8.4.2 in /usr/local/lib/python3.12/site-packages (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (8.5.1)
+#12 8.052 Collecting filelock>=3.10.0 (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 8.139   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#12 8.261 Collecting fsspec>=2023.5.0 (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 8.358   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#12 8.565 Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 8.654   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#12 8.771 Collecting httpx2<3,>=2.0.0 (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 8.871   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#12 8.888 Requirement already satisfied: typing-extensions>=4.1.0 in /usr/local/lib/python3.12/site-packages (from huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (4.16.0)
+#12 8.897 Requirement already satisfied: anyio>=4.10 in /usr/local/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (4.16.0)
+#12 9.025 Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 9.116   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#12 9.138 Requirement already satisfied: idna>=3.18 in /usr/local/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (3.22)
+#12 9.241 Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1))
+#12 9.336   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#12 9.347 Requirement already satisfied: h11>=0.16 in /usr/local/lib/python3.12/site-packages (from httpcore2==2.18.1->httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper==1.2.1->-r requirements.ai.txt (line 1)) (0.16.0)
+#12 9.461 Downloading faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)
+#12 9.754    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 6.6 MB/s  0:00:00
+#12 9.844 Downloading ctranslate2-4.9.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (28.8 MB)
+#12 13.17    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 28.8/28.8 MB 8.8 MB/s  0:00:03
+#12 13.26 Downloading av-19.1.0-cp312-abi3-manylinux_2_28_x86_64.whl (29.6 MB)
+#12 15.82    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.6/29.6 MB 11.6 MB/s  0:00:02
+#12 15.91 Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl (27.8 MB)
+#12 18.57    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 10.6 MB/s  0:00:02
+#12 18.66 Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+#12 19.01    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 10.0 MB/s  0:00:00
+#12 19.10 Downloading huggingface_hub-2.8.0-py3-none-any.whl (874 kB)
+#12 19.22    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.9/874.9 kB 11.8 MB/s  0:00:00
+#12 19.35 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#12 19.80    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 10.8 MB/s  0:00:00
+#12 19.90 Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+#12 20.08 Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#12 20.34 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+#12 20.58 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#12 20.74 Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+#12 22.73    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 8.0 MB/s  0:00:01
+#12 22.81 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#12 22.96 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#12 23.08 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#12 23.20 Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#12 24.13 Installing collected packages: flatbuffers, truststore, tqdm, protobuf, numpy, hf-xet, fsspec, filelock, av, onnxruntime, httpcore2, ctranslate2, httpx2, huggingface-hub, tokenizers, faster-whisper
+#12 45.15 
+#12 45.16 Successfully installed av-19.1.0 ctranslate2-4.9.4 faster-whisper-1.2.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.8.0 numpy-2.5.5 onnxruntime-1.32.0 protobuf-7.37.1 tokenizers-0.23.3 tqdm-4.70.2 truststore-0.10.5
+#12 45.16 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#12 DONE 50.6s
+
+#14 [ai-worker] exporting to image
+#14 exporting layers
+#14 exporting layers 76.4s done
+#14 exporting manifest sha256:36a7b9dd5bb9217ed7bc64f77cc49921a3e2a473ebb7c576d45711b11822bffa 0.0s done
+#14 exporting config sha256:237b9ce7fd3830ab991054e1c25e98eedd558261247c21fcdc0d7056cbaae3e8 0.0s done
+#14 exporting attestation manifest sha256:170915ab5d3840a259cee62e1493fe7eb4678e69cb798315dc103ff18b84e855
+#14 exporting attestation manifest sha256:170915ab5d3840a259cee62e1493fe7eb4678e69cb798315dc103ff18b84e855 0.0s done
+#14 exporting manifest list sha256:bed0ec68188cb75a75e93d8a9160dfae0f80adbfcee614cc1362f76a4f43e204 0.0s done
+#14 naming to docker.io/library/ieaudit-ai21:latest done
+#14 unpacking to docker.io/library/ieaudit-ai21:latest
+#14 unpacking to docker.io/library/ieaudit-ai21:latest 58.1s done
+#14 DONE 135.1s
+
+#15 [ai-worker] resolving provenance for metadata file
+#15 DONE 0.9s
+ Image ieaudit-api21 Built 
+ Image ieaudit-ai21 Built 

@@ -1,0 +1,15 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+/src/app/models/catalog.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/models/order.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/models/user.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/notifications/outbox.py:18:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/notifications/worker.py:23:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/security.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/seed.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/services/auth_service.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/utils/helpers.py:7:1: PLW0127 Self-assignment of variable `UTC`
+/src/tests/security/test_tokens.py:5:1: PLW0127 Self-assignment of variable `UTC`
+Found 41 errors (31 fixed, 10 remaining).

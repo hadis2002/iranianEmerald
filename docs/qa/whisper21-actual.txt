@@ -1,0 +1,20 @@
+ Container ieqa21-ai-worker-run-69f4b71b057e Creating 
+ Container ieqa21-ai-worker-run-69f4b71b057e Created 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/app/collaboration/transcribe.py", line 30, in <module>
+    print(json.dumps(run(sys.argv[1],sys.argv[2]),ensure_ascii=False))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/collaboration/transcribe.py", line 22, in run
+    segments, info = model.transcribe(path, language=None if language=="auto" else language,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/faster_whisper/transcribe.py", line 876, in transcribe
+    audio = decode_audio(audio, sampling_rate=sampling_rate)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/faster_whisper/audio.py", line 46, in decode_audio
+    with av.open(input_file, mode="r", metadata_errors="ignore") as container:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "generated/av/container/core.py", line 482, in av.container.core.open
+TypeError: open() got an unexpected keyword argument 'metadata_errors'
+

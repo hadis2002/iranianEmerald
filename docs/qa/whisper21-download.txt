@@ -1,0 +1,8 @@
+ Volume ieqa21_qa_whisper_models Creating 
+ Volume ieqa21_qa_ollama_models Creating 
+ Volume ieqa21_qa_ollama_models Created 
+ Volume ieqa21_qa_whisper_models Created 
+ Container ieqa21-ai-worker-run-59956f34d17d Creating 
+ Container ieqa21-ai-worker-run-59956f34d17d Created 
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Whisper tiny cached

@@ -1,0 +1,71 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+/src/app/api/v1/auth.py:492:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/api/v1/misc.py:152:20: BLE001 Do not catch blind exception: `Exception`
+/src/app/api/v1/negotiation.py:77:85: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:49:27: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:51:28: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:52:39: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:128:24: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:130:28: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:131:39: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/deps.py:21:56: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/deps.py:43:56: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/deps.py:60:38: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/main.py:168:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/models/catalog.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/models/order.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/models/user.py:4:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/notifications/email.py:159:20: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/email.py:168:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/email.py:197:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/geoip.py:67:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/geoip.py:110:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/language.py:202:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/outbox.py:18:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/notifications/worker.py:23:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/notifications/worker.py:69:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/security.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/seed.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/services/auth_service.py:3:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/services/auth_service.py:349:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/app/services/settlement.py:38:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/app/utils/helpers.py:7:1: PLW0127 Self-assignment of variable `UTC`
+/src/app/ws/hub.py:55:20: BLE001 Do not catch blind exception: `Exception`
+/src/tests/api/test_email_language.py:159:13: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/tests/integration/test_commerce.py:86:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:94:13: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:94:25: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:103:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:103:28: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:104:30: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:105:29: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:108:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:124:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:195:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_negotiation.py:70:19: RUF059 Unpacked variable `item` is never used
+/src/tests/integration/test_negotiation.py:102:19: RUF059 Unpacked variable `item` is never used
+/src/tests/integration/test_sales.py:29:23: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:42:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:43:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:50:17: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:66:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:67:29: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:75:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:83:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:84:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:85:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:86:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:107:14: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:120:39: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:121:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:127:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:128:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:132:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:133:42: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:137:14: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/security/test_tokens.py:5:1: PLW0127 Self-assignment of variable `UTC`
+Found 233 errors (168 fixed, 65 remaining).
+31 unsafe fixes available with `--fix --unsafe-fixes`.

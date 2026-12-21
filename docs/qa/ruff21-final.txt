@@ -1,0 +1,55 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> /src/app/services/auth_service.py:348:5
+    |
+347 |   async def change_password(db: AsyncSession, user: User, current: str | None, new_password: str) -> None:
+348 | /     if user.password_hash:
+349 | |         if not current or not verify_password(current, user.password_hash):
+    | |___________________________________________________________________________^
+350 |               raise BadRequestError("Current password is incorrect", code="invalid_password", details={"field": "current_password"})
+351 |       user.password_hash = hash_password(new_password)
+    |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+  --> /src/app/services/settlement.py:38:5
+   |
+36 |       if trade.get("cancellation", {}).get("state") in {"requested", "refund_due"}:
+37 |           raise BadRequestError("Cancellation pending")
+38 | /     if trade.get("proforma_until") and datetime.fromisoformat(trade["proforma_until"]) <= datetime.now(UTC):
+39 | |         if not any(p.status == "receipt_submitted" for p in order.payments):
+   | |____________________________________________________________________________^
+40 |               raise BadRequestError("Payment window expired")
+41 |       if order.status not in OPEN or order.currency != sale.currency:
+   |
+help: Combine `if` statements using `and`
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> /src/tests/api/test_email_language.py:159:13
+    |
+157 |                   elif isinstance(value, ast.IfExp):
+158 |                       emitted.update(part.value for part in (value.body, value.orelse) if isinstance(part, ast.Constant) and isinstan…
+159 | /             if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "event" for target in node.target…
+160 | |                 if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+    | |______________________________________________________________________________________________^
+161 |                       emitted.add(node.value.value)
+162 |       assert emitted <= set(EVENTS), sorted(emitted - set(EVENTS))
+    |
+help: Combine `if` statements using `and`
+
+Found 3 errors.
+/src/app/models/enums.py:6:11: UP042 Class StrEnum inherits from both `str` and `enum.Enum`
+/src/app/notifications/email.py:270:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+/src/app/schemas/common.py:243:1: E402 Module level import not at top of file
+/src/app/services/auth_service.py:347:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/app/services/settlement.py:38:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/tests/api/test_email_language.py:139:9: E731 Do not assign a `lambda` expression, use a `def`
+/src/tests/api/test_email_language.py:159:13: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/tests/conftest.py:36:1: E402 Module level import not at top of file
+/src/tests/conftest.py:37:1: E402 Module level import not at top of file
+/src/tests/conftest.py:39:1: E402 Module level import not at top of file
+/src/tests/conftest.py:43:1: E402 Module level import not at top of file
+/src/tests/conftest.py:44:1: E402 Module level import not at top of file
+/src/tests/conftest.py:45:1: E402 Module level import not at top of file
+Found 24 errors (11 fixed, 13 remaining).
+2 unsafe fixes available with `--fix --unsafe-fixes`.

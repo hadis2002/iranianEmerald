@@ -1,0 +1,42 @@
+
+Running 5 tests using 1 worker
+
+(node:17872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › frontend\tests\e2e\negotiation.spec.ts:7:1 › private two-party room: live text, counterproposal, approvals and proforma (20.5s)
+(node:16404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › frontend\tests\e2e\negotiation.spec.ts:51:3 › smart entry routes personal, business and export in fa (3.4s)
+  ok 3 [chromium] › frontend\tests\e2e\negotiation.spec.ts:51:3 › smart entry routes personal, business and export in en (4.3s)
+  ok 4 [chromium] › frontend\tests\e2e\negotiation.spec.ts:51:3 › smart entry routes personal, business and export in ar (5.8s)
+  ok 5 [chromium] › frontend\tests\e2e\negotiation.spec.ts:51:3 › smart entry routes personal, business and export in tr (3.7s)
+
+
+  1) [chromium] › frontend\tests\e2e\negotiation.spec.ts:7:1 › private two-party room: live text, counterproposal, approvals and proforma 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Agreed by both parties')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText('Agreed by both parties')
+
+
+      40 |     await expect(currentAdmin.getByText('Buyer approval · Awaiting approval',{exact:true})).toHaveCount(0)
+      41 |     await admin.getByRole('button',{name:'Approve this exact version'}).click()
+    > 42 |     await expect(page.getByText('Agreed by both parties')).toBeVisible()
+         |                                                            ^
+      43 |     await admin.getByRole('checkbox').check()
+      44 |     await admin.getByRole('button',{name:'Issue agreed proforma'}).click()
+      45 |     await expect(admin).toHaveURL(/\/invoices\//)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\negotiation.spec.ts:42:60
+
+    Error Context: docs\qa\browser21-negotiation-r2\negotiation-private-two-pa-dd4d4-osal-approvals-and-proforma-chromium\error-context.md
+
+  1 failed
+    [chromium] › frontend\tests\e2e\negotiation.spec.ts:7:1 › private two-party room: live text, counterproposal, approvals and proforma 
+  4 passed (50.1s)

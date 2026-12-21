@@ -1,0 +1,13 @@
+Cannot use({ launchOptions }) in a describe group, because it forces a new worker.
+Make it top-level in the test file or put in the configuration file.
+
+   at negotiation.spec.ts:73
+
+  71 |
+  72 | test.describe('self-hosted voice', () => {
+> 73 |   test.use({permissions:['microphone'],launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}})
+     |        ^
+  74 |   test('two browsers exchange real audio RTP through the QA SFU', async ({page,browser,baseURL}) => {
+  75 |     test.setTimeout(120000)
+  76 |     const context = await browser.newContext({baseURL,permissions:['microphone']})
+

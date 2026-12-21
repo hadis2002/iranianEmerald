@@ -1,0 +1,1 @@
+Worker denied financial writes, password hashes and commercial approvals

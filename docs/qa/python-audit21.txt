@@ -1,0 +1,288 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+/src/app/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/account.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/account.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/account.py:96:35: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/admin.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/admin.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/auth.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/auth.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/auth.py:120:33: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:160:24: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:161:86: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:297:79: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:297:108: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:306:35: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/auth.py:467:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/api/v1/b2b.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/b2b.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/b2b.py:110:5: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/b2b.py:202:5: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/catalog.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/commerce.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/content.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/content.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/misc.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/misc.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/misc.py:147:20: BLE001 Do not catch blind exception: `Exception`
+/src/app/api/v1/negotiation.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/negotiation.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/api/v1/negotiation.py:67:85: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/negotiation.py:165:12: UP041 [*] Replace aliased errors with `TimeoutError`
+/src/app/api/v1/orders.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/orders.py:49:27: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:51:28: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:52:39: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:128:24: B008 Do not perform function call `File` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:130:28: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/orders.py:131:39: B008 Do not perform function call `Form` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/api/v1/payments.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/trade.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/api/v1/trade.py:168:24: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/trade.py:188:80: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/trade.py:243:68: UP017 [*] Use `datetime.UTC` alias
+/src/app/api/v1/trade.py:271:24: UP017 [*] Use `datetime.UTC` alias
+/src/app/bootstrap_empty.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/config.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/config.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/database.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/database.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/deps.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/deps.py:21:56: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/deps.py:43:56: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/deps.py:60:38: B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+/src/app/exceptions.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/main.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/main.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/main.py:168:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/models/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/models/__init__.py:38:11: RUF022 [*] `__all__` is not sorted
+/src/app/models/b2b.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/b2b.py:74:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:75:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:76:87: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:148:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:149:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:150:87: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:177:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:178:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/b2b.py:179:87: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/catalog.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/catalog.py:4:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/models/catalog.py:47:82: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/catalog.py:93:80: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/catalog.py:94:82: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/cms.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/commerce.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/commerce.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/models/enums.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/negotiation.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/negotiation.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/models/order.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/order.py:4:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/models/order.py:5:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/models/order.py:28:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/order.py:29:84: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/order.py:30:79: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/order.py:31:76: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/order.py:56:86: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/models/user.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/models/user.py:4:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/models/user.py:6:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/notifications/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/email.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/email.py:58:56: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/email.py:159:20: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/email.py:168:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/email.py:197:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/geoip.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/geoip.py:67:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/geoip.py:74:39: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/geoip.py:83:24: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/geoip.py:107:89: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/geoip.py:110:16: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/language.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/language.py:202:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/notifications/outbox.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/outbox.py:18:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/registry.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/sms.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/sms.py:65:78: B033 [*] Sets should not contain duplicate items, but `1` and `True` has the same value
+/src/app/notifications/telegram.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/templates.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/worker.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/notifications/worker.py:23:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/notifications/worker.py:69:12: BLE001 Do not catch blind exception: `Exception`
+/src/app/payment/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/payment/zibal.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/schemas/common.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/schemas/common.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/schemas/negotiation.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/security.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/security.py:3:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/seed.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/seed.py:3:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/seed.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/seed.py:121:28: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:133:28: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:152:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:165:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:178:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:191:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:204:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:217:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:230:33: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:243:35: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:244:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:255:35: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:256:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:266:35: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:267:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:277:35: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/seed.py:278:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/services/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/admin_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/auth_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/auth_service.py:3:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/auth_service.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/services/auth_service.py:338:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/app/services/b2b_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/b2b_service.py:172:5: I001 [*] Import block is un-sorted or un-formatted
+/src/app/services/contracts.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/contracts.py:22:37: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/contracts.py:42:24: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/documents.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/google_oauth.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/incoterms.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/locations.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/negotiation.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/negotiation.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/services/notify.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/order_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/payment_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/pricing_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/pricing_service.py:86:24: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/services/pricing_service.py:87:24: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/services/pricing_service.py:117:29: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/services/publications.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/publications.py:142:61: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/receiving.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/sales.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/sales.py:64:29: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/sales.py:64:85: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/sales.py:68:41: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/services/settlement.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/settlement.py:38:5: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/app/services/settlement.py:38:104: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/settlement.py:91:30: UP017 [*] Use `datetime.UTC` alias
+/src/app/services/support_service.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/services/voice.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/utils/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/utils/cache.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/utils/helpers.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/utils/helpers.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/app/utils/helpers.py:7:7: UP017 [*] Use `datetime.UTC` alias
+/src/app/utils/helpers.py:73:18: PYI041 [*] Use `float` instead of `int | float`
+/src/app/utils/helpers.py:77:100: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/app/utils/urls.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/ws/__init__.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/ws/hub.py:1:1: EXE002 The file is executable but no shebang is present
+/src/app/ws/hub.py:55:20: BLE001 Do not catch blind exception: `Exception`
+/src/tests/api/test_admin_identity.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_admin_identity.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/api/test_admin_identity.py:31:41: UP017 [*] Use `datetime.UTC` alias
+/src/tests/api/test_core.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_core.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/api/test_core.py:2:24: F401 [*] `app.config.settings` imported but unused
+/src/tests/api/test_email.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_email.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/api/test_email_language.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_email_language.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/api/test_email_language.py:151:13: SIM102 Use a single `if` statement instead of nested `if` statements
+/src/tests/api/test_email_outbox.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_email_outbox.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/api/test_email_outbox.py:64:12: PLR0402 [*] Use `from app.notifications import worker` in lieu of alias
+/src/tests/api/test_email_outbox.py:135:37: UP017 [*] Use `datetime.UTC` alias
+/src/tests/api/test_google_auth.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_order_by_number.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_otp_email_template.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_sms_auth.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/api/test_sms_auth.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/conftest.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/evidence.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_commerce.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_commerce.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/integration/test_commerce.py:28:26: UP017 [*] Use `datetime.UTC` alias
+/src/tests/integration/test_commerce.py:46:5: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/integration/test_commerce.py:85:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:93:13: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:93:25: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:102:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:102:28: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:103:30: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:104:29: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:107:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:123:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_commerce.py:177:28: UP017 [*] Use `datetime.UTC` alias
+/src/tests/integration/test_commerce.py:194:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_journeys.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_negotiation.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_negotiation.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/integration/test_negotiation.py:70:19: RUF059 Unpacked variable `item` is never used
+/src/tests/integration/test_negotiation.py:102:19: RUF059 Unpacked variable `item` is never used
+/src/tests/integration/test_negotiation.py:122:5: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/integration/test_sales.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_sales.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/integration/test_sales.py:28:23: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:41:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:42:12: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:49:17: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:65:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:66:29: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:74:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:82:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:83:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:84:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:85:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:106:14: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:119:39: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:120:16: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:126:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:127:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:131:35: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:132:42: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_sales.py:136:14: C408 Unnecessary `dict()` call (rewrite as a literal)
+/src/tests/integration/test_voice.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/integration/test_voice.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/security/test_access.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/security/test_tokens.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/security/test_tokens.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/security/test_tokens.py:4:7: UP017 [*] Use `datetime.UTC` alias
+/src/tests/unit/test_pricing.py:1:1: EXE002 The file is executable but no shebang is present
+/src/tests/unit/test_pricing.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+/src/tests/unit/test_pricing.py:8:38: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:8:66: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:11:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:11:65: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:12:37: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:12:66: FURB157 [*] Verbose expression in `Decimal` constructor
+/src/tests/unit/test_pricing.py:17:34: FURB157 [*] Verbose expression in `Decimal` constructor
+Found 272 errors.
+[*] 126 fixable with `--fix` (31 unsafe fixes available with `--fix --unsafe-fixes`).
+usage: pip-audit [-h] [-V] [-l] [-r REQUIREMENT] [--locked] [-f FORMAT]
+                 [-s SERVICE] [--osv-url OSV_URL] [-d] [-S]
+                 [--desc [{on,off,auto}]] [--aliases [{on,off,auto}]]
+                 [--cache-dir CACHE_DIR] [--progress-spinner {on,off}]
+                 [--timeout TIMEOUT] [--path PATH] [-v] [--fix]
+                 [--require-hashes] [--index-url INDEX_URL]
+                 [--extra-index-url URL] [--skip-editable] [--no-deps]
+                 [-o FILE] [--ignore-vuln ID] [--disable-pip]
+                 [project_path]
+pip-audit: error: The --disable-pip flag can only be used with --requirement (-r)

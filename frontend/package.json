@@ -15,15 +15,25 @@
   },
   "dependencies": {
     "@nuxtjs/color-mode": "^3.5.2",
-    "@nuxtjs/i18n": "^9.5.4",
-    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@nuxtjs/i18n": "^10.8.0",
+    "livekit-client": "^2.26.3",
     "nuxt": "^4.1.2",
     "sweetalert2": "^11.26.26"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",
+    "autoprefixer": "^10.4.23",
     "oxc-parser": "0.162.0",
     "sharp": "0.35.6",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "tar": "^8.1.12",
+    "glob": "^15.0.9",
+    "minimatch": "^11.0.20"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   }
 }

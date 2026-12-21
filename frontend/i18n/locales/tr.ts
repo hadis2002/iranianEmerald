@@ -1,4 +1,8 @@
+import { tr as ai } from "../ai"
+import { tr as neg } from "../negotiation"
 export default {
+  ai,
+  neg,
   "purchaseGuide": {
     "title": "Satın alma rehberi",
     "kicker": "Sık sorulanlar",
@@ -1082,6 +1086,7 @@ export default {
   },
   "alerts": { "success": "Tamamlandı", "error": "Bir hata oluştu", "warning": "Lütfen kontrol edin", "info": "Bilgi", "confirmTitle": "Emin misiniz?", "confirm": "Onayla", "cancel": "İptal", "loading": "Lütfen bekleyin…", "genericError": "Bu işlem tamamlanamadı. Lütfen tekrar deneyin." },
   "notify": {
+    "NegotiationUpdated": {"title": "Özel ticaret güncellemesi", "body": "Özel odanızda yeni bir mesaj, teklif veya toplantı var."},
     "OrderCreated": { "title": "Yeni sipariş", "body": "{order} siparişi oluşturuldu." },
     "OrderStatusChanged": { "title": "Sipariş güncellendi", "body": "{order} siparişi artık {status}." },
     "PaymentSucceeded": { "title": "Ödeme onaylandı", "body": "{order} ödemesi onaylandı." },

@@ -61,12 +61,15 @@ test("wholesale request", async ({ page }) => {
   await page.getByPlaceholder("Company").fill("Shirin Co");
   await page.locator("input[type=email]").fill("reza.e2e@example.com");
   await page.getByPlaceholder("Phone").fill("021111");
+  await page.getByTestId('request-next').click()
   await expect(page.getByTestId("loc-country").locator("option[value=IR]")).toHaveCount(1, { timeout: 15000 });
   await page.getByTestId("loc-country").selectOption("IR");
   await page.getByTestId("loc-province").selectOption("tehran");
   await expect(page.getByTestId("loc-city")).toBeEnabled();
   await page.getByTestId("loc-city").selectOption({ index: 1 });
   await page.getByPlaceholder("Address").fill("Tehran warehouse");
+  await page.getByTestId('request-next').click()
+  await page.getByTestId('request-next').click()
   await page.getByRole("button", { name: /submit/i }).click();
   await expect(page.getByText(/request was submitted|Request received/i)).toBeVisible();
 });
@@ -87,6 +90,8 @@ test("product packaging options are selectable", async ({ page }) => {
 test("location combobox uses a searchable custom panel", async ({ page }) => {
   await signInCustomer(page);
   await page.goto("/en/wholesale/request");
+  await page.getByPlaceholder('Phone').fill('09120000000')
+  await page.getByTestId('request-next').click()
   await expect(page.getByTestId("loc-country").locator("option[value=IR]")).toHaveCount(1, { timeout: 15000 });
   await page.getByTestId("loc-country-trigger").click();
   const panel = page.getByTestId("app-select-panel");

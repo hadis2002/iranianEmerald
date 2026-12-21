@@ -20,6 +20,7 @@ export function localizeNotification(item: any, t: (key: string, params?: any) =
 
 export function notificationHref(item: any) {
   const data = item?.data || {}
+  if (item.type === 'NegotiationUpdated' && ['wholesale','export'].includes(data.kind) && /^[a-zA-Z0-9-]+$/.test(data.request_id || '')) return `/negotiations/${data.kind}/${data.request_id}`
   if (data.ticket_id) return `/tickets/${data.ticket_id}`
   if (data.order_id) return `/orders/${data.order_id}`
   if (String(item?.type || "").startsWith("Order") || String(item?.type || "").startsWith("Payment")) return "/orders"

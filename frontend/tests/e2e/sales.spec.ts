@@ -49,10 +49,13 @@ for (const scenario of ["retail", "retail_foreign", "wholesale", "wholesale_fore
       } else {
         await page.goto("/en/" + kind + "/request" + (mode === "retail_foreign" ? "?channel=retail" : ""))
         if (mode !== "retail_foreign") await page.getByPlaceholder("Company").fill("QA")
-        await page.getByTestId("loc-country").selectOption(foreign ? "TR" : "IR")
       }
       await page.getByPlaceholder("First name").fill("Test")
       await page.getByPlaceholder("Phone").fill("09120000000")
+      if (mode !== "retail") {
+        await page.getByTestId('request-next').click()
+        await page.getByTestId('loc-country').selectOption(foreign ? 'TR' : 'IR')
+      }
       if (mode === "retail") await page.locator("select[name=shipping]").selectOption("iran-standard")
       await page.getByTestId("loc-province").selectOption(foreign ? "istanbul" : "tehran")
       await page.getByTestId("loc-city").selectOption({index:1})
@@ -67,6 +70,8 @@ for (const scenario of ["retail", "retail_foreign", "wholesale", "wholesale_fore
         order = await submit(page,page.locator(".retail-flow__submit-order"),"/checkout/complete")
         await page.waitForURL(/confirmation/)
       } else {
+        await page.getByTestId('request-next').click()
+        await page.getByTestId('request-next').click()
         await capture(page,"request")
         const req = await submit(page,page.getByRole("button",{name:"Submit",exact:true}),"/requests")
         await admin.goto("/en/admin/" + kind)

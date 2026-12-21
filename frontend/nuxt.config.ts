@@ -8,7 +8,7 @@ export default defineNuxtConfig({
       ["/admin", "/admin/**", "/cart", "/checkout", "/checkout/**", "/orders", "/orders/**",
        "/login", "/register", "/forgot-password", "/reset-password", "/auth/**",
        "/wholesale/request", "/export/request", "/wholesale/quotes", "/export/quotes",
-       "/tickets", "/tickets/**", "/account", "/notifications", "/agreement/**", "/invoices/**", "/packing/**"]
+       "/tickets", "/tickets/**", "/account", "/notifications", "/agreement/**", "/invoices/**", "/packing/**", "/negotiations/**"]
         .map(path => [prefix + path, {
           ssr: ["/login", "/register", "/forgot-password", "/reset-password"].includes(path),
           headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" },
@@ -16,7 +16,8 @@ export default defineNuxtConfig({
     ),
   ),
   css: ["~/assets/css/main.css", "~/assets/css/auth-ui.css"],
-  modules: ["@nuxtjs/tailwindcss", "@nuxtjs/i18n", "@nuxtjs/color-mode"],
+  modules: ["@nuxtjs/i18n", "@nuxtjs/color-mode"],
+  postcss: { plugins: { tailwindcss: {}, autoprefixer: {} } },
   colorMode: {
     classSuffix: "",
     preference: "system",
@@ -27,7 +28,6 @@ export default defineNuxtConfig({
     defaultLocale: "fa",
     fallbackLocale: "fa",
     strategy: "prefix_except_default",
-    lazy: true,
     langDir: "locales",
     bundle: { optimizeTranslationDirective: false },
     detectBrowserLanguage: false,

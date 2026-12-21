@@ -31,7 +31,6 @@ const CODE_KEYS: Record<string, string> = {
   email_delivery_failed: "errors.emailDelivery",
   password_auth_disabled: "auth.googleIntro",
   google_auth_failed: "auth.googleFailed",
-  google_auth_not_configured: "auth.googleFailed",
   invalid_oauth_state: "auth.googleStateInvalid",
   google_account_conflict: "auth.googleAccountConflict",
   google_link_required: "auth.googleLinkRequired",

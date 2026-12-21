@@ -6,7 +6,7 @@ const { request, show, q, page, totalPages, paged: visible, loading } = useAdmin
 const selected = ref<any>()
 const busy = ref(false)
 const contract = computed(() => selected.value?.currency === "USD" && selected.value.kind !== "retail")
-const fresh = () => ({ unit_price: "", shipping: "", additional_costs: "0", packaging_cost: "0", notes: "", reviewed: false, incoterm: "", named_place: "", terms: "", valid_days: 14 })
+const fresh = () => ({ unit_price: "", shipping: "", additional_costs: "0", packaging_cost: "0", notes: "", reviewed: false, incoterm: "", transport_mode: "road", named_place: "", terms: "", valid_days: 14 })
 const form = ref(fresh())
 const status = ref("under_review")
 const error = ref("")
@@ -20,9 +20,9 @@ async function submit(quote: boolean) {
   if (busy.value) return
   busy.value = true
   const row = selected.value
-  const { incoterm, named_place, terms, ...costs } = form.value
+  const { incoterm, transport_mode, named_place, terms, ...costs } = form.value
   try {
-    const body = quote ? { ...costs, currency: row.currency, ...(contract.value ? { incoterm, named_place, terms } : {}) }
+    const body = quote ? { ...costs, currency: row.currency, ...(contract.value ? { incoterm, transport_mode, named_place, terms } : {}) }
       : { status: status.value, admin_notes: costs.notes }
     const result = await request<any>(base + "/" + row.id + (quote ? "/proforma" : "/status"), { method:"POST", body })
     row.status = quote ? "awaiting_customer" : result.status
@@ -44,6 +44,7 @@ async function submit(quote: boolean) {
         <p>{{ row.quantity }} × {{ row.weight_kg }} {{ t('product.kg') }} · {{ t('status.' + row.status, row.status) }}</p>
       </div>
       <button class="btn btn-ghost" @click="open(row)">{{ t('admin.updateStatus') }}</button>
+      <NuxtLinkLocale v-if="row.kind !== 'retail'" :to="`/negotiations/${kind}/${row.id}`" class="btn btn-ghost">{{ t('neg.room') }}</NuxtLinkLocale>
     </article>
     <AdminPager v-model="page" :total-pages="totalPages" />
     <AdminDialog :open="!!selected" :title="selected?.request_number || ''" @close="selected = null">
@@ -63,7 +64,7 @@ async function submit(quote: boolean) {
             </label>
             <label>{{ t('trade.validity') }}<input v-model="form.valid_days" class="field" required type="number" min="1" max="365" /></label>
             <template v-if="contract">
-              <label>Incoterms® 2020<select required class="field" v-model="form.incoterm" name="incoterm"><option>EXW</option><option>FCA</option><option>DAP</option></select></label>
+              <IncotermFields v-model:rule="form.incoterm" v-model:mode="form.transport_mode" />
               <label>{{ t('trade.place') }}<input class="field" name="place" required v-model="form.named_place" /></label>
               <label class="sm:col-span-2">{{ t('trade.terms') }}<textarea class="field" name="terms" required v-model="form.terms" /></label>
             </template>

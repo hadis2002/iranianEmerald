@@ -1,4 +1,8 @@
+import { en as ai } from "../ai"
+import { en as neg } from "../negotiation"
 export default {
+  ai,
+  neg,
   "packing": {
     "title": "Packing list",
     "order": "Order number",
@@ -1082,6 +1086,7 @@ export default {
   },
   "alerts": { "success": "Done", "error": "Something went wrong", "warning": "Please review", "info": "Information", "confirmTitle": "Are you sure?", "confirm": "Confirm", "cancel": "Cancel", "loading": "Please wait…", "genericError": "We could not complete this action. Please try again." },
   "notify": {
+    "NegotiationUpdated": {"title": "Private trade update", "body": "A new message, proposal or meeting is available in your private room."},
     "OrderCreated": { "title": "New order", "body": "Order {order} was created." },
     "OrderStatusChanged": { "title": "Order updated", "body": "Order {order} is now {status}." },
     "PaymentSucceeded": { "title": "Payment approved", "body": "Payment for {order} was approved." },

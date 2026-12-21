@@ -118,7 +118,7 @@ async function decide(quoteId: string, accept: boolean, path = "wholesale") {
               <div><button class="btn btn-primary" :disabled="deciding === row.quote.id" @click="decide(row.quote.id, true, row.decidePath)">{{ t("orders.finalizeYes") }}</button><button class="btn btn-ghost" :disabled="deciding === row.quote.id" @click="decide(row.quote.id, false, row.decidePath)">{{ t("orders.finalizeNo") }}</button></div>
             </div>
           </div>
-          <div class="order-card__aside"><strong v-if="row.amount">{{ formatMoney(row.amount, row.currency) }}</strong><span v-else>{{ c.noAmount }}</span><NuxtLinkLocale :to="row.href" class="order-card__link">{{ row.type === 'retail' ? c.details : c.track }}<span aria-hidden="true">←</span></NuxtLinkLocale></div>
+          <div class="order-card__aside"><strong v-if="row.amount">{{ formatMoney(row.amount, row.currency) }}</strong><span v-else>{{ c.noAmount }}</span><NuxtLinkLocale v-if="row.decidePath && row.type !== 'retail'" :to="`/negotiations/${row.decidePath}/${row.id}`" class="order-card__link">{{ t('neg.room') }}</NuxtLinkLocale><NuxtLinkLocale :to="row.href" class="order-card__link">{{ row.type === 'retail' ? c.details : c.track }}<span aria-hidden="true">←</span></NuxtLinkLocale></div>
         </article>
       </section>
 

@@ -11,6 +11,8 @@ const error = ref("")
 const devToken = ref("")
 const emailSent = ref(false)
 const delivery = ref("")
+const ready = ref(false)
+onMounted(() => { ready.value = true })
 
 async function submit() {
   loading.value = true
@@ -50,19 +52,18 @@ async function submit() {
                 class="field"
                 :class="{ 'field-invalid': !!error }"
                 autocomplete="email"
-                :disabled="loading"
+                :disabled="loading || !ready"
               />
             </div>
             <div v-if="error" class="auth-alert auth-alert--error" role="alert">
               {{ error }}
             </div>
             <button
-              type="button"
+              type="submit"
               class="btn btn-primary auth-submit"
               data-testid="forgot-submit"
-              :disabled="loading"
+              :disabled="loading || !ready"
               :aria-busy="loading"
-              @click="submit"
             >
               <span v-if="loading" class="auth-spinner" aria-hidden="true" />
               <span>{{ loading ? t("loading") : t("auth.forgotTitle") }}</span>

@@ -1,4 +1,8 @@
+import { fa as ai } from "../ai"
+import { fa as neg } from "../negotiation"
 export default {
+  ai,
+  neg,
   "packing": {
     "title": "فهرست بسته‌ها",
     "order": "شماره سفارش",
@@ -1090,6 +1094,7 @@ export default {
   },
   "alerts": { "success": "انجام شد", "error": "خطایی رخ داد", "warning": "نیازمند توجه", "info": "اطلاع‌رسانی", "confirmTitle": "آیا مطمئن هستید؟", "confirm": "تأیید", "cancel": "انصراف", "loading": "لطفاً صبر کنید…", "genericError": "انجام این عملیات ممکن نشد. دوباره تلاش کنید." },
   "notify": {
+    "NegotiationUpdated": {"title": "مذاکره خصوصی", "body": "پیام، پیشنهاد یا جلسه جدید در اتاق خصوصی دارید."},
     "OrderCreated": { "title": "سفارش جدید", "body": "سفارش {order} ثبت شد." },
     "OrderStatusChanged": { "title": "به‌روزرسانی سفارش", "body": "سفارش {order} اکنون {status} است." },
     "PaymentSucceeded": { "title": "پرداخت تأیید شد", "body": "پرداخت سفارش {order} تأیید شد." },

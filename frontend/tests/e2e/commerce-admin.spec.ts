@@ -68,6 +68,8 @@ test("a late province response cannot replace the selected country", async ({ pa
   try {
     await page.goto("/en/wholesale/request", {waitUntil:"domcontentloaded"})
     await iran
+    await page.getByPlaceholder('Phone').fill('09120000000')
+    await page.getByTestId('request-next').click()
     await page.getByTestId("loc-country").selectOption("TR")
     const province = page.getByTestId("loc-province")
     await province.selectOption("istanbul")

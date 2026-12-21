@@ -1,9 +1,9 @@
 export function useLocaleAsyncData<T>(key: string, handler: (locale: string) => Promise<T>) {
   const { locale } = useI18n()
   return useAsyncData<T>(
-    key,
+    () => `${key}:${locale.value}`,
     () => handler(locale.value),
-    { watch: [locale] },
+    {},
   )
 }
 

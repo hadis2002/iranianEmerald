@@ -66,14 +66,14 @@ useHead({
         <h1 class="mt-4 max-w-3xl font-display leading-[0.95] xl:max-w-4xl">{{ loc(hero?.content?.title) || t('hero.title') }}</h1>
         <p class="mt-6 max-w-xl text-lg text-cream-200">{{ loc(hero?.content?.subtitle) || t('hero.subtitle') }}</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <NuxtLinkLocale to="/product" class="btn btn-primary">{{ t('hero.primary') }}</NuxtLinkLocale>
+          <NuxtLinkLocale to="/shop" class="btn btn-primary">{{ t('hero.primary') }}</NuxtLinkLocale>
           <NuxtLinkLocale to="/about" class="btn btn-ghost text-cream-50">{{ t('hero.secondary') }}</NuxtLinkLocale>
           <NuxtLinkLocale to="/wholesale" class="btn btn-ghost text-cream-50">{{ t('nav.wholesale') }}</NuxtLinkLocale>
           <NuxtLinkLocale to="/export" class="btn btn-ghost text-cream-50">{{ t('nav.export') }}</NuxtLinkLocale>
         </div>
       </div>
     </section>
-
+    <PurchaseEntry />
     <section class="container-page grid items-center gap-8 section-y lg:grid-cols-2 lg:gap-12 xl:gap-16">
       <img src="/media/product/baklava-detail.jpg.webp" :alt="t('brand.product')" class="media-cover rounded-[2rem] shadow-soft" />
       <div>

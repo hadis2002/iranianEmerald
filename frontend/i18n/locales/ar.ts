@@ -1,4 +1,8 @@
+import { ar as ai } from "../ai"
+import { ar as neg } from "../negotiation"
 export default {
+  ai,
+  neg,
   "purchaseGuide": {
     "title": "دليل الشراء",
     "kicker": "أسئلة شائعة",
@@ -1082,6 +1086,7 @@ export default {
   },
   "alerts": { "success": "تم بنجاح", "error": "حدث خطأ", "warning": "يرجى الانتباه", "info": "معلومة", "confirmTitle": "هل أنت متأكد؟", "confirm": "تأكيد", "cancel": "إلغاء", "loading": "يرجى الانتظار…", "genericError": "تعذر إكمال العملية. حاول مرة أخرى." },
   "notify": {
+    "NegotiationUpdated": {"title": "تحديث المفاوضات الخاصة", "body": "توجد رسالة أو عرض أو اجتماع جديد في غرفتك الخاصة."},
     "OrderCreated": { "title": "طلب جديد", "body": "تم إنشاء الطلب {order}." },
     "OrderStatusChanged": { "title": "تحديث الطلب", "body": "الطلب {order} أصبح {status}." },
     "PaymentSucceeded": { "title": "تم اعتماد الدفع", "body": "تم اعتماد دفع الطلب {order}." },

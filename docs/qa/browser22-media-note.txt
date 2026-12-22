@@ -1,0 +1,37 @@
+
+Running 6 tests using 2 workers
+
+(node:6108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › tests\e2e\voice-note.spec.ts:8:1 › consented browser voice note is transcribed locally, playable and downloadable without an agreement (35.6s)
+  x  1 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa (1.0m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.scrollIntoViewIfNeeded: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByTestId('product-video')
+
+
+      16 |   await expect(page).toHaveURL(/\/product$/)
+      17 |   const video=page.getByTestId('product-video')
+    > 18 |   await video.scrollIntoViewIfNeeded()
+         |               ^
+      19 |   await expect(video).toBeVisible()
+      20 |   expect(requests).toEqual([])
+      21 |   await video.getByRole('button').click()
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\media.spec.ts:18:15
+
+    Error Context: ..\docs\qa\browser22-media-note\media-reviewed-video-is-gesture-loaded-and-labelled-in-fa-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa 
+  4 did not run
+  1 passed (1.1m)
+  1 error was not a part of any test, see above for details

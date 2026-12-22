@@ -7,7 +7,7 @@ definePageMeta({
 })
 
 const { t, locale } = useI18n()
-const { formatMoney } = useFormatMoney()
+const { formatStoreMoney:formatMoney } = useFormatMoney()
 if (import.meta.client) {
   initClientCart()
 }

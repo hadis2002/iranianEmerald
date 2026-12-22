@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { signInCustomer } from './helpers/auth'
-test.use({permissions:['microphone'],launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}})
+test.use({permissions:['microphone'],launchOptions:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',...(process.env.PLAYWRIGHT_LOCAL_CERT_PIN?['--ignore-certificate-errors-spki-list='+process.env.PLAYWRIGHT_LOCAL_CERT_PIN]:[])]}})
 
 test.skip(process.env.SALES_SANDBOX !== '1', 'Requires isolated QA database')
 const api = process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:18021'
@@ -32,8 +32,13 @@ test('private two-party room: live text, counterproposal, approvals and proforma
     await expect(admin.getByRole('button',{name:'Use as counterproposal'})).toBeVisible()
     await admin.getByRole('button',{name:'Use as counterproposal'}).click()
     await admin.getByTestId('admin-dialog').locator('[name=shipping]').fill('150000')
+    await admin.getByTestId('admin-dialog').locator('[name=quantity]').fill('2')
     await admin.getByTestId('admin-dialog').getByRole('button',{name:'Submit',exact:true}).click()
     await expect(page.getByText('Replaced by a newer version')).toBeVisible()
+    const versionTwo=page.locator('article').filter({has:page.getByText('Version 2 · Seller',{exact:true})})
+    await versionTwo.locator('summary').click()
+    await expect(versionTwo.locator('del').filter({hasText:'100000'})).toBeVisible()
+    await expect(versionTwo).toContainText('150000')
     const approval = page.waitForResponse(r => r.url().endsWith('/decisions') && r.request().method()==='POST')
     await page.getByRole('button',{name:'Approve this exact version'}).click()
     expect((await approval).status()).toBe(200)

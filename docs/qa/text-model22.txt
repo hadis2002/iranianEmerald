@@ -1,0 +1,7 @@
+ Container ieqa21-ai-worker-run-87b479dd46f0 Creating 
+ Container ieqa21-ai-worker-run-87b479dd46f0 Created 
+Traceback (most recent call last):
+  File "/check.py", line 6, in <module>
+    from app.collaboration.worker import generate
+ModuleNotFoundError: No module named 'app.collaboration'
+

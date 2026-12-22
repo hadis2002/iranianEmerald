@@ -7,11 +7,13 @@
   --bg-soft: #f6f0e6;
   --surface: #fffdf8;
   --text: #2c241e;
-  --muted: #8a7666;
+  --muted: #716052;
   --line: rgba(74, 52, 40, 0.12);
   --accent: #6e3a42;
   --accent-2: #7e9270;
-  --gold: #c4a574;
+  --gold: #846234;
+  --on-accent: #fffdf8;
+  --on-gold: #fffdf8;
   --success: #557a57;
   --danger: #a3444d;
   --warning: #9a6a2f;
@@ -30,7 +32,9 @@
   --text: #f3ebe0;
   --muted: #b8a99a;
   --line: rgba(243, 235, 224, 0.12);
-  --accent: #c17b84;
+  --accent: #d2949d;
+  --on-accent: #231814;
+  --on-gold: #231814;
   --accent-2: #8fa37c;
   --gold: #c9ae7d;
   --success: #82ad83;
@@ -59,7 +63,7 @@
   min-height: 2.75rem; border-radius: 999px; padding: .65rem 1.35rem; font: inherit;
   transition: filter .15s ease, background .15s ease; outline-offset: 3px;
 }
-.ie-alert__primary { background: var(--accent); color: #fffdf8; }
+.ie-alert__primary { background: var(--accent); color: var(--on-accent); }
 .ie-alert__secondary { border: 1px solid var(--line); background: transparent; color: var(--text); }
 .ie-alert__danger { background: var(--danger); color: #fff; }
 .ie-alert__primary:focus-visible, .ie-alert__secondary:focus-visible, .ie-alert__danger:focus-visible { outline: 2px solid var(--gold); }
@@ -214,7 +218,7 @@ html[dir="rtl"] .btn {
 }
 .btn-primary {
   background: var(--accent);
-  color: #fffdf8;
+  color: var(--on-accent);
 }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-ghost {

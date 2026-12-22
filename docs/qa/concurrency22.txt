@@ -1,0 +1,1 @@
+{"database": "isolated PostgreSQL QA", "parallel_writes": 8, "accepted": 1, "stale_conflicts": 7, "idempotent_retries": 3, "persisted_messages": 1, "revision": 1, "audit_entries": 1, "result": "passed"}

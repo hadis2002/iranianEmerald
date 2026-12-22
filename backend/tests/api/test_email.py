@@ -48,6 +48,42 @@ def _enable_real_smtp(monkeypatch, host="smtp.example.com"):
     monkeypatch.setattr(settings, "smtp_from", "Negin Sabz Iran <sender@example.com>")
 
 
+@pytest.mark.parametrize(
+    "environment,recipient,expected_capture",
+    [
+        ("test", "owner@example.com", False),
+        ("test", "qa@example.invalid", True),
+        ("production", "customer@example.com", False),
+    ],
+)
+def test_preview_email_only_delivers_to_opted_in_recipient(
+    monkeypatch, environment, recipient, expected_capture
+):
+    _enable_real_smtp(monkeypatch)
+    monkeypatch.setattr(settings, "app_env", environment)
+    monkeypatch.setattr(
+        settings, "email_preview_real_recipients", " OWNER@example.com "
+    )
+    deliveries = []
+    monkeypatch.setattr(
+        SmtpProvider,
+        "send",
+        lambda provider, *_args: deliveries.append(provider.capture) or "receipt",
+    )
+    assert EmailService().send_sync(recipient, "Code", "Synthetic test body")
+    assert deliveries == [expected_capture]
+
+
+def test_preview_email_respects_disabled_email(monkeypatch):
+    _enable_real_smtp(monkeypatch)
+    monkeypatch.setattr(settings, "email_enabled", False)
+    monkeypatch.setattr(settings, "app_env", "test")
+    monkeypatch.setattr(settings, "email_preview_real_recipients", "owner@example.com")
+    assert not EmailService().send_sync(
+        "qa@example.invalid", "Code", "Synthetic test body"
+    )
+
+
 def test_normalize_email_trims_and_lowercases():
     assert normalize_email("  User@Example.com ") == "user@example.com"
 
@@ -66,7 +102,12 @@ def test_resend_config_requires_key():
 
 
 def test_elasticemail_config_requires_key_and_sender():
-    cfg = _settings(email_enabled=True, email_provider="elasticemail", elastic_email_api_key="", elastic_email_sender_email="")
+    cfg = _settings(
+        email_enabled=True,
+        email_provider="elasticemail",
+        elastic_email_api_key="",
+        elastic_email_sender_email="",
+    )
     errors = cfg.email_config_errors()
     assert any("ELASTIC_EMAIL_API_KEY" in item for item in errors)
     assert any("ELASTIC_EMAIL_SENDER_EMAIL" in item for item in errors)
@@ -83,7 +124,12 @@ def test_elasticemail_config_requires_key_and_sender():
 
 
 def test_auto_provider_picks_resend_then_smtp():
-    resend = _settings(email_enabled=True, email_provider="auto", resend_api_key="re_test", smtp_from="Negin Sabz Iran <a@example.com>")
+    resend = _settings(
+        email_enabled=True,
+        email_provider="auto",
+        resend_api_key="re_test",
+        smtp_from="Negin Sabz Iran <a@example.com>",
+    )
     assert resend.resolved_email_provider == "resend"
     smtp = _settings(
         email_enabled=True,
@@ -126,9 +172,13 @@ def test_email_service_uses_smtp_not_elastic_when_provider_smtp(monkeypatch):
     monkeypatch.setattr(settings, "smtp_host", "smtp.gmail.com")
     monkeypatch.setattr(settings, "smtp_user", "sweetbaklavashop@gmail.com")
     monkeypatch.setattr(settings, "smtp_password", "app-password")
-    monkeypatch.setattr(settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>")
+    monkeypatch.setattr(
+        settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>"
+    )
     monkeypatch.setattr(settings, "elastic_email_api_key", "ee-should-not-be-used")
-    monkeypatch.setattr(settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com")
+    monkeypatch.setattr(
+        settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com"
+    )
     provider = EmailService().provider()
     assert provider is not None
     assert provider.name == "smtp"
@@ -138,16 +188,22 @@ def test_email_service_uses_smtp_not_elastic_when_provider_smtp(monkeypatch):
 def test_email_service_rejects_header_injection_before_provider_lookup():
     service = EmailService()
     with pytest.raises(EmailDeliveryError):
-        service.send_sync("victim@example.com\nBcc: attacker@example.com", "Subject", "Body")
+        service.send_sync(
+            "victim@example.com\nBcc: attacker@example.com", "Subject", "Body"
+        )
     with pytest.raises(EmailDeliveryError):
-        service.send_sync("victim@example.com", "Subject\r\nBcc: attacker@example.com", "Body")
+        service.send_sync(
+            "victim@example.com", "Subject\r\nBcc: attacker@example.com", "Body"
+        )
 
 
 def test_real_provider_rejects_localhost_links(monkeypatch):
     class Provider:
         name = "smtp"
+
         def send(self, *_args):
             raise AssertionError("provider must not be called")
+
     service = EmailService()
     monkeypatch.setattr(service, "provider", lambda: Provider())
     with pytest.raises(EmailDeliveryError, match="local-only URL"):
@@ -155,9 +211,17 @@ def test_real_provider_rejects_localhost_links(monkeypatch):
 
 
 def test_smtp_rejects_mailpit_and_requires_app_password():
-    pointed_at_mailpit = _settings(email_enabled=True, email_provider="smtp", smtp_host="host.docker.internal", smtp_port=1025)
+    pointed_at_mailpit = _settings(
+        email_enabled=True,
+        email_provider="smtp",
+        smtp_host="host.docker.internal",
+        smtp_port=1025,
+    )
     assert pointed_at_mailpit.resolved_email_provider is None
-    assert any("Mailpit" in item or "mailpit" in item.lower() for item in pointed_at_mailpit.email_config_errors())
+    assert any(
+        "Mailpit" in item or "mailpit" in item.lower()
+        for item in pointed_at_mailpit.email_config_errors()
+    )
     missing_password = _settings(
         email_enabled=True,
         email_provider="smtp",
@@ -167,10 +231,17 @@ def test_smtp_rejects_mailpit_and_requires_app_password():
         smtp_from="Negin Sabz Iran <a@gmail.com>",
     )
     assert not missing_password.email_ready
-    mailpit = _settings(email_enabled=True, email_provider="mailpit", app_env="development")
+    mailpit = _settings(
+        email_enabled=True, email_provider="mailpit", app_env="development"
+    )
     assert mailpit.resolved_email_provider == "mailpit"
     assert mailpit.email_ready
-    prod_mailpit = _settings(email_enabled=True, email_provider="mailpit", app_env="production", frontend_url="https://shop.example.com")
+    prod_mailpit = _settings(
+        email_enabled=True,
+        email_provider="mailpit",
+        app_env="production",
+        frontend_url="https://shop.example.com",
+    )
     assert not prod_mailpit.email_ready
 
 
@@ -213,7 +284,9 @@ def test_elasticemail_provider_posts_transactional_api(monkeypatch):
     monkeypatch.setattr(settings, "email_enabled", True)
     monkeypatch.setattr(settings, "email_provider", "elasticemail")
     monkeypatch.setattr(settings, "elastic_email_api_key", "ee-test-key")
-    monkeypatch.setattr(settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com")
+    monkeypatch.setattr(
+        settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com"
+    )
     monkeypatch.setattr(settings, "elastic_email_sender_name", "Sweet Baklava")
     response = MagicMock(status_code=200)
     response.json.return_value = {"TransactionID": "tx-1"}
@@ -236,7 +309,9 @@ def test_elasticemail_provider_posts_transactional_api(monkeypatch):
 
 def test_elasticemail_provider_failure_raises(monkeypatch):
     monkeypatch.setattr(settings, "elastic_email_api_key", "ee-test-key")
-    monkeypatch.setattr(settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com")
+    monkeypatch.setattr(
+        settings, "elastic_email_sender_email", "sweetbaklavashop@gmail.com"
+    )
     response = MagicMock(status_code=500)
     response.json.return_value = {}
     monkeypatch.setattr("app.notifications.email.httpx.post", lambda *a, **k: response)
@@ -246,8 +321,14 @@ def test_elasticemail_provider_failure_raises(monkeypatch):
 
 def test_public_frontend_url_uses_settings(monkeypatch):
     monkeypatch.setattr(settings, "frontend_url", "https://damghan.example")
-    assert public_frontend_url("/reset-password", "en", {"token": "abc"}) == "https://damghan.example/en/reset-password?token=abc"
-    assert public_frontend_url("/reset-password", "fa", {"token": "abc"}) == "https://damghan.example/reset-password?token=abc"
+    assert (
+        public_frontend_url("/reset-password", "en", {"token": "abc"})
+        == "https://damghan.example/en/reset-password?token=abc"
+    )
+    assert (
+        public_frontend_url("/reset-password", "fa", {"token": "abc"})
+        == "https://damghan.example/reset-password?token=abc"
+    )
 
 
 def test_smtp_provider_sends_without_logging_secrets(monkeypatch):
@@ -278,7 +359,9 @@ def _capture_smtp_message(monkeypatch):
 def test_gmail_message_has_standard_headers_and_utf8_alternative(monkeypatch):
     _enable_real_smtp(monkeypatch, host="smtp.gmail.com")
     monkeypatch.setattr(settings, "smtp_user", "sweetbaklavashop@gmail.com")
-    monkeypatch.setattr(settings, "smtp_from", "Iranian Emerald <sweetbaklavashop@gmail.com>")
+    monkeypatch.setattr(
+        settings, "smtp_from", "Iranian Emerald <sweetbaklavashop@gmail.com>"
+    )
     client = _capture_smtp_message(monkeypatch)
     subject = "Iranian Emerald | وضعیت سفارش"
     SmtpProvider().send(
@@ -295,7 +378,9 @@ def test_gmail_message_has_standard_headers_and_utf8_alternative(monkeypatch):
     assert all(part["MIME-Version"] is None for part in parts)
     assert "سفارش شما ثبت شد" in parts[0].get_content()
     assert 'dir="rtl"' in parts[1].get_content()
-    assert str(message["Subject"]) == subject  # EmailMessage encodes the header, not the value
+    assert (
+        str(message["Subject"]) == subject
+    )  # EmailMessage encodes the header, not the value
     assert message["Auto-Submitted"] == "auto-generated"
     assert message["X-Auto-Response-Suppress"] == "All"
     assert message["Bcc"] is None
@@ -339,7 +424,13 @@ def test_registry_layout_keeps_line_breaks_and_matching_footers():
     from app.notifications.registry import render_event_email
 
     subject, text, html = render_event_email(
-        "OrderTracking", "en", {"order": "IR-9", "tracking_token": "tok-1", "tracking_url": "https://shop.example/track"}
+        "OrderTracking",
+        "en",
+        {
+            "order": "IR-9",
+            "tracking_token": "tok-1",
+            "tracking_url": "https://shop.example/track",
+        },
     )
     assert subject and "IR-9" in text and "IR-9" in html
     assert "Tracking token: tok-1\nTrack your order" in text
@@ -347,7 +438,15 @@ def test_registry_layout_keeps_line_breaks_and_matching_footers():
     assert "automated email" in text.lower() and "automated email" in html.lower()
     assert "©" in text and "©" in html
 
-    fa_subject, fa_text, fa_html = render_event_email("OrderTracking", "fa", {"order": "IR-9", "tracking_token": "tok-1", "tracking_url": "https://shop.example/track"})
+    fa_subject, fa_text, fa_html = render_event_email(
+        "OrderTracking",
+        "fa",
+        {
+            "order": "IR-9",
+            "tracking_token": "tok-1",
+            "tracking_url": "https://shop.example/track",
+        },
+    )
     assert fa_subject and "©" in fa_text and "©" in fa_html
     assert "ایمیل خودکار" in fa_text and "ایمیل خودکار" in fa_html
 
@@ -358,8 +457,15 @@ def test_otp_and_reset_emails_explain_why_they_were_sent():
     _, otp_text, otp_html = render_otp_email("123456", "fa")
     assert "ایمیل امنیتی خودکار" in otp_text and "ایمیل امنیتی خودکار" in otp_html
     for locale in ("en", "fa", "ar", "tr"):
-        _, reset_text, reset_html = render_password_reset("https://shop.example/reset", locale)
-        assert "automated" in reset_text.lower() or "خودکار" in reset_text or "تلقائية" in reset_text or "otomatik" in reset_text
+        _, reset_text, reset_html = render_password_reset(
+            "https://shop.example/reset", locale
+        )
+        assert (
+            "automated" in reset_text.lower()
+            or "خودکار" in reset_text
+            or "تلقائية" in reset_text
+            or "otomatik" in reset_text
+        )
         assert 'dir="' in reset_html
 
 
@@ -393,7 +499,9 @@ def test_email_service_skips_when_disabled(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_forgot_password_dev_fallback_when_email_disabled(client):
-    response = await client.post("/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"})
+    response = await client.post(
+        "/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"}
+    )
     assert response.status_code == 200
     data = response.json()
     assert data["email_configured"] is False
@@ -401,7 +509,9 @@ async def test_forgot_password_dev_fallback_when_email_disabled(client):
 
 
 @pytest.mark.asyncio
-async def test_forgot_password_dev_fallback_when_email_enabled_but_misconfigured(client, monkeypatch):
+async def test_forgot_password_dev_fallback_when_email_enabled_but_misconfigured(
+    client, monkeypatch
+):
     monkeypatch.setattr(settings, "email_enabled", True)
     monkeypatch.setattr(settings, "email_provider", "smtp")
     monkeypatch.setattr(settings, "smtp_host", "smtp.gmail.com")
@@ -409,7 +519,9 @@ async def test_forgot_password_dev_fallback_when_email_enabled_but_misconfigured
     monkeypatch.setattr(settings, "smtp_user", "")
     monkeypatch.setattr(settings, "smtp_password", "")
     monkeypatch.setattr(settings, "app_env", "development")
-    response = await client.post("/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"})
+    response = await client.post(
+        "/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"}
+    )
     assert response.status_code == 200
     data = response.json()
     assert data["email_configured"] is False
@@ -454,14 +566,18 @@ async def test_forgot_password_smtp_failure_is_safe(client, monkeypatch):
     monkeypatch.setattr(settings, "smtp_tls", True)
     monkeypatch.setattr(settings, "smtp_user", "sweetbaklavashop@gmail.com")
     monkeypatch.setattr(settings, "smtp_password", "app-password")
-    monkeypatch.setattr(settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>")
+    monkeypatch.setattr(
+        settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>"
+    )
     monkeypatch.setattr(settings, "app_env", "development")
 
     def boom(*args, **kwargs):
         raise EmailDeliveryError("SMTP delivery failed")
 
     monkeypatch.setattr("app.services.auth_service.send_password_reset_email", boom)
-    response = await client.post("/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"})
+    response = await client.post(
+        "/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body.get("code") == "ok"
@@ -478,7 +594,9 @@ async def test_forgot_password_production_smtp_failure_is_generic(client, monkey
     monkeypatch.setattr(settings, "smtp_host", "smtp.gmail.com")
     monkeypatch.setattr(settings, "smtp_user", "sweetbaklavashop@gmail.com")
     monkeypatch.setattr(settings, "smtp_password", "app-password")
-    monkeypatch.setattr(settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>")
+    monkeypatch.setattr(
+        settings, "smtp_from", "Sweet Baklava Shop <sweetbaklavashop@gmail.com>"
+    )
     monkeypatch.setattr(settings, "app_env", "production")
     monkeypatch.setattr(settings, "frontend_url", "https://shop.example.com")
 
@@ -486,7 +604,9 @@ async def test_forgot_password_production_smtp_failure_is_generic(client, monkey
         raise EmailDeliveryError("SMTP delivery failed")
 
     monkeypatch.setattr("app.services.auth_service.send_password_reset_email", boom)
-    response = await client.post("/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"})
+    response = await client.post(
+        "/api/v1/auth/forgot-password", json={"email": "customer@damghan.com"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body.get("code") == "ok"
@@ -511,7 +631,9 @@ async def test_forgot_password_google_only_user_is_generic(client):
             ip=None,
             user_agent=None,
         )
-    response = await client.post("/api/v1/auth/forgot-password", json={"email": "google.only.forgot@example.com"})
+    response = await client.post(
+        "/api/v1/auth/forgot-password", json={"email": "google.only.forgot@example.com"}
+    )
     assert response.status_code == 200
     assert response.json().get("reset_token") is None
 

@@ -1,0 +1,47 @@
+
+Running 14 tests using 1 worker
+
+(node:16392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over LAN ICE with two authenticated roles (9.3s)
+  x   2 [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over forced TURN relay with two authenticated roles (19.7s)
+(node:22672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 [chromium] › tests\e2e\voice-playback.spec.ts:98:77 › actionable microphone error NotAllowedError (2.3s)
+  ok  4 [chromium] › tests\e2e\voice-playback.spec.ts:98:77 › actionable microphone error NotFoundError (1.7s)
+  ok  5 [chromium] › tests\e2e\voice-playback.spec.ts:98:77 › actionable microphone error NotReadableError (2.2s)
+  ok  6 [chromium] › tests\e2e\voice-playback.spec.ts:107:1 › autoplay refusal offers an explicit playback recovery action (8.7s)
+  ok  7 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface fa light with permission guidance (2.6s)
+  ok  8 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface fa dark with permission guidance (2.1s)
+  ok  9 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface en light with permission guidance (2.0s)
+  ok 10 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface en dark with permission guidance (2.1s)
+  ok 11 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface ar light with permission guidance (1.8s)
+  ok 12 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface ar dark with permission guidance (2.4s)
+  ok 13 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface tr light with permission guidance (2.0s)
+  ok 14 [chromium] › tests\e2e\voice-playback.spec.ts:131:78 › voice interface tr dark with permission guidance (2.3s)
+
+
+  1) [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over forced TURN relay with two authenticated roles 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      76 |         }
+      77 |         return false
+    > 78 |       }),{timeout:15000}).toBe(true)
+         |                           ^
+      79 |     }
+      80 |     await page.getByRole('button',{name:'Mute microphone',exact:true}).click()
+      81 |     await expect(admin.getByTestId('voice-participant').filter({hasText:'Buyer'})).toHaveAttribute('data-muted','true')
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\voice-playback.spec.ts:78:27
+
+    Error Context: ..\docs\qa\browser22-voice-extended\voice-playback-duplex-play-cca79-ith-two-authenticated-roles-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over forced TURN relay with two authenticated roles 
+  13 passed (1.1m)

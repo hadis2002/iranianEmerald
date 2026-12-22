@@ -1,0 +1,31 @@
+
+Running 1 test using 1 worker
+
+(node:22980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\voice-playback.spec.ts:57:33 › duplex playback over forced TURN relay with two authenticated roles (23.1s)
+
+
+  1) [chromium] › tests\e2e\voice-playback.spec.ts:57:33 › duplex playback over forced TURN relay with two authenticated roles 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      88 |         }
+      89 |         return false
+    > 90 |         }),{timeout:15000}).toBe(true)
+         |                             ^
+      91 |       }
+      92 |     }
+      93 |     await page.getByRole('button',{name:'Mute microphone',exact:true}).click()
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\voice-playback.spec.ts:90:29
+
+    Error Context: ..\docs\qa\browser22-voice-relay-details\voice-playback-duplex-play-cca79-ith-two-authenticated-roles-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\voice-playback.spec.ts:57:33 › duplex playback over forced TURN relay with two authenticated roles 

@@ -1,0 +1,138 @@
+ Image ieaudit-web21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 443B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for public.ecr.aws/docker/library/node:22-alpine
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 157B 0.0s done
+#4 DONE 0.0s
+
+#5 [dependencies 1/4] FROM public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+#5 resolve public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 0.0s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 294.96kB 0.1s done
+#6 DONE 0.1s
+
+#7 [dependencies 2/4] WORKDIR /app
+#7 CACHED
+
+#8 [dependencies 3/4] COPY package*.json ./
+#8 CACHED
+
+#9 [dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#9 CACHED
+
+#10 [build 1/2] COPY . .
+#10 DONE 1.3s
+
+#11 [build 2/2] RUN npm run build
+#11 1.532 
+#11 1.532 > prebuild
+#11 1.532 > node scripts/prepare-media.mjs
+#11 1.532 
+#11 12.02 
+#11 12.02 > build
+#11 12.02 > nuxt build
+#11 12.02 
+#11 12.25 Building Nuxt for production...
+#11 12.25 ● Loading Nuxt config
+#11 12.96 ● Nuxt 4.7.1 (with Nitro 2.14.0, Vite 8.4.5 and Vue 3.5.47)
+#11 12.99 ● Setting up modules
+#11 14.44 ● Preparing app
+#11 15.50 ● Deploy target: node-server
+#11 15.55 ● Generating types
+#11 16.73 ● Building
+#11 18.10 
+#11 18.10  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+#11 18.10 
+#11 18.23 ● Bundling client
+#11 23.50 ● Bundling client (6.76s · total 11.2s)
+#11 28.49 ● Bundling client (11.7s · total 16.2s)
+#11 30.99 
+#11 30.99  WARN  [plugin builtin:vite-reporter] 
+#11 30.99 (!) Some chunks are larger than 500 kB after minification. Consider:
+#11 30.99 - Using dynamic import() to code-split the application
+#11 30.99 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#11 30.99 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#11 30.99 
+#11 31.14 
+#11 31.14  WARN  [PLUGIN_TIMINGS] JavaScript callbacks ran for 10.4s of the 12.8s build (81%).
+#11 31.14 
+#11 31.14   total  %build  calls  avg  max  callback
+#11 31.14       -       -    213    -    -  plugin nuxt:ssr-styles:client · resolveId
+#11 31.14       -       -      8    -    -  plugin nuxt:resolve-bare-imports · resolveId
+#11 31.14       -       -     16    -    -  plugin vite:css · transform
+#11 31.14   … and 1 more callback without a time
+#11 31.14 
+#11 31.14 A "-" means calls of that hook overlapped, so their times include other work.
+#11 31.14 To see how much CPU time that hook uses, run the build with node --cpu-prof.
+#11 31.14 
+#11 31.14 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+#11 31.14 
+#11 31.14 
+#11 31.17 
+#11 31.17  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+#11 31.17 
+#11 31.26 ● Bundling server
+#11 34.31 
+#11 34.31  WARN  [plugin nuxt:ssr-styles:ssr] [nuxt] Cannot extract styles for ~/assets/css/product-pdp.css?vue&type=style&index=0&src=true&lang.css. Its styles will not be inlined when server-rendering.
+#11 34.31 
+#11 35.75 
+#11 35.75  WARN  [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.0s of the 4.5s build (88%).
+#11 35.75 
+#11 35.75   total  %build  calls    avg    max  callback
+#11 35.75    1.0s     22%      9  112ms  589ms  plugin vite:css · transform
+#11 35.75       -       -    147      -      -  plugin nuxt:resolve-externals:external · resolveId
+#11 35.75       -       -     67      -      -  plugin nuxt:ssr-styles:ssr · resolveId
+#11 35.75       -       -    270      -      -  plugin nuxt:ssr-styles:ssr · transform
+#11 35.75   … and 2 more callbacks without a time
+#11 35.75 
+#11 35.75 A "-" means calls of that hook overlapped, so their times include other work.
+#11 35.75 To see how much CPU time that hook uses, run the build with node --cpu-prof.
+#11 35.75 
+#11 35.75 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+#11 35.75 
+#11 35.75 
+#11 35.91 ● Bundling nitro
+#11 40.91 ● Bundling nitro (24.1s · total 28.6s)
+#11 46.84 ● Bundling nitro (30.1s · total 34.5s)
+#11 55.26 ● Bundling nitro (38.5s · total 43.0s)
+#11 55.43 ◆ Client (vite) built in 12.7s · 1.71 MB (516.42 kB gzip)
+#11 55.43   Server (vite) built in 4.46s · 620.33 kB
+#11 55.43   Nitro (rollup) built in 19.5s · 2.56 MB
+#11 55.44 ◆ Build complete in 43.1s
+#11 55.44   config 734ms · modules 1.45s · app 1.10s · types 1.18s · build 38.7s
+#11 55.45 ◆ You can preview this build using npx nuxt preview
+#11 DONE 55.9s
+
+#7 [dependencies 2/4] WORKDIR /app
+#7 CACHED
+
+#12 [runtime 3/3] COPY --from=build --chown=node:node /app/.output ./.output
+#12 DONE 0.6s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 4.0s done
+#13 exporting manifest sha256:a6205e2a1dfe1e4c108ce4acfc4f36a274dc12ca267ac41fba21db1d27d11b4b 0.0s done
+#13 exporting config sha256:38d8b29c100fe635442f260053f92b50371c45a4748d8e5046cc0fd3204d32c4 0.0s done
+#13 exporting attestation manifest sha256:aa96b503324c02b06e07bafe28dfc22ca31e771e50ffe85f3c4946cc11630902 0.0s done
+#13 exporting manifest list sha256:ec215b44bf1aa78b50f8cbef269f6bb3069e1bbc84ea07fc7daa93b7ca9c70fe
+#13 exporting manifest list sha256:ec215b44bf1aa78b50f8cbef269f6bb3069e1bbc84ea07fc7daa93b7ca9c70fe 0.0s done
+#13 naming to docker.io/library/ieaudit-web21:latest done
+#13 unpacking to docker.io/library/ieaudit-web21:latest
+#13 unpacking to docker.io/library/ieaudit-web21:latest 0.8s done
+#13 DONE 5.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.1s
+ Image ieaudit-web21 Built 

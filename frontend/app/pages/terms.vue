@@ -7,7 +7,7 @@ const { data, error } = await useAsyncData("terms-" + (route.query.version ?? "l
 useSeoMeta({ title: () => t("commerce.terms") })
 </script>
 <template>
-  <main class="container-page py-16 max-w-4xl space-y-6">
+  <section class="container-page py-16 max-w-4xl space-y-6">
     <h1 class="font-display text-4xl">{{ t("commerce.terms") }}</h1>
     <p v-if="error" role="alert">{{ t("errors.offline") }}</p>
     <template v-if="data">
@@ -22,5 +22,5 @@ useSeoMeta({ title: () => t("commerce.terms") })
       <FoodFacts :content="data.content" />
       <NuxtLinkLocale to="/support" class="btn btn-primary">{{ t("nav.support") }}</NuxtLinkLocale>
     </template>
-  </main>
+  </section>
 </template>

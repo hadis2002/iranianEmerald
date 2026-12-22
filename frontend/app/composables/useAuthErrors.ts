@@ -48,6 +48,8 @@ export function useAuthErrors() {
       return t("auth.errors.tooManyAttempts")
     }
 
+    if(code==='email_delivery_unavailable') return t('authDelivery.emailUnavailable')
+    if(code==='sms_delivery_unavailable') return t('authDelivery.smsUnavailable')
     if (code === "invalid_reset_token") return t("auth.errors.resetLinkInvalid")
     if (code === "expired_reset_token") return t("auth.errors.resetLinkExpired")
     if (code === "used_reset_token") return t("auth.errors.resetLinkUsed")

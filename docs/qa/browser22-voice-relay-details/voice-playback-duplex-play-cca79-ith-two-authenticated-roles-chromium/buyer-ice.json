@@ -1,0 +1,116 @@
+[
+  {
+    "policy": "relay",
+    "state": "closed",
+    "servers": [],
+    "stats": []
+  },
+  {
+    "policy": "relay",
+    "state": "connected",
+    "servers": [
+      [
+        "turn:192.168.100.14:17824?transport=udp"
+      ]
+    ],
+    "stats": [
+      {
+        "type": "candidate-pair",
+        "id": "CPIBQvjfn+_x23gc6DB",
+        "state": "succeeded",
+        "nominated": true,
+        "local": "IIBQvjfn+",
+        "remote": "Ix23gc6DB"
+      },
+      {
+        "type": "local-candidate",
+        "id": "IFZoqL7k3",
+        "candidateType": "relay",
+        "address": "192.168.100.14",
+        "port": 17942,
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "url": "turn:192.168.100.14:17824?transport=udp"
+      },
+      {
+        "type": "local-candidate",
+        "id": "IIBQvjfn+",
+        "candidateType": "prflx",
+        "address": "172.23.0.1",
+        "port": 34442,
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "url": "turn:192.168.100.14:17824?transport=udp",
+        "relatedAddress": "192.168.100.14",
+        "relatedPort": 17942
+      },
+      {
+        "type": "remote-candidate",
+        "id": "Ix23gc6DB",
+        "candidateType": "host",
+        "address": "192.168.100.14",
+        "port": 17822,
+        "protocol": "udp"
+      },
+      {
+        "type": "transport",
+        "id": "T01",
+        "selected": "CPIBQvjfn+_x23gc6DB"
+      }
+    ]
+  },
+  {
+    "policy": "relay",
+    "state": "connected",
+    "servers": [
+      [
+        "turn:192.168.100.14:17824?transport=udp"
+      ]
+    ],
+    "stats": [
+      {
+        "type": "candidate-pair",
+        "id": "CPk053LXFv_oFdUV5zM",
+        "state": "succeeded",
+        "nominated": true,
+        "local": "Ik053LXFv",
+        "remote": "IoFdUV5zM"
+      },
+      {
+        "type": "local-candidate",
+        "id": "ISqUqQs7Z",
+        "candidateType": "relay",
+        "address": "192.168.100.14",
+        "port": 17908,
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "url": "turn:192.168.100.14:17824?transport=udp"
+      },
+      {
+        "type": "local-candidate",
+        "id": "Ik053LXFv",
+        "candidateType": "prflx",
+        "address": "172.23.0.1",
+        "port": 43741,
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "url": "turn:192.168.100.14:17824?transport=udp",
+        "relatedAddress": "192.168.100.14",
+        "relatedPort": 17908
+      },
+      {
+        "type": "remote-candidate",
+        "id": "IoFdUV5zM",
+        "candidateType": "host",
+        "address": "192.168.100.14",
+        "port": 17822,
+        "protocol": "udp"
+      },
+      {
+        "type": "transport",
+        "id": "T01",
+        "selected": "CPk053LXFv_oFdUV5zM"
+      }
+    ]
+  }
+]

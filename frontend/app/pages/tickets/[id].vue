@@ -70,7 +70,7 @@ function keydown(event: KeyboardEvent) { if (event.key === 'Enter' && !event.shi
 </script>
 
 <template>
-  <main class="ticket-room">
+  <section class="ticket-room">
     <div class="container-page room-shell">
       <NuxtLinkLocale to="/tickets" class="room-back"><svg viewBox="0 0 20 20" fill="none"><path d="m12.5 5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ c.back }}</NuxtLinkLocale>
 
@@ -107,7 +107,7 @@ function keydown(event: KeyboardEvent) { if (event.key === 'Enter' && !event.shi
         <Transition name="veil"><button v-if="detailsOpen" class="details-veil" aria-label="Close" @click="detailsOpen = false" /></Transition>
       </template>
     </div>
-  </main>
+  </section>
 </template>
 
 <style scoped>

@@ -24,6 +24,7 @@ export function ingredientPhotoSrc(key: string) {
   return INGREDIENT_PHOTO[key] ?? "/media/ingredients/yufka-cutout.png.webp"
 }
 
-export function packagingPhotoSrc(code: string) {
+export function packagingPhotoSrc(code: string, image?:string|null) {
+  if(image && /^\/media\/packaging\/[A-Za-z0-9][A-Za-z0-9_.-]*\.(webp|png|jpg|jpeg)$/.test(image))return image
   return PACKAGING_PHOTO[code] ?? "/media/packaging/economic.jpg.webp"
 }

@@ -1,0 +1,12 @@
+
+Running 5 tests using 1 worker
+
+(node:18360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over LAN ICE with two authenticated roles (18.5s)
+  ok 2 [chromium] › tests\e2e\voice-playback.spec.ts:54:33 › duplex playback over forced TURN relay with two authenticated roles (9.0s)
+  ok 3 [chromium] › tests\e2e\voice-playback.spec.ts:95:77 › actionable microphone error NotAllowedError (1.8s)
+  ok 4 [chromium] › tests\e2e\voice-playback.spec.ts:95:77 › actionable microphone error NotFoundError (2.9s)
+  ok 5 [chromium] › tests\e2e\voice-playback.spec.ts:95:77 › actionable microphone error NotReadableError (1.9s)
+
+  5 passed (36.7s)

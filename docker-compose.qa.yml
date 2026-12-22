@@ -34,7 +34,11 @@ services:
       FRONTEND_URL: http://localhost:13021
       BACKEND_URL: http://localhost:18021
       CORS_ORIGINS: http://localhost:13021,http://127.0.0.1:13021
-      EMAIL_ENABLED: 'false'
+      EMAIL_ENABLED: 'true'
+      EMAIL_PROVIDER: mailpit
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_FROM: Iranian Emerald QA <qa@example.invalid>
       SMS_ENABLED: 'false'
       TELEGRAM_ENABLED: 'false'
       CRYPTO_ENABLED: 'true'
@@ -66,9 +70,14 @@ services:
       NUXT_API_BASE: http://api:8000
       NUXT_PUBLIC_API_BASE: http://localhost:18021
       NUXT_PUBLIC_SITE_URL: http://localhost:13021
+      NUXT_PUBLIC_QA_MODE: 'true'
     ports: ['127.0.0.1:13021:3000']
     depends_on:
       api: {condition: service_healthy}
+  mailpit:
+    image: ghcr.io/axllent/mailpit@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    ports: ['127.0.0.1:18025:8025']
+    mem_limit: 128m
   livekit:
     image: livekit/livekit-server:v1.9.9
     command: ['--config', '/etc/livekit.yaml']
@@ -106,7 +115,8 @@ services:
       AI_RUNTIME: llama_cpp
       LLAMA_CPP_URL: http://llama:8080
       OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: qwen3:0.6b
+      OLLAMA_MODEL: qwen3:4b-instruct-2507
+      AI_MODEL_API_KEY: qa-local-model-key-not-for-production
       WHISPER_MODEL: tiny
       AI_MODEL_DIR: /models
     volumes: ['qa_whisper_models:/models']
@@ -115,19 +125,25 @@ services:
     depends_on:
       api: {condition: service_healthy}
     healthcheck:
-      test: [CMD, python, -c, "import os,time; assert time.time()-os.stat('/tmp/collaboration-heartbeat').st_mtime<60"]
+      test: [CMD, python, -c, "import os,time; assert time.time()-os.stat('/tmp/collaboration-heartbeat').st_mtime<60 and time.time()-os.stat('/tmp/collaboration-ready').st_mtime<300"]
       interval: 20s
       timeout: 5s
       start_period: 30s
       retries: 3
   llama:
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp@sha256:2819eb6e66a3748779389ee00ad9fa3b70671db6f066fa259931b732b5e72c10
     environment:
       LLAMA_CACHE: /models
-    command: ['--hf-repo','Qwen/Qwen3-0.6B-GGUF:Q8_0','--ctx-size','8192','--threads','2','--parallel','1','--host','0.0.0.0','--port','8080','--alias','qwen3:0.6b','--jinja','--chat-template-kwargs','{"enable_thinking":false}','--no-webui']
+    command: ['--model','/models/qwen3-4b-instruct-2507-q4_k_m.gguf','--ctx-size','4096','--threads','2','--parallel','1','--host','0.0.0.0','--port','8080','--alias','qwen3:4b-instruct-2507','--jinja','--reasoning','off','--api-key','qa-local-model-key-not-for-production','--no-webui']
     volumes: ['qa_llama_models:/models']
     cpus: 2
-    mem_limit: 2500m
+    mem_limit: 3500m
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:8080/health]
+      interval: 15s
+      timeout: 5s
+      start_period: 180s
+      retries: 20
 volumes:
   qa_llama_models:
   qa_ollama_models:

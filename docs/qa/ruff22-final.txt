@@ -1,0 +1,153 @@
+5 files reformatted
+I001 [*] Import block is un-sorted or un-formatted
+  --> app/schemas/common.py:1:1
+   |
+ 1 | / from datetime import date, datetime
+ 2 | | from decimal import Decimal
+ 3 | | from typing import Any, Literal
+ 4 | |
+ 5 | | from pydantic import (
+ 6 | |     BaseModel,
+ 7 | |     ConfigDict,
+ 8 | |     EmailStr,
+ 9 | |     Field,
+10 | |     field_validator,
+11 | |     model_validator,
+12 | | )
+13 | |
+14 | | from app.services.publications import Business
+15 | | from app.services.media import PACKAGING_IMAGE_PATH
+   | |___________________________________________________^
+help: Organize imports
+   |
+13 |
+14 + from app.services.media import PACKAGING_IMAGE_PATH
+15 | from app.services.publications import Business
+   - from app.services.media import PACKAGING_IMAGE_PATH
+16 |
+   |
+
+B023 Function definition does not bind loop variable `semaphore`
+  --> scripts/check_load_qa.py:20:28
+   |
+19 |             async def one(index):
+20 |                 async with semaphore:
+   |                            ^^^^^^^^^
+21 |                     started = time.monotonic()
+22 |                     try:
+   |
+
+B023 Function definition does not bind loop variable `failures`
+  --> scripts/check_load_qa.py:43:29
+   |
+41 |                             )
+42 |                         if response.status_code != 200:
+43 |                             failures.append(response.status_code)
+   |                             ^^^^^^^^
+44 |                     except httpx.HTTPError as exc:
+45 |                         failures.append(type(exc).__name__)
+   |
+
+B023 Function definition does not bind loop variable `failures`
+  --> scripts/check_load_qa.py:45:25
+   |
+43 |                             failures.append(response.status_code)
+44 |                     except httpx.HTTPError as exc:
+45 |                         failures.append(type(exc).__name__)
+   |                         ^^^^^^^^
+46 |                     durations.append((time.monotonic() - started) * 1000)
+   |
+
+B023 Function definition does not bind loop variable `durations`
+  --> scripts/check_load_qa.py:46:21
+   |
+44 |                     except httpx.HTTPError as exc:
+45 |                         failures.append(type(exc).__name__)
+46 |                     durations.append((time.monotonic() - started) * 1000)
+   |                     ^^^^^^^^^
+47 |
+48 |             started = time.monotonic()
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+  --> tests/integration/test_research.py:12:12
+   |
+10 |       ).status_code == 403
+11 |       prices = (await client.get("/api/v1/admin/pricing", headers=admin)).json()
+12 |       body = dict(
+   |  ____________^
+13 | |         title="QA comparison only",
+14 | |         subject="comparison",
+15 | |         amount="123",
+16 | |         currency="IRR",
+17 | |         unit="per_item",
+18 | |         observed_on="2026-01-01",
+19 | |         source_url="https://example.com/qa-reference",
+20 | |         notes="Synthetic QA fixture, not a market price.",
+21 | |     )
+   | |_____^
+22 |       created = await client.post("/api/v1/admin/research", headers=admin, json=body)
+23 |       assert created.status_code == 200, created.text
+   |
+help: Rewrite as a literal
+   |
+11 |     prices = (await client.get("/api/v1/admin/pricing", headers=admin)).json()
+   -     body = dict(
+   -         title="QA comparison only",
+   -         subject="comparison",
+   -         amount="123",
+   -         currency="IRR",
+   -         unit="per_item",
+   -         observed_on="2026-01-01",
+   -         source_url="https://example.com/qa-reference",
+   -         notes="Synthetic QA fixture, not a market price.",
+   -     )
+12 +     body = {
+13 +         "title": "QA comparison only",
+14 +         "subject": "comparison",
+15 +         "amount": "123",
+16 +         "currency": "IRR",
+17 +         "unit": "per_item",
+18 +         "observed_on": "2026-01-01",
+19 +         "source_url": "https://example.com/qa-reference",
+20 +         "notes": "Synthetic QA fixture, not a market price.",
+21 +     }
+22 |     created = await client.post("/api/v1/admin/research", headers=admin, json=body)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+  --> tests/integration/test_research.py:25:14
+   |
+23 |     assert created.status_code == 200, created.text
+24 |     row = created.json()
+25 |     review = dict(revision=0, action="approve", reviewed=True, note="QA review only")
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     approved = await client.post(
+27 |         f"/api/v1/admin/research/{row['id']}/review", headers=admin, json=review
+   |
+help: Rewrite as a literal
+   |
+24 |     row = created.json()
+   -     review = dict(revision=0, action="approve", reviewed=True, note="QA review only")
+25 +     review = {"revision": 0, "action": "approve", "reviewed": True, "note": "QA review only"}
+26 |     approved = await client.post(
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C420 [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+  --> tests/unit/test_media.py:10:119
+   |
+ 9 | …
+10 | …/product/qa-poster.webp", "alt": {locale: "QA fixture only" for locale in ("fa", "en", "ar", "tr")}, "classification": "illustrative"…
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace with `dict.fromkeys(iterable)`)
+   |
+9  | def fixture(**overrides):
+   -     return {"kind": "video", "path": "/media/product/qa-video.mp4", "poster": "/media/product/qa-poster.webp", "alt": {locale: "QA fixture only" for locale in ("fa", "en", "ar", "tr")}, "classification": "illustrative", "source": "Synthetic test fixture", "credited_to": "QA", "license": "Test only; no product authenticity claim", "rights_confirmed": True, **overrides}
+10 +     return {"kind": "video", "path": "/media/product/qa-video.mp4", "poster": "/media/product/qa-poster.webp", "alt": dict.fromkeys(("fa", "en", "ar", "tr"), "QA fixture only"), "classification": "illustrative", "source": "Synthetic test fixture", "credited_to": "QA", "license": "Test only; no product authenticity claim", "rights_confirmed": True, **overrides}
+11 |
+   |
+
+Found 8 errors.
+[*] 2 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).

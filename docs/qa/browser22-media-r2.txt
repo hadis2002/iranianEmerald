@@ -1,0 +1,30 @@
+
+Running 5 tests using 1 worker
+
+(node:3756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa (1.0m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForFunction: Test timeout of 60000ms exceeded.
+
+      13 |   const prefix=locale==='fa'?'':'/'+locale
+      14 |   await page.goto(prefix+'/about')
+    > 15 |   await page.waitForFunction(()=>Boolean((document.querySelector('#__nuxt') as any)?.__vue_app__))
+         |              ^
+      16 |   await page.getByRole('navigation',{name:'Main',exact:true}).getByRole('link').first().click()
+      17 |   await expect(page).toHaveURL(/\/product$/)
+      18 |   const video=page.getByTestId('product-video')
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\media.spec.ts:15:14
+
+    Error Context: ..\docs\qa\browser22-media-r2\media-reviewed-video-is-gesture-loaded-and-labelled-in-fa-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa 
+  4 did not run
+  1 error was not a part of any test, see above for details

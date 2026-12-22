@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 COUNTRIES = [
     {"code": "IR", "name": {"fa": "ایران", "en": "Iran", "ar": "إيران", "tr": "İran"}},
     {"code": "TR", "name": {"fa": "ترکیه", "en": "Türkiye", "ar": "تركيا", "tr": "Türkiye"}},
@@ -16,6 +19,12 @@ COUNTRIES = [
     {"code": "CA", "name": {"fa": "کانادا", "en": "Canada", "ar": "كندا", "tr": "Kanada"}},
     {"code": "AU", "name": {"fa": "استرالیا", "en": "Australia", "ar": "أستراليا", "tr": "Avustralya"}},
 ]
+
+# Existing curated labels/order remain first. Every other ISO destination is
+# available for RFQs; shipping and legal feasibility still require seller review.
+_known_codes = {row['code'] for row in COUNTRIES}
+COUNTRIES.extend(row for row in json.loads((Path(__file__).resolve().parents[1]/'data'/'countries.json').read_text(encoding='utf-8'))
+                 if row['code'] not in _known_codes)
 
 # province code -> {name, cities: [{code, name}]}
 _IR = {
@@ -260,6 +269,11 @@ def list_cities(country: str, province: str, locale: str = "fa") -> list[dict]:
 
 
 def is_valid_location(country: str, province: str | None, city: str | None) -> bool:
+    if country not in {row['code'] for row in COUNTRIES}:
+        return False
+    if country != 'IR':
+        # The curated city list is a convenience, never a geographic service limit.
+        return bool(city and city.strip())
     provinces = _provinces_for(country)
     if not provinces:
         return bool(country)

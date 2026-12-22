@@ -18,7 +18,7 @@ function printList() { window.print() }
 </script>
 
 <template>
-  <main class="sales-paper mx-auto max-w-3xl p-6">
+  <section class="sales-paper mx-auto max-w-3xl p-6">
     <p v-if="failed" role="alert">{{ t("errors.notFound") }}</p>
     <article v-if="packing">
       <header class="flex flex-wrap justify-between gap-4 mb-8 items-center">
@@ -35,6 +35,6 @@ function printList() { window.print() }
       </dl>
       <footer v-if="letterhead?.footer" dir="auto" class="whitespace-pre-wrap break-words mt-5 border-t pt-3">{{ letterhead.footer }}</footer>
     </article>
-  </main>
+  </section>
 </template>
 

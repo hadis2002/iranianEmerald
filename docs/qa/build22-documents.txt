@@ -1,0 +1,154 @@
+ Image ieaudit-api21 Building 
+ Image ieaudit-web21 Building 
+ Image ieaudit-ai21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.56kB 0.0s done
+#1 DONE 0.0s
+
+#2 [ai-worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B 0.0s
+#2 transferring dockerfile: 657B 0.1s done
+#2 DONE 0.2s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 443B 0.1s done
+#3 DONE 0.1s
+
+#4 [ai-worker internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#4 ...
+
+#5 [web internal] load metadata for public.ecr.aws/docker/library/node:22-alpine
+#5 DONE 0.2s
+
+#6 [web internal] load .dockerignore
+#6 transferring context: 157B 0.0s done
+#6 DONE 0.1s
+
+#4 [ai-worker internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#4 ...
+
+#7 [web dependencies 1/4] FROM public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+#7 resolve public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 0.1s done
+#7 DONE 0.1s
+
+#8 [web internal] load build context
+#8 transferring context: 24.26kB 0.0s done
+#8 DONE 0.1s
+
+#9 [web dependencies 2/4] WORKDIR /app
+#9 CACHED
+
+#10 [web dependencies 3/4] COPY package*.json ./
+#10 CACHED
+
+#11 [web dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#11 CACHED
+
+#12 [web build 1/2] COPY . .
+#12 ...
+
+#4 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#4 DONE 1.6s
+
+#13 [api internal] load .dockerignore
+#13 transferring context: 156B 0.0s done
+#13 DONE 0.0s
+
+#14 [ai-worker internal] load build context
+#14 transferring context: 83.15kB 0.2s done
+#14 DONE 0.3s
+
+#15 [api base 1/6] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#15 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.3s done
+#15 DONE 0.3s
+
+#16 [ai-worker base 2/6] WORKDIR /app
+#16 CACHED
+
+#17 [ai-worker base 3/6] RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+#17 ...
+
+#12 [web build 1/2] COPY . .
+#12 DONE 2.5s
+
+#18 [web build 2/2] RUN npm run build
+#18 1.733 
+#18 1.733 > prebuild
+#18 1.733 > node scripts/prepare-media.mjs
+#18 1.733 
+#18 13.52 
+#18 13.52 > build
+#18 13.52 > nuxt build
+#18 13.52 
+#18 14.71 Building Nuxt for production...
+#18 14.71 ● Loading Nuxt config
+#18 16.61 ● Nuxt 4.7.1 (with Nitro 2.14.0, Vite 8.4.5 and Vue 3.5.47)
+#18 16.68 ● Setting up modules
+#18 20.05 ● Preparing app
+#18 ...
+
+#17 [ai-worker base 3/6] RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+#17 23.35 Ign:1 http://deb.debian.org/debian trixie InRelease
+#17 23.35 Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+#17 23.35 Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+#17 24.34 Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+#17 24.34 Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+#17 24.34 Ign:1 http://deb.debian.org/debian trixie InRelease
+#17 26.34 Ign:1 http://deb.debian.org/debian trixie InRelease
+#17 26.34 Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+#17 26.34 Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+#17 30.35 Err:3 http://deb.debian.org/debian-security trixie-security InRelease
+#17 30.35   Unable to connect to deb.debian.org:http:
+#17 30.36 Err:2 http://deb.debian.org/debian trixie-updates InRelease
+#17 30.36   Unable to connect to deb.debian.org:http:
+#17 30.36 Err:1 http://deb.debian.org/debian trixie InRelease
+#17 30.36   Could not connect to debian.map.fastlydns.net:80 (146.75.118.132). - connect (111: Connection refused) Unable to connect to deb.debian.org:http:
+#17 30.36   Unable to connect to deb.debian.org:http:
+#17 30.38 Reading package lists...
+#17 30.43 W: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Unable to connect to deb.debian.org:http:
+#17 30.43 W: Failed to fetch http://deb.debian.org/debian/dists/trixie-updates/InRelease  Unable to connect to deb.debian.org:http:
+#17 30.43 W: Failed to fetch http://deb.debian.org/debian-security/dists/trixie-security/InRelease  Unable to connect to deb.debian.org:http:
+#17 30.43 W: Some index files failed to download. They have been ignored, or old ones used instead.
+#17 30.46 Reading package lists...
+#17 30.49 Building dependency tree...
+#17 30.49 Reading state information...
+#17 30.49 E: Unable to locate package fonts-dejavu-core
+#17 ERROR: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+
+#18 [web build 2/2] RUN npm run build
+#18 22.77 ● Deploy target: node-server
+#18 22.84 ● Generating types
+#18 24.40 [nuxt] ℹ Generating templates took 536ms. Set debug: { templates: true } to see how long each template took.
+#18 24.43 ● Building
+#18 CANCELED
+------
+ > [api base 3/6] RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*:
+24.34 Ign:1 http://deb.debian.org/debian trixie InRelease
+26.34 Ign:1 http://deb.debian.org/debian trixie InRelease
+26.34 Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+26.34 Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+30.35 Err:3 http://deb.debian.org/debian-security trixie-security InRelease
+30.35   Unable to connect to deb.debian.org:http:
+
+30.49 Building dependency tree...
+30.49 Reading state information...
+30.49 E: Unable to locate package fonts-dejavu-core
+------
+Dockerfile:5
+
+--------------------
+
+   3 |     WORKDIR /app
+
+   4 |     ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+   5 | >>> RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+
+   6 |     
+
+   7 |     COPY requirements.txt .
+
+--------------------
+
+target ai-worker: failed to solve: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+

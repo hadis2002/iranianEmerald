@@ -12,8 +12,9 @@ const q = ref("")
 const page = ref(1)
 const selected = ref<any>()
 const oldest = ref(false)
-const statusFilter = ref("")
+const statusFilter = ref(String(useRoute().query.status || ''))
 const statuses = ["pending_confirmation", "awaiting_contract", "payment_failed", "confirmed", "preparing", "ready_to_ship", "shipped", "delivered", "cancelled", "refunded"]
+if(!statuses.includes(statusFilter.value)) statusFilter.value=''
 const shipment = ref<Record<string,string | boolean>>({})
 let revision = 0
 watch([q, statusFilter, oldest], () => page.value = 1)
@@ -50,6 +51,7 @@ async function setStatus(status: string) {
 <template>
   <div>
     <h1 class="font-display text-4xl">{{ t('admin.orders') }}</h1>
+    <AdminReportExport :status="statusFilter" :q="q" />
     <p class="mt-2 text-sm text-[var(--muted)]">{{ t('admin.ordersNoDelete') }}</p>
     <AdminToolbar v-model:q="q" :loading="loading" />
     <div class="mt-3 flex flex-col gap-3 sm:flex-row">

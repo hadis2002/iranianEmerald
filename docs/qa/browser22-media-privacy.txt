@@ -1,0 +1,16 @@
+
+Running 14 tests using 2 workers
+
+(node:5696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa light: responsive, locale, theme and hydration (8.4s)
+  ok  3 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa dark: responsive, locale, theme and hydration (4.5s)
+  ok  4 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en light: responsive, locale, theme and hydration (3.7s)
+  ok  5 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en dark: responsive, locale, theme and hydration (3.9s)
+  ok  6 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar light: responsive, locale, theme and hydration (4.1s)
+  ok  7 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar dark: responsive, locale, theme and hydration (4.8s)
+  ok  8 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr light: responsive, locale, theme and hydration (5.1s)
+  ok  9 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr dark: responsive, locale, theme and hydration (4.8s)
+  ok 10 [chromium] › tests\e2e\room-data.spec.ts:5:1 › room data request opens a private support case and preserves conversation (5.6s)

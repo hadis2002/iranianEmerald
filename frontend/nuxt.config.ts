@@ -41,6 +41,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBase: "",
     public: {
+      qaMode:false,
+      voicePreviewUrl:'',
         apiBase: process.env.NUXT_PUBLIC_API_BASE || "http://localhost:8000",
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "http://localhost:3000",
     },

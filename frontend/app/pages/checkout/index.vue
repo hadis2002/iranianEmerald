@@ -8,7 +8,7 @@ const { request, upload } = useApi()
 const { user, authStatus } = useAuth()
 const { items, restore, refresh, quote, clearAfterSuccessfulCheckout } = useCart()
 const { save: saveTracking } = useTracking()
-const { formatMoney } = useFormatMoney()
+const { formatStoreMoney:formatMoney } = useFormatMoney()
 const {
   file: receiptFile,
   previewUrl: receiptPreview,
@@ -85,7 +85,7 @@ const form = reactive({
 onMounted(async () => {
   restore()
   if (import.meta.client) {
-    idempotencyKey.value = sessionStorage.getItem("damghan-checkout-idempotency") || crypto.randomUUID()
+    idempotencyKey.value = sessionStorage.getItem("damghan-checkout-idempotency") || createRequestId()
     sessionStorage.setItem("damghan-checkout-idempotency", idempotencyKey.value)
     const raw = sessionStorage.getItem("damghan-checkout-pending-order")
     if (raw) {
@@ -193,7 +193,7 @@ function checkoutPayload() {
     expected_total: quote.value?.total,
     notes: form.notes,
     guest_email: form.email,
-    idempotency_key: idempotencyKey.value || crypto.randomUUID(),
+    idempotency_key: idempotencyKey.value || createRequestId(),
   }
 }
 

@@ -1,4 +1,5 @@
 .env
+.env.preview.local
 .venv
 .venv-local/
 venv
@@ -35,6 +36,8 @@ Thumbs.db
 .vscode/
 coverage/
 .cache/
+tmp/
 *.mmdb
 last-successful-update.txt
 frontend/public/media/
+.qa-tools/

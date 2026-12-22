@@ -20,6 +20,7 @@ const requestHref = computed(() =>
         <h1 class="mt-4 font-display">{{ t('export.title') }}</h1>
         <p class="mt-6 max-w-2xl text-cream-200">{{ t('export.intro') }}</p>
         <NuxtLink :to="requestHref" class="btn btn-primary mt-8">{{ t('export.request') }}</NuxtLink>
+        <NuxtLinkLocale to="/delivery-rules" class="mt-5 block underline">{{t('delivery.title')}}</NuxtLinkLocale>
       </div>
     </section>
     <section class="container-page py-[clamp(3rem,5vw,5rem)] grid gap-6 min-[600px]:grid-cols-2 xl:grid-cols-4">

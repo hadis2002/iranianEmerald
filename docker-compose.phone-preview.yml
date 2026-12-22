@@ -1,0 +1,7 @@
+# Explicitly requested phone-only QA accounts. No external SMS gateway is used.
+services:
+  api:
+    environment:
+      SMS_ENABLED: 'true'
+      SMS_PROVIDER: development
+      SMS_DEVELOPMENT_ALLOWED_PHONES: 09120000001,09120000002

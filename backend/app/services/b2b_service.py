@@ -185,6 +185,13 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
                   "expiry", "terms", "notes", "incoterm", "named_place", "transport_mode")
         if any(getattr(payload, k) != getattr(approved, k) for k in fields):
             raise ConflictError("Proforma must match the mutually approved offer")
+        accepted=loads(agreement.data_json)
+        original=loads(item.details_json,{})
+        original.setdefault('initial_line',{'weight_g':item.weight_g,'quantity':item.quantity,'packaging_id':item.packaging_id})
+        item.details_json=dumps(original)
+        item.weight_g=accepted['weight_g']
+        item.quantity=accepted['quantity']
+        item.packaging_id=accepted['packaging_id']
     await sale.check_open(db)
     if not payload.reviewed:
         raise BadRequestError("Confirm production, delivery and regulatory review")
@@ -214,6 +221,8 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
     subtotal = price_for_weight(unit, item.weight_g, item.quantity, payload.packaging_cost)
     total = money(subtotal + payload.shipping + payload.additional_costs)
     check_total(total, sale.currency)
+    if agreement and total!=Decimal(loads(agreement.data_json)['total']):
+        raise ConflictError('Approved total does not match the frozen line')
 
     export = sale.channel == "export"
     model, version_model = (ExportQuote, ExportQuoteVersion) if export else (WholesaleQuote, WholesaleQuoteVersion)
@@ -257,10 +266,10 @@ async def _issue(db: AsyncSession, request_model, request_id: str, payload: Quot
         number=base if version == 1 else f"{base}-V{version}", base_number=base, version=version,
         kind=sale.channel, request_id=item.id, quote_id=quote.id, user_id=item.user_id,
         customer_json=dumps(customer), details_json=dumps(details),
-        items_json=dumps([{"title": product.slug, "packaging_code": pack.code,
+        items_json=dumps([{"title": product.slug, "packaging_code": pack.code,"packaging_title":loads(pack.title_json),
                            "packaging_extra": str(payload.packaging_cost), "weight_g": item.weight_g,
                            "weight_kg": str(Decimal(item.weight_g) / 1000), "quantity": item.quantity,
-                           "unit_price": str(unit)}]),
+                           "unit_price": str(unit),"line_total":str(subtotal)}]),
         unit_price=unit, shipping=payload.shipping, additional_costs=payload.additional_costs,
         subtotal=subtotal, total=total, currency=sale.currency, valid_until=expiry,
         status="issued", notes=payload.notes,

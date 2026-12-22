@@ -1,0 +1,1 @@
+{"scope": "isolated QA only", "seller_phone": "09120000001", "buyer_phone": "09120000002", "otp_required": true, "external_sms": false, "request_path": "/negotiations/wholesale/7dc9347a-efb1-4558-a165-cfc3948b121d", "room_id": "89f42904-bf8e-46b9-864c-58bceced34a8"}

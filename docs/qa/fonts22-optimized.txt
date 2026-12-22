@@ -1,0 +1,12 @@
+font-1.ttf: 324820 -> 46308 bytes
+font-10.ttf: 104724 -> 44776 bytes
+font-11.ttf: 104868 -> 44840 bytes
+font-12.ttf: 105228 -> 44776 bytes
+font-2.ttf: 325304 -> 47576 bytes
+font-3.ttf: 326048 -> 47956 bytes
+font-4.ttf: 326468 -> 48108 bytes
+font-5.ttf: 192144 -> 65264 bytes
+font-6.ttf: 192404 -> 69800 bytes
+font-7.ttf: 192452 -> 70200 bytes
+font-8.ttf: 192348 -> 66504 bytes
+font-9.ttf: 104640 -> 43596 bytes

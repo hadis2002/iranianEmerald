@@ -1,0 +1,64 @@
+# Add after qa + preview-email + lan. No production services or data are changed.
+services:
+  api:
+    environment:
+      CORS_ORIGINS: http://localhost:13021,http://127.0.0.1:13021,http://${PREVIEW_LAN_HOST}:13021,https://${PREVIEW_LAN_HOST}:13443
+      LIVEKIT_PUBLIC_URL: wss://${PREVIEW_LAN_HOST}:13443/livekit
+  web:
+    environment:
+      NUXT_PUBLIC_VOICE_PREVIEW_URL: https://${PREVIEW_LAN_HOST}:13443
+  secure-web:
+    image: ieaudit-web21
+    environment:
+      NUXT_API_BASE: http://api:8000
+      NUXT_PUBLIC_API_BASE: https://${PREVIEW_LAN_HOST}:13443
+      NUXT_PUBLIC_SITE_URL: https://${PREVIEW_LAN_HOST}:13443
+      NUXT_PUBLIC_VOICE_PREVIEW_URL: https://${PREVIEW_LAN_HOST}:13443
+      NUXT_PUBLIC_QA_MODE: 'false'
+    mem_limit: 256m
+  preview-tls:
+    image: public.ecr.aws/docker/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      PREVIEW_LAN_HOST: ${PREVIEW_LAN_HOST:?Wi-Fi IPv4 is required}
+    volumes:
+      - ./infra/Caddyfile.preview:/etc/caddy/Caddyfile:ro
+      - qa_preview_tls:/data
+    ports:
+      - '${PREVIEW_LAN_HOST}:13443:13443'
+      - '${PREVIEW_LAN_HOST}:13440:13440'
+    mem_limit: 128m
+    depends_on:
+      api: {condition: service_healthy}
+      secure-web: {condition: service_started}
+  livekit:
+    command: ['--config','/etc/livekit-lan.yaml']
+    configs:
+      - source: livekit_lan
+        target: /etc/livekit-lan.yaml
+    ports:
+      - '${PREVIEW_LAN_HOST}:17822:17822/udp'
+      - '${PREVIEW_LAN_HOST}:17823:17823/tcp'
+      - '${PREVIEW_LAN_HOST}:17824:17824/udp'
+      - '${PREVIEW_LAN_HOST}:17900-17949:17900-17949/udp'
+configs:
+  livekit_lan:
+    content: |
+      port: 7880
+      bind_addresses: ['0.0.0.0']
+      rtc:
+        tcp_port: 17823
+        udp_port: 17822
+        node_ip: ${PREVIEW_LAN_HOST}
+        use_external_ip: false
+        stun_servers: []
+      turn:
+        enabled: true
+        udp_port: 17824
+        relay_range_start: 17900
+        relay_range_end: 17949
+      keys:
+        qa-voice-key: qa-only-livekit-secret-not-for-production-21
+      logging:
+        level: warn
+volumes:
+  qa_preview_tls:

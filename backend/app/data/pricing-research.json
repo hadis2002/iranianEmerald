@@ -1,0 +1,50 @@
+[
+  {
+    "id": "printed-hardbox-1000-20261213",
+    "title": "Printed hardbox 20 × 20 × 5 cm, 1,000 units",
+    "subject": "packaging",
+    "amount": "860000",
+    "currency": "IRR",
+    "unit": "per_item",
+    "minimum_quantity": 1000,
+    "observed_on": "2026-12-13",
+    "source_url": "https://rayan-graphic.com/هاردباکس/",
+    "notes": "Previously observed public supplier table, documented in docs/RESEARCH.fa.md. Outer box only. Food-contact liner, tooling, tax and delivery are not verified. Obtain a current written supplier quotation. This is not a Damghan baklava selling price."
+  },
+  {
+    "id": "plain-hardbox-1000-20261213",
+    "title": "Unprinted hardbox 20 × 20 × 5 cm, 1,000 units",
+    "subject": "packaging",
+    "amount": "770000",
+    "currency": "IRR",
+    "unit": "per_item",
+    "minimum_quantity": 1000,
+    "observed_on": "2026-12-13",
+    "source_url": "https://rayan-graphic.com/هاردباکس/",
+    "notes": "Historical observed supplier comparison, not reverified on 2026-12-22 because the source was inaccessible during this run. Obtain a current quotation and confirm dimensions, materials and food-contact compliance before using any cost. No active catalog price is changed."
+  },
+  {
+    "id": "printed-hardbox-1000-20261222",
+    "title": "Printed hardbox 20 × 20 × 5 cm, 1,000 units",
+    "subject": "packaging",
+    "amount": "860000",
+    "currency": "IRR",
+    "unit": "per_item",
+    "minimum_quantity": 1000,
+    "observed_on": "2026-12-22",
+    "source_url": "https://rayan-graphic.com/هاردباکس/",
+    "notes": "Supplier public table retrieved on 2026-12-22; publication date and quote validity are unknown. Outer box only; food-contact liner, tooling, tax and delivery excluded from this comparison. Current written quote and food-contact compliance require owner confirmation. This research does not change active prices."
+  },
+  {
+    "id": "plain-hardbox-1000-20261222",
+    "title": "Unprinted hardbox 20 × 20 × 5 cm, 1,000 units",
+    "subject": "packaging",
+    "amount": "770000",
+    "currency": "IRR",
+    "unit": "per_item",
+    "minimum_quantity": 1000,
+    "observed_on": "2026-12-22",
+    "source_url": "https://rayan-graphic.com/هاردباکس/",
+    "notes": "Supplier public table retrieved on 2026-12-22; publication date and quote validity are unknown. Outer box only; food-contact liner, tooling, tax and delivery excluded from this comparison. Current written quote and food-contact compliance require owner confirmation. This research does not change active prices."
+  }
+]

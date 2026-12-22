@@ -5,7 +5,7 @@ const { t, locale } = useI18n()
 const { request } = useApi()
 const { add } = useCart()
 const { show } = useToast()
-const { formatMoney } = useFormatMoney()
+const { formatStoreMoney:formatMoney } = useFormatMoney()
 const loc = useLocLabel()
 const localePath = useLocalePath()
 
@@ -31,10 +31,14 @@ const packaging = ref("")
 const quote = ref<any>(null)
 const error = ref("")
 const activeImage = ref(0)
+const galleryTabs=ref<HTMLElement|null>(null)
 const adding = ref(false)
 
 const { data: publication } = usePublication()
+const reviewedImages=computed(()=>(publication.value?.content?.media||[]).filter((item:any)=>item.kind==='image'&&item.rights_confirmed===true))
+const reviewedVideos=computed(()=>(publication.value?.content?.media||[]).filter((item:any)=>item.kind==='video'&&item.rights_confirmed===true))
 const galleryImages = computed(() => {
+  if(reviewedImages.value.length)return reviewedImages.value.slice(0,4).map((item:any)=>item.path)
   const fallback = [
     "/media/product/damghan-baklava-gallery-v1.png.webp",
     "/media/product/damghan-baklava-macro-v1.png.webp",
@@ -49,6 +53,14 @@ const galleryImages = computed(() => {
 
 function setGalleryIndex(i: number) {
   activeImage.value = i
+}
+watch(galleryImages,list=>{activeImage.value=Math.min(activeImage.value,Math.max(0,list.length-1))})
+function galleryKey(event:KeyboardEvent,index:number){
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
+  event.preventDefault()
+  const rtl=['fa','ar'].includes(locale.value),count=galleryImages.value.length
+  const next=event.key==='Home'?0:event.key==='End'?count-1:(index+(event.key==='ArrowRight'?(rtl?-1:1):(rtl?1:-1))+count)%count
+  activeImage.value=next;nextTick(()=>galleryTabs.value?.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus())
 }
 
 const highlights = computed(() => [1, 2, 3, 4, 5].map((i) => t(`product.highlight${i}`)))
@@ -79,6 +91,7 @@ const retailPacks = computed(() =>
 const packsForWeight = computed(() =>
   retailPacks.value.filter((p) => weight.value >= p.min_weight_g && weight.value <= p.max_weight_g),
 )
+const selectedPack=computed(()=>packsForWeight.value.find(pack=>pack.code===packaging.value))
 
 watch(
   packsForWeight,
@@ -183,10 +196,12 @@ function selectPack(code: string) {
 
 const packPreview = ref<{ src: string; alt: string } | null>(null)
 const packPreviewCloseBtn = ref<HTMLButtonElement | null>(null)
+let previewOrigin:HTMLElement|null=null
 
-function openPackPreview(pack: { code: string; title?: string }) {
+function openPackPreview(pack: { code: string; title?: string; image?:string|null }) {
+  if(import.meta.client)previewOrigin=document.activeElement as HTMLElement
   packPreview.value = {
-    src: packagingPhotoSrc(pack.code),
+    src: packagingPhotoSrc(pack.code,pack.image),
     alt: normalizePackText(pack.title) ?? pack.code,
   }
   if (import.meta.client) document.body.style.overflow = "hidden"
@@ -196,9 +211,11 @@ function openPackPreview(pack: { code: string; title?: string }) {
 function closePackPreview() {
   packPreview.value = null
   if (import.meta.client) document.body.style.overflow = ""
+  nextTick(()=>previewOrigin?.focus())
 }
 
 function onPackPreviewKeydown(e: KeyboardEvent) {
+  if(packPreview.value&&e.key==='Tab'){e.preventDefault();packPreviewCloseBtn.value?.focus()}
   if (e.key === "Escape") closePackPreview()
 }
 
@@ -236,7 +253,7 @@ async function goCart() {
 useSeoMeta({
   title: () => t("meta.productTitle"),
   description: () => t("meta.productDescription"),
-  ogImage: "/media/product/baklava-hero.jpg.webp",
+  ogImage: () => reviewedImages.value.find((item:any)=>item.classification==='brand')?.path||'/brand-mark.svg',
 })
 
 const siteUrl = useRuntimeConfig().public.siteUrl
@@ -246,7 +263,7 @@ const productSchema = computed(() =>
     "@type": "Product",
     name: product.value?.name || t("meta.productTitle"),
     description: product.value?.description || t("meta.productDescription"),
-    image: `${siteUrl}/media/product/baklava-hero.jpg.webp`,
+    image: reviewedImages.value.some((item:any)=>item.classification==='brand') ? siteUrl+reviewedImages.value.find((item:any)=>item.classification==='brand').path : undefined,
     brand: { "@type": "Brand", name: t("brand.name") },
   }),
 )
@@ -256,12 +273,12 @@ useHead({
 </script>
 
 <template>
-  <main v-if="product" class="product-detail">
+  <section v-if="product" class="product-detail">
     <div class="product-detail__hero">
       <section class="product-media" data-testid="product-gallery" :aria-label="product.name">
-        <div class="product-media__stage">
+        <div id="product-gallery-panel" class="product-media__stage" role="tabpanel" :aria-labelledby="'product-gallery-tab-'+activeImage">
           <Transition name="pdp-fade" mode="out-in">
-            <img :key="galleryImages[activeImage]" :src="galleryImages[activeImage]" :alt="product.name" width="1400" height="1200" fetchpriority="high" decoding="async" />
+            <img :key="galleryImages[activeImage]" :src="galleryImages[activeImage]" :srcset="!reviewedImages.length ? galleryImages[activeImage].replace(/\.webp$/,'.mobile.webp')+' 640w, '+galleryImages[activeImage].replace(/\.webp$/,'.medium.webp')+' 960w, '+galleryImages[activeImage]+' 1440w' : undefined" sizes="(max-width: 900px) 100vw, 55vw" :alt="reviewedImages[activeImage]?.alt[locale] || product.name" width="1400" height="1200" fetchpriority="high" decoding="async" />
           </Transition>
           <div class="product-media__veil" aria-hidden="true" />
           <div class="product-media__caption">
@@ -270,12 +287,14 @@ useHead({
           </div>
           <span class="product-media__count" dir="ltr">0{{ activeImage + 1 }} / 0{{ galleryImages.length }}</span>
         </div>
-        <div class="product-media__thumbs" role="tablist" :aria-label="product.name">
-          <button v-for="(img, i) in galleryImages" :key="img + i" type="button" role="tab" :aria-selected="activeImage === i" :class="{ active: activeImage === i }" @click="setGalleryIndex(i)">
-            <img :src="img.replace(/\.webp$/, '.thumb.webp')" alt="" width="180" height="180" loading="lazy" decoding="async" />
+        <div ref="galleryTabs" class="product-media__thumbs" role="tablist" :aria-label="product.name">
+          <button v-for="(img, i) in galleryImages" :key="img + i" :id="'product-gallery-tab-'+i" type="button" role="tab" aria-controls="product-gallery-panel" :tabindex="activeImage===i?0:-1" :aria-selected="activeImage === i" :class="{ active: activeImage === i }" @click="setGalleryIndex(i)" @keydown="galleryKey($event,i)">
+            <img :src="reviewedImages.length?img:img.replace(/\.webp$/, '.thumb.webp')" alt="" width="180" height="180" loading="lazy" decoding="async" />
             <span dir="ltr">0{{ i + 1 }}</span>
           </button>
         </div>
+        <p v-if="!reviewedImages.length || reviewedImages[activeImage]?.classification==='illustrative'" class="mt-3 text-xs leading-6 text-[var(--muted)]">{{t('media.illustrative')}}</p>
+        <ProductVideo v-for="item in reviewedVideos" :key="item.path" :item="item" />
       </section>
 
       <section class="product-purchase">
@@ -315,11 +334,12 @@ useHead({
             <legend><b>۲</b><span>{{ t("product.packaging") }}</span><small>{{ packsForWeight.length }}</small></legend>
             <div class="product-packages" role="radiogroup" :aria-label="t('product.packaging')">
               <button v-for="(pack, packIndex) in packsForWeight" :key="pack.code" type="button" role="radio" :aria-checked="packaging === pack.code" :class="{ active: packaging === pack.code }" :data-testid="packIndex === 0 ? 'packaging-select-trigger' : undefined" @click="selectPack(pack.code)">
-                <span class="product-packages__photo" role="button" tabindex="0" :aria-label="t('product.packagingPreviewZoom')" @click.stop="openPackPreview(pack)" @keydown.enter.stop.prevent="openPackPreview(pack)"><img :src="packagingPhotoSrc(pack.code)" :alt="normalizePackText(pack.title) ?? pack.code" width="180" height="180" loading="lazy" /><em aria-hidden="true">＋</em></span>
+                <span class="product-packages__photo"><img :src="packagingPhotoSrc(pack.code,pack.image)" :alt="normalizePackText(pack.title) ?? pack.code" width="180" height="180" loading="lazy" /></span>
                 <span class="product-packages__copy"><strong>{{ normalizePackText(pack.title) }}</strong><small v-if="pack.description">{{ normalizePackText(pack.description) }}</small><b v-if="Number(pack.extra_price)">+ {{ formatMoney(pack.extra_price) }}</b></span>
                 <i aria-hidden="true" />
               </button>
             </div>
+            <button v-if="selectedPack" type="button" class="btn btn-ghost mt-3 text-sm" @click="openPackPreview(selectedPack)">{{t('product.packagingPreviewZoom')}}</button>
           </fieldset>
 
           <fieldset class="product-option product-option--quantity">
@@ -351,7 +371,7 @@ useHead({
 
       <section class="product-ingredients" aria-labelledby="product-ingredients-title">
         <header><p>{{ t("product.editorialHeading") }}</p><h2 id="product-ingredients-title">{{ t("product.ingredientsTitle") }}</h2></header>
-        <ul><li v-for="item in product.ingredients" :key="item.key"><img :src="ingredientPhotoSrc(item.key)" :alt="loc(item.name) || item.name" width="420" height="320" loading="lazy" /><span>{{ loc(item.name) || item.name }}</span></li></ul>
+        <ul><li v-for="item in product.ingredients" :key="item.key"><img :src="ingredientPhotoSrc(item.key)" :srcset="ingredientPhotoSrc(item.key).replace(/\.webp$/,'.thumb.webp')+' 240w, '+ingredientPhotoSrc(item.key).replace(/\.webp$/,'.medium.webp')+' 480w, '+ingredientPhotoSrc(item.key)+' 700w'" sizes="(max-width: 700px) 45vw, 220px" :alt="loc(item.name) || item.name" width="420" height="320" loading="lazy" decoding="async" /><span>{{ loc(item.name) || item.name }}</span></li></ul>
       </section>
     </div>
 
@@ -360,7 +380,7 @@ useHead({
       <div v-if="quoteBreakdown"><small>{{ t("cart.total") }}</small><strong>{{ formatMoney(quoteBreakdown.lineTotal, quote.currency) }}</strong></div>
       <button type="button" :disabled="!canAddToCart || adding" @click="goCart">{{ adding ? t("loading") : t("actions.addToCart") }}</button>
     </div>
-  </main>
+  </section>
 
   <Teleport to="body">
     <div v-if="packPreview" class="pdp-pack-lightbox" @click.self="closePackPreview">

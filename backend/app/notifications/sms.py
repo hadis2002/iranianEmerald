@@ -31,15 +31,22 @@ class SmsProvider(Protocol):
 
 class DevelopmentSmsProvider:
     name = "development"
+    def check_destination(self, mobile: str) -> None:
+        allowed = {value.strip() for value in settings.sms_development_allowed_phones.split(",") if value.strip()}
+        if allowed and mobile not in allowed:
+            raise SmsDeliveryError("This local test identity is not enabled")
+
     async def send_otp(self, mobile: str, code: str) -> SmsResult:
         if settings.app_env == "production":
             raise SmsDeliveryError("Development SMS provider is forbidden in production")
+        self.check_destination(mobile)
         log.info("Development SMS accepted mobile_suffix=%s", mobile[-4:])
         return SmsResult(self.name, True, development_code=code)
 
     async def send_text(self, mobile: str, text: str) -> SmsResult:
         if settings.app_env == "production":
             raise SmsDeliveryError("Development SMS provider is forbidden in production")
+        self.check_destination(mobile)
         log.info("Development notification SMS accepted mobile_suffix=%s", mobile[-4:])
         return SmsResult(self.name, True)
 

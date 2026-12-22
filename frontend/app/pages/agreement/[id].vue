@@ -22,7 +22,7 @@ onMounted(async () => {
 function printDocument() { window.print() }
 </script>
 <template>
-  <main class="sales-paper max-w-3xl mx-auto p-6 leading-8 break-words">
+  <section class="sales-paper max-w-3xl mx-auto p-6 leading-8 break-words">
     <p v-if="failed" role="alert">{{ t("errors.notFound") }}</p>
     <article v-if="contract" class="space-y-6">
       <header class="flex flex-wrap gap-4 justify-between border-b pb-5">
@@ -57,5 +57,5 @@ function printDocument() { window.print() }
       <footer v-if="letterhead?.footer" dir="auto" class="whitespace-pre-wrap break-words mt-5 border-t pt-3">{{ letterhead.footer }}</footer>
     </article>
     <p v-else-if="!failed">{{ t("loading") }}</p>
-  </main>
+  </section>
 </template>

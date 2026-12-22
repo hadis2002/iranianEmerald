@@ -66,6 +66,18 @@ async def test_invalid_iranian_mobile_is_rejected(client, monkeypatch):
     assert response.json()["code"] == "invalid_phone"
 
 
+async def test_local_phone_preview_is_limited_and_forbidden_in_production(monkeypatch):
+    monkeypatch.setattr(settings, "app_env", "test")
+    monkeypatch.setattr(settings, "sms_development_allowed_phones", "09120000001,09120000002")
+    provider = DevelopmentSmsProvider()
+    assert (await provider.send_otp("09120000001", "123456")).development_code == "123456"
+    with pytest.raises(SmsDeliveryError):
+        await provider.send_otp("09129999999", "123456")
+    monkeypatch.setattr(settings, "app_env", "production")
+    with pytest.raises(SmsDeliveryError):
+        await provider.send_otp("09120000001", "123456")
+
+
 @respx.mock
 async def test_smsir_adapter_sends_verify_template(monkeypatch):
     monkeypatch.setattr(settings, "smsir_api_key", "secret")

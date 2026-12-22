@@ -12,7 +12,7 @@ const documentNames = {
 const approved = ref(false)
 const busy = ref(false)
 watch(data, value => {
-  if (value) draft.value = JSON.parse(JSON.stringify(value))
+  if (value) {draft.value = JSON.parse(JSON.stringify(value));draft.value.content.media||=[]}
 }, { immediate:true })
 async function publish() {
   if (busy.value || !approved.value || !await alerts.confirm(t("commerce.publish"))) return
@@ -51,6 +51,7 @@ async function publish() {
         </label>
       </fieldset>
       <h2 class="sm:col-span-2 font-semibold">{{ t("commerce.food") }}</h2>
+      <MediaEditor v-model="draft.content.media" />
       <label v-for="key in labelKeys" :key="key">{{ t("commerce."+key) }}
         <textarea class="field" dir="auto" v-model="draft.content.labels[language][key]" />
       </label>

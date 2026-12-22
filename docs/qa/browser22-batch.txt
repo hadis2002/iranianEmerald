@@ -1,0 +1,287 @@
+
+Running 22 tests using 2 workers
+
+(node:21128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa light: responsive, locale, theme and hydration (12.7s)
+(node:6900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa dark: responsive, locale, theme and hydration (7.3s)
+  x   4 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en light: responsive, locale, theme and hydration (7.4s)
+(node:20876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en dark: responsive, locale, theme and hydration (6.5s)
+  x   6 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar light: responsive, locale, theme and hydration (7.6s)
+(node:25908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [chromium] › tests\e2e\collaboration.spec.ts:7:1 › real local assistant: bilateral consent, draft, human correction and original comparison (52.2s)
+  ok  7 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar dark: responsive, locale, theme and hydration (6.8s)
+  ok  8 [chromium] › tests\e2e\report-export.spec.ts:6:1 › admin downloads real filtered UTF-8 order CSV (4.5s)
+  x   9 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr light: responsive, locale, theme and hydration (8.5s)
+(node:25176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr dark: responsive, locale, theme and hydration (9.2s)
+  ok 10 [chromium] › tests\e2e\sales.spec.ts:18:3 › retail through manual settlement and delivery (21.3s)
+(node:2016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  12 [chromium] › tests\e2e\sales.spec.ts:18:3 › retail_foreign through manual settlement and delivery (20.1s)
+(node:21316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 [chromium] › tests\e2e\negotiation.spec.ts:8:1 › private two-party room: live text, counterproposal, approvals and proforma (17.0s)
+  ok 15 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in fa (6.2s)
+  x  16 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in en (13.8s)
+(node:3816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 17 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in ar (2.7s)
+  ok 18 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in tr (2.0s)
+  ok 14 [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale through manual settlement and delivery (40.4s)
+  ok 19 [chromium] › tests\e2e\negotiation.spec.ts:75:3 › self-hosted voice › two browsers exchange real audio RTP through the QA SFU (11.4s)
+  x  20 [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale_foreign through manual settlement and delivery (21.4s)
+(node:21656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  21 [chromium] › tests\e2e\sales.spec.ts:18:3 › export through manual settlement and delivery (24.7s)
+(node:22088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 22 [chromium] › tests\e2e\sales.spec.ts:18:3 › cancel confirmed retail sale and refund in full (16.8s)
+
+
+  1) [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa light: responsive, locale, theme and hydration 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.product-checkout__total')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('.product-checkout__total')
+        8 × locator resolved to <div class="product-checkout__total">…</div>
+          - unexpected value "hidden"
+
+
+      21 |       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),path).toBeLessThanOrEqual(2)
+      22 |       if(path==='/product') {
+    > 23 |         await expect(page.locator('.product-checkout__total')).toBeVisible()
+         |                                                                ^
+      24 |         for(const img of await page.locator('img[loading="lazy"]').all()) {
+      25 |           await img.scrollIntoViewIfNeeded()
+      26 |           await expect.poll(()=>img.evaluate((node:HTMLImageElement)=>node.complete && node.naturalWidth>0)).toBe(true)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\matrix.spec.ts:23:64
+
+    Error Context: ..\docs\qa\browser22-batch\matrix-public-interface-fa-5c17b--locale-theme-and-hydration-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en light: responsive, locale, theme and hydration 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.product-checkout__total')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('.product-checkout__total')
+        10 × locator resolved to <div class="product-checkout__total">…</div>
+           - unexpected value "hidden"
+
+
+      21 |       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),path).toBeLessThanOrEqual(2)
+      22 |       if(path==='/product') {
+    > 23 |         await expect(page.locator('.product-checkout__total')).toBeVisible()
+         |                                                                ^
+      24 |         for(const img of await page.locator('img[loading="lazy"]').all()) {
+      25 |           await img.scrollIntoViewIfNeeded()
+      26 |           await expect.poll(()=>img.evaluate((node:HTMLImageElement)=>node.complete && node.naturalWidth>0)).toBe(true)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\matrix.spec.ts:23:64
+
+    Error Context: ..\docs\qa\browser22-batch\matrix-public-interface-en-97795--locale-theme-and-hydration-chromium\error-context.md
+
+  3) [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar light: responsive, locale, theme and hydration 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.product-checkout__total')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('.product-checkout__total')
+        11 × locator resolved to <div class="product-checkout__total">…</div>
+           - unexpected value "hidden"
+
+
+      21 |       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),path).toBeLessThanOrEqual(2)
+      22 |       if(path==='/product') {
+    > 23 |         await expect(page.locator('.product-checkout__total')).toBeVisible()
+         |                                                                ^
+      24 |         for(const img of await page.locator('img[loading="lazy"]').all()) {
+      25 |           await img.scrollIntoViewIfNeeded()
+      26 |           await expect.poll(()=>img.evaluate((node:HTMLImageElement)=>node.complete && node.naturalWidth>0)).toBe(true)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\matrix.spec.ts:23:64
+
+    Error Context: ..\docs\qa\browser22-batch\matrix-public-interface-ar-73aae--locale-theme-and-hydration-chromium\error-context.md
+
+  4) [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr light: responsive, locale, theme and hydration 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.product-checkout__total')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('.product-checkout__total')
+        12 × locator resolved to <div class="product-checkout__total">…</div>
+           - unexpected value "hidden"
+
+
+      21 |       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),path).toBeLessThanOrEqual(2)
+      22 |       if(path==='/product') {
+    > 23 |         await expect(page.locator('.product-checkout__total')).toBeVisible()
+         |                                                                ^
+      24 |         for(const img of await page.locator('img[loading="lazy"]').all()) {
+      25 |           await img.scrollIntoViewIfNeeded()
+      26 |           await expect.poll(()=>img.evaluate((node:HTMLImageElement)=>node.complete && node.naturalWidth>0)).toBe(true)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\matrix.spec.ts:23:64
+
+    Error Context: ..\docs\qa\browser22-batch\matrix-public-interface-tr-53046--locale-theme-and-hydration-chromium\error-context.md
+
+  5) [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in en 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('entry-country').locator('option[value=TR]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for getByTestId('entry-country').locator('option[value=TR]')
+        13 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      61 |     await expect(choices).toHaveCount(3)
+      62 |     await choices.nth(0).click()
+    > 63 |     await expect(page.getByTestId('entry-country').locator('option[value=TR]')).toHaveCount(1)
+         |                                                                                 ^
+      64 |     await page.getByTestId('entry-country').selectOption('TR')
+      65 |     await expect(page.locator('a.btn-primary').last()).toHaveAttribute('href',/channel=retail/)
+      66 |     await choices.nth(1).click()
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\negotiation.spec.ts:63:81
+
+    Error Context: ..\docs\qa\browser22-batch\negotiation-smart-entry-ro-1a713-l-business-and-export-in-en-chromium\error-context.md
+
+  6) [chromium] › tests\e2e\sales.spec.ts:18:3 › retail_foreign through manual settlement and delivery 
+
+    TimeoutError: page.waitForResponse: Timeout 15000ms exceeded while waiting for event "response"
+
+       7 |
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+    >  9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+         |                     ^
+      10 |   await button.click()
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:9:21)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Submit', exact: true })
+
+
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+       9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+    > 10 |   await button.click()
+         |                ^
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+      13 |   return response.json()
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:10:16)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    Error Context: ..\docs\qa\browser22-batch\sales-retail-foreign-through-manual-settlement-and-delivery-chromium\error-context.md
+
+  7) [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale_foreign through manual settlement and delivery 
+
+    TimeoutError: page.waitForResponse: Timeout 15000ms exceeded while waiting for event "response"
+
+       7 |
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+    >  9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+         |                     ^
+      10 |   await button.click()
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:9:21)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Submit', exact: true })
+
+
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+       9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+    > 10 |   await button.click()
+         |                ^
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+      13 |   return response.json()
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:10:16)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    Error Context: ..\docs\qa\browser22-batch\sales-wholesale-foreign-th-f512e-ual-settlement-and-delivery-chromium\error-context.md
+
+  8) [chromium] › tests\e2e\sales.spec.ts:18:3 › export through manual settlement and delivery ─────
+
+    TimeoutError: page.waitForResponse: Timeout 15000ms exceeded while waiting for event "response"
+
+       7 |
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+    >  9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+         |                     ^
+      10 |   await button.click()
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:9:21)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Submit', exact: true })
+
+
+       8 | async function submit(page: Page, button: Locator, suffix: string) {
+       9 |   const wait = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix))
+    > 10 |   await button.click()
+         |                ^
+      11 |   const response = await wait
+      12 |   expect(response.status(), suffix).toBe(200)
+      13 |   return response.json()
+        at submit (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:10:16)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:76:27
+
+    Error Context: ..\docs\qa\browser22-batch\sales-export-through-manual-settlement-and-delivery-chromium\error-context.md
+
+  8 failed
+    [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa light: responsive, locale, theme and hydration 
+    [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en light: responsive, locale, theme and hydration 
+    [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar light: responsive, locale, theme and hydration 
+    [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr light: responsive, locale, theme and hydration 
+    [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in en 
+    [chromium] › tests\e2e\sales.spec.ts:18:3 › retail_foreign through manual settlement and delivery 
+    [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale_foreign through manual settlement and delivery 
+    [chromium] › tests\e2e\sales.spec.ts:18:3 › export through manual settlement and delivery ──────
+  14 passed (3.5m)

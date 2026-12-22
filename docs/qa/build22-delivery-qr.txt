@@ -1,0 +1,231 @@
+ Image ieaudit-web21 Building 
+ Image ieaudit-api21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB 0.0s done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 866B 0.1s done
+#2 DONE 0.1s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 443B 0.1s done
+#3 DONE 0.2s
+
+#4 [web internal] load metadata for public.ecr.aws/docker/library/node:22-alpine
+#4 DONE 0.3s
+
+#5 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#5 ...
+
+#6 [web internal] load .dockerignore
+#6 transferring context: 157B 0.1s done
+#6 DONE 0.1s
+
+#5 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#5 ...
+
+#7 [web dependencies 1/4] FROM public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+#7 resolve public.ecr.aws/docker/library/node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 0.1s done
+#7 DONE 0.1s
+
+#8 [web internal] load build context
+#8 transferring context: 740.73kB 0.2s done
+#8 DONE 0.2s
+
+#9 [web dependencies 2/4] WORKDIR /app
+#9 CACHED
+
+#10 [web dependencies 3/4] COPY package*.json ./
+#10 DONE 0.1s
+
+#5 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#5 DONE 1.7s
+
+#5 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#5 DONE 1.7s
+
+#11 [api internal] load .dockerignore
+#11 transferring context: 156B 0.0s done
+#11 DONE 0.1s
+
+#12 [web dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#12 ...
+
+#13 [api internal] load build context
+#13 transferring context: 49.88kB 0.1s done
+#13 DONE 0.1s
+
+#14 [api base 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#14 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.1s done
+#14 DONE 0.1s
+
+#15 [api base 3/5] RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources     && apt-get update -o APT::Update::Error-Mode=any     && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [api base 4/5] COPY requirements.txt .
+#16 CACHED
+
+#17 [api base 2/5] WORKDIR /app
+#17 CACHED
+
+#18 [api base 5/5] RUN pip install --no-cache-dir --upgrade pip==26.3.1 && pip install --no-cache-dir -r requirements.txt
+#18 CACHED
+
+#19 [api runtime 1/1] COPY . .
+#19 DONE 0.2s
+
+#12 [web dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#12 ...
+
+#20 [api] exporting to image
+#20 exporting layers 0.4s done
+#20 exporting manifest sha256:6b320d9593f4ea7e1f1745607a293c8721b582f727203533188e961f75c14a26 0.1s done
+#20 exporting config sha256:f31302a02a9d07b3953376cb20b72f9be969a3381f0722b870ce521e4a0f4e08 0.0s done
+#20 exporting attestation manifest sha256:760fbf705abf19cc545e7b93c35bd8e82ad2165bbc41d564c8cfb8f6407d1222 0.0s done
+#20 exporting manifest list sha256:31524dd9c6f2fe6eada7fa2b32faa360a55affdca53019ecda7f8b001d7f272d 0.0s done
+#20 naming to docker.io/library/ieaudit-api21:latest done
+#20 unpacking to docker.io/library/ieaudit-api21:latest 0.2s done
+#20 DONE 1.0s
+
+#12 [web dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#12 ...
+
+#21 [api] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#12 [web dependencies 4/4] RUN npm install -g npm@11.6.1 && npm ci
+#12 36.29 
+#12 36.29 removed 10 packages, and changed 71 packages in 35s
+#12 36.29 
+#12 36.29 28 packages are looking for funding
+#12 36.29   run `npm fund` for details
+#12 119.1 
+#12 119.1 > postinstall
+#12 119.1 > nuxt prepare
+#12 119.1 
+#12 122.3 ◆ Types generated in .nuxt.
+#12 122.5 
+#12 122.5 added 823 packages, and audited 825 packages in 1m
+#12 122.5 
+#12 122.5 174 packages are looking for funding
+#12 122.5   run `npm fund` for details
+#12 122.5 
+#12 122.5 found 0 vulnerabilities
+#12 122.5 npm notice
+#12 122.5 npm notice New major version of npm available! 11.6.1 -> 12.2.3
+#12 122.5 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#12 122.5 npm notice To update run: npm install -g npm@12.2.3
+#12 122.5 npm notice
+#12 DONE 123.0s
+
+#22 [web build 1/2] COPY . .
+#22 DONE 0.9s
+
+#23 [web build 2/2] RUN npm run build
+#23 0.580 
+#23 0.580 > prebuild
+#23 0.580 > node scripts/prepare-media.mjs
+#23 0.580 
+#23 10.39 
+#23 10.39 > build
+#23 10.39 > nuxt build
+#23 10.39 
+#23 10.61 Building Nuxt for production...
+#23 10.61 ● Loading Nuxt config
+#23 11.62 ● Nuxt 4.7.1 (with Nitro 2.14.0, Vite 8.4.5 and Vue 3.5.47)
+#23 11.66 ● Setting up modules
+#23 13.16 ● Preparing app
+#23 13.80 ● Deploy target: node-server
+#23 13.84 ● Generating types
+#23 14.73 ● Building
+#23 15.98 
+#23 15.98  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+#23 15.98 
+#23 16.05 ● Bundling client
+#23 22.70 ● Bundling client (7.97s · total 12.0s)
+#23 27.45 
+#23 27.45  WARN  [plugin builtin:vite-reporter] 
+#23 27.45 (!) Some chunks are larger than 500 kB after minification. Consider:
+#23 27.45 - Using dynamic import() to code-split the application
+#23 27.45 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#23 27.45 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#23 27.45 
+#23 27.50 
+#23 27.50  WARN  [PLUGIN_TIMINGS] JavaScript callbacks ran for 10.3s of the 11.4s build (90%).
+#23 27.50 
+#23 27.50   total  %build  calls    avg   max  callback
+#23 27.50    3.7s     32%     16  228ms  1.9s  plugin vite:css · transform
+#23 27.50    1.6s     14%    194  8.0ms  1.5s  plugin nuxt:vue-packages · resolveId
+#23 27.50    1.1s      9%      1   1.1s  1.1s  plugin nuxt:components:imports-alias · transform
+#23 27.50       -       -    213      -     -  plugin nuxt:ssr-styles:client · resolveId
+#23 27.50       -       -      8      -     -  plugin nuxt:resolve-bare-imports · resolveId
+#23 27.50       -       -    303      -     -  plugin vite:vue · transform
+#23 27.50 
+#23 27.50 A "-" means calls of that hook overlapped, so their times include other work.
+#23 27.50 To see how much CPU time that hook uses, run the build with node --cpu-prof.
+#23 27.50 
+#23 27.50 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+#23 27.50 
+#23 27.50 
+#23 27.53 
+#23 27.53  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+#23 27.53 
+#23 27.62 ● Bundling server
+#23 31.13 
+#23 31.13  WARN  [plugin nuxt:ssr-styles:ssr] [nuxt] Cannot extract styles for ~/assets/css/product-pdp.css?vue&type=style&index=0&src=true&lang.css. Its styles will not be inlined when server-rendering.
+#23 31.13 
+#23 32.46 
+#23 32.46  WARN  [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.4s of the 4.9s build (89%).
+#23 32.46 
+#23 32.46   total  %build  calls    avg    max  callback
+#23 32.46    1.8s     37%    151   12ms  645ms  plugin vite:vue · transform
+#23 32.46    1.1s     23%      9  127ms  819ms  plugin vite:css · transform
+#23 32.46       -       -    147      -      -  plugin nuxt:resolve-externals:external · resolveId
+#23 32.46       -       -     67      -      -  plugin nuxt:ssr-styles:ssr · resolveId
+#23 32.46       -       -    270      -      -  plugin nuxt:ssr-styles:ssr · transform
+#23 32.46   … and 1 more callback without a time
+#23 32.46 
+#23 32.46 A "-" means calls of that hook overlapped, so their times include other work.
+#23 32.46 To see how much CPU time that hook uses, run the build with node --cpu-prof.
+#23 32.46 
+#23 32.46 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+#23 32.46 
+#23 32.46 
+#23 32.57 ● Bundling nitro
+#23 37.59 ● Bundling nitro (22.8s · total 26.9s)
+#23 42.61 ● Bundling nitro (27.8s · total 32.0s)
+#23 47.61 ● Bundling nitro (32.8s · total 37.0s)
+#23 53.09 ● Bundling nitro (38.3s · total 42.4s)
+#23 58.23 ● Bundling nitro (43.5s · total 47.6s)
+#23 58.34 ◆ Client (vite) built in 11.3s · 1.75 MB (525.02 kB gzip)
+#23 58.34   Server (vite) built in 4.81s · 620.33 kB
+#23 58.34   Nitro (rollup) built in 25.7s · 2.54 MB
+#23 58.34 ◆ Build complete in 47.7s
+#23 58.34   config 1.05s · modules 1.49s · app 691ms · types 887ms · build 43.6s
+#23 58.34 ◆ You can preview this build using npx nuxt preview
+#23 DONE 59.0s
+
+#24 [web runtime 3/3] COPY --from=build --chown=node:node /app/.output ./.output
+#24 DONE 0.7s
+
+#25 [web] exporting to image
+#25 exporting layers
+#25 exporting layers 6.3s done
+#25 exporting manifest sha256:32acd57c6d5bc6c261615bea7c0eb9ebef4d91ea529dcc92109d358e4e36d6ad
+#25 exporting manifest sha256:32acd57c6d5bc6c261615bea7c0eb9ebef4d91ea529dcc92109d358e4e36d6ad 0.3s done
+#25 exporting config sha256:b7cfc58818e24e0f06ade656d7631c42967d566733d68838fb724bb351bfbf9b
+#25 exporting config sha256:b7cfc58818e24e0f06ade656d7631c42967d566733d68838fb724bb351bfbf9b 0.1s done
+#25 exporting attestation manifest sha256:1af8ebded02f83314eddc1d2ecdb82d9037f9e34418851a9ec0e6c5fa8409af6
+#25 exporting attestation manifest sha256:1af8ebded02f83314eddc1d2ecdb82d9037f9e34418851a9ec0e6c5fa8409af6 0.1s done
+#25 exporting manifest list sha256:e7a0df05650b3ec6358e84dbb6343b85c903019bd64a3d5ed4e356f9f03863af
+#25 exporting manifest list sha256:e7a0df05650b3ec6358e84dbb6343b85c903019bd64a3d5ed4e356f9f03863af 0.1s done
+#25 naming to docker.io/library/ieaudit-web21:latest done
+#25 unpacking to docker.io/library/ieaudit-web21:latest
+#25 unpacking to docker.io/library/ieaudit-web21:latest 1.4s done
+#25 DONE 8.4s
+
+#26 [web] resolving provenance for metadata file
+#26 DONE 0.1s
+ Image ieaudit-web21 Built 
+ Image ieaudit-api21 Built 

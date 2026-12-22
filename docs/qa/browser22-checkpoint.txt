@@ -1,0 +1,71 @@
+
+Running 2 tests using 1 worker
+
+(node:7040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\checkpoint.spec.ts:6:1 › saved address and profile prefill, request draft survives reload and review/back (1.0m)
+(node:3372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] › tests\e2e\checkpoint.spec.ts:40:1 › meeting language, presence and text reconnect recover missed private messages (2.0m)
+Testing stopped early after 2 maximum allowed failures.
+
+
+  1) [chromium] › tests\e2e\checkpoint.spec.ts:6:1 › saved address and profile prefill, request draft survives reload and review/back 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('fieldset[data-step="2"] textarea')
+        - locator resolved to <textarea class="field mt-1" placeholder="Notes"></textarea>
+        - fill("Synthetic QA draft: seller should recommend packaging.")
+      - attempting fill action
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+          - waiting 100ms
+        110 × waiting for element to be visible, enabled and editable
+            - element is not visible
+          - retrying fill action
+            - waiting 500ms
+
+
+      22 |     await expect(page.locator('fieldset[data-step="1"] input').last()).toHaveValue('Synthetic QA address, not a delivery destination')
+      23 |     await page.getByTestId('request-next').click()
+    > 24 |     await page.locator('fieldset[data-step="2"] textarea').fill('Synthetic QA draft: seller should recommend packaging.')
+         |                                                            ^
+      25 |     await page.getByTestId('request-next').click()
+      26 |     await expect(page.getByRole('heading',{name:'Review your request'})).toBeVisible()
+      27 |     await expect(page.getByText('Draft saved for this browser session')).toBeVisible()
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\checkpoint.spec.ts:24:60
+
+    Error Context: ..\docs\qa\browser22-checkpoint\checkpoint-saved-address-a-6d06c-ives-reload-and-review-back-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\checkpoint.spec.ts:40:1 › meeting language, presence and text reconnect recover missed private messages 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Original language', { exact: true })
+
+
+      50 |     await page.goto(path);await signInCustomer(admin,'admin@damghan.com','AdminPass123!');await admin.goto(path)
+      51 |     await expect(page.getByText('Seller · Online',{exact:false})).toBeVisible({timeout:20000})
+    > 52 |     await page.getByLabel('Original language',{exact:true}).selectOption('tr')
+         |                                                             ^
+      53 |     await page.getByTestId('neg-message').fill('Synthetic QA meeting; commercial terms remain unagreed.')
+      54 |     await page.locator('details').filter({has:page.locator('input[type="datetime-local"]')}).locator('summary').click()
+      55 |     await page.locator('input[type="datetime-local"]').fill('2027-01-15T14:30')
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\checkpoint.spec.ts:52:61
+
+    Error Context: ..\docs\qa\browser22-checkpoint\checkpoint-meeting-languag-555a3-ver-missed-private-messages-chromium\error-context.md
+
+  2 failed
+    [chromium] › tests\e2e\checkpoint.spec.ts:6:1 › saved address and profile prefill, request draft survives reload and review/back 
+    [chromium] › tests\e2e\checkpoint.spec.ts:40:1 › meeting language, presence and text reconnect recover missed private messages 
+  1 error was not a part of any test, see above for details

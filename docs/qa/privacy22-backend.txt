@@ -1,0 +1,136 @@
+FFFFF..............                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_artifact_export_keeps_original_and_private_headers ____________
+tests/integration/test_collaboration_privacy.py:21: in test_artifact_export_keeps_original_and_private_headers
+    row = await original(db, room["id"], room["buyer_id"])
+                                         ^^^^^^^^^^^^^^^^
+E   KeyError: 'buyer_id'
+_______ test_data_request_is_private_idempotent_and_does_not_erase[copy] _______
+tests/integration/test_collaboration_privacy.py:42: in test_data_request_is_private_idempotent_and_does_not_erase
+    row = await original(db, room["id"], room["buyer_id"])
+                                         ^^^^^^^^^^^^^^^^
+E   KeyError: 'buyer_id'
+____ test_data_request_is_private_idempotent_and_does_not_erase[correction] ____
+tests/integration/test_collaboration_privacy.py:42: in test_data_request_is_private_idempotent_and_does_not_erase
+    row = await original(db, room["id"], room["buyer_id"])
+                                         ^^^^^^^^^^^^^^^^
+E   KeyError: 'buyer_id'
+_____ test_data_request_is_private_idempotent_and_does_not_erase[erasure] ______
+tests/integration/test_collaboration_privacy.py:42: in test_data_request_is_private_idempotent_and_does_not_erase
+    row = await original(db, room["id"], room["buyer_id"])
+                                         ^^^^^^^^^^^^^^^^
+E   KeyError: 'buyer_id'
+_______________ test_data_request_rolls_back_with_failed_outbox ________________
+tests/integration/test_collaboration_privacy.py:77: in test_data_request_rolls_back_with_failed_outbox
+    result = await client.post(path, headers=buyer, json={"revision": 0, "client_id": uuid4().hex, "kind": "copy", "note": "QA rollback check"})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1859: in post
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/collaboration.py:216: in data_request
+    return await request_review(db, room, user, payload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/collaboration_privacy.py:42: in request_review
+    ticket = await create_ticket(db, TicketCreateIn(category="request", subject=SUBJECTS[payload.locale],
+app/services/support_service.py:37: in create_ticket
+    await emit(
+app/services/notify.py:81: in emit
+    await enqueue(
+tests/integration/test_collaboration_privacy.py:74: in fail
+    raise RuntimeError("Synthetic queue failure")
+E   RuntimeError: Synthetic queue failure
+------------------------------ Captured log call -------------------------------
+ERROR    app.services.notify:notify.py:100 Failed to persist notification/outbox for TicketCreated
+Traceback (most recent call last):
+  File "/app/app/services/notify.py", line 81, in emit
+    await enqueue(
+  File "/app/tests/integration/test_collaboration_privacy.py", line 74, in fail
+    raise RuntimeError("Synthetic queue failure")
+RuntimeError: Synthetic queue failure
+=========================== short test summary info ============================
+FAILED tests/integration/test_collaboration_privacy.py::test_artifact_export_keeps_original_and_private_headers
+FAILED tests/integration/test_collaboration_privacy.py::test_data_request_is_private_idempotent_and_does_not_erase[copy]
+FAILED tests/integration/test_collaboration_privacy.py::test_data_request_is_private_idempotent_and_does_not_erase[correction]
+FAILED tests/integration/test_collaboration_privacy.py::test_data_request_is_private_idempotent_and_does_not_erase[erasure]
+FAILED tests/integration/test_collaboration_privacy.py::test_data_request_rolls_back_with_failed_outbox
+5 failed, 14 passed in 7.17s

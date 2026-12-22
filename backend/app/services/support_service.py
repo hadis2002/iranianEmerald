@@ -8,7 +8,7 @@ from app.services.notify import emit
 from app.utils.helpers import generate_number, loads, localized
 
 
-async def create_ticket(db: AsyncSession, payload: TicketCreateIn, user: User | None) -> Ticket:
+async def create_ticket(db: AsyncSession, payload: TicketCreateIn, user: User | None, *, defer_commit: bool = False, idempotency_key: str | None = None) -> Ticket:
     if payload.order_id:
         order = await db.get(Order, payload.order_id)
         if not user or not order or order.user_id != user.id:
@@ -43,6 +43,8 @@ async def create_ticket(db: AsyncSession, payload: TicketCreateIn, user: User | 
         body=f"{ticket.ticket_number}: {ticket.subject}",
         notify_admins=True,
         data={"ticket_id": ticket.id},
+        defer_commit=defer_commit,
+        idempotency_key=idempotency_key,
     )
     return ticket
 

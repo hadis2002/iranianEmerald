@@ -1,0 +1,13 @@
+17 files reformatted, 1 file left unchanged
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts/check_text_model_qa.py:58:16
+   |
+56 |                 "output": output,
+57 |             }
+58 |         except Exception as exc:
+   |                ^^^^^^^^^
+59 |             result = {
+60 |                 "kind": kind,
+   |
+
+Found 3 errors (2 fixed, 1 remaining).

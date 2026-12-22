@@ -1,0 +1,104 @@
+[
+  {
+    "policy": "relay",
+    "state": "closed",
+    "servers": [],
+    "stats": []
+  },
+  {
+    "policy": "relay",
+    "state": "connected",
+    "servers": [
+      [
+        "turn:192.168.100.14:17824?transport=udp"
+      ]
+    ],
+    "stats": [
+      {
+        "type": "candidate-pair",
+        "id": "CPXq7LZTU1_IttY61x2",
+        "state": "succeeded",
+        "nominated": true,
+        "local": "IXq7LZTU1",
+        "remote": "IIttY61x2"
+      },
+      {
+        "type": "remote-candidate",
+        "id": "IIttY61x2",
+        "candidateType": "host",
+        "address": "192.168.100.14",
+        "port": 17822,
+        "protocol": "udp"
+      },
+      {
+        "type": "local-candidate",
+        "id": "IXq7LZTU1",
+        "candidateType": "prflx",
+        "address": "172.23.0.1",
+        "port": 37776,
+        "protocol": "udp"
+      },
+      {
+        "type": "local-candidate",
+        "id": "ImxUZGlNO",
+        "candidateType": "relay",
+        "address": "192.168.100.14",
+        "port": 17905,
+        "protocol": "udp"
+      },
+      {
+        "type": "transport",
+        "id": "T01",
+        "selected": "CPXq7LZTU1_IttY61x2"
+      }
+    ]
+  },
+  {
+    "policy": "relay",
+    "state": "connected",
+    "servers": [
+      [
+        "turn:192.168.100.14:17824?transport=udp"
+      ]
+    ],
+    "stats": [
+      {
+        "type": "candidate-pair",
+        "id": "CPF2xKoCPa_OfDLPlEG",
+        "state": "succeeded",
+        "nominated": true,
+        "local": "IF2xKoCPa",
+        "remote": "IOfDLPlEG"
+      },
+      {
+        "type": "local-candidate",
+        "id": "IF2xKoCPa",
+        "candidateType": "prflx",
+        "address": "172.23.0.1",
+        "port": 43077,
+        "protocol": "udp"
+      },
+      {
+        "type": "local-candidate",
+        "id": "IIsGcrySa",
+        "candidateType": "relay",
+        "address": "192.168.100.14",
+        "port": 17915,
+        "protocol": "udp"
+      },
+      {
+        "type": "remote-candidate",
+        "id": "IOfDLPlEG",
+        "candidateType": "host",
+        "address": "192.168.100.14",
+        "port": 17822,
+        "protocol": "udp"
+      },
+      {
+        "type": "transport",
+        "id": "T01",
+        "selected": "CPF2xKoCPa_OfDLPlEG"
+      }
+    ]
+  }
+]

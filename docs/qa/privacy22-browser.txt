@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+(node:19292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\room-data.spec.ts:5:1 › room data request opens a private support case and preserves conversation (4.6s)
+
+
+  1) [chromium] › tests\e2e\room-data.spec.ts:5:1 › room data request opens a private support case and preserves conversation 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('main')
+    Expected substring: "Please provide a copy of this private QA conversation."
+    Error: strict mode violation: locator('main') resolved to 2 elements:
+        1) <main id="main" data-v-344ab675="" class="min-w-0 flex-1">…</main> aka locator('#main')
+        2) <main class="container-page py-10 lg:py-16 page-leave-active page-leave-to">…</main> aka locator('#main').getByRole('main')
+
+    Call log:
+      - Expect "toContainText" with timeout 5000ms
+      - waiting for locator('main')
+
+
+      23 |   await data.getByRole('link',{name:/Open my data request/}).click()
+      24 |   await expect(page).toHaveURL(/\/tickets\//)
+    > 25 |   await expect(page.locator('main')).toContainText('Please provide a copy of this private QA conversation.')
+         |                                      ^
+      26 | })
+      27 |
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\room-data.spec.ts:25:38
+
+    Error Context: ..\docs\qa\privacy22-browser\room-data-room-data-reques-e783d--and-preserves-conversation-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\room-data.spec.ts:5:1 › room data request opens a private support case and preserves conversation 

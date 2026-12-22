@@ -11,6 +11,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.services.media import PACKAGING_IMAGE_PATH
 from app.services.publications import Business
 
 
@@ -131,26 +132,26 @@ class ChangePasswordIn(APIModel):
 
 
 class ProfileUpdateIn(APIModel):
-    first_name: str | None = None
-    last_name: str | None = None
-    company: str | None = None
-    locale: str | None = None
-    preferred_currency: str | None = None
+    first_name: str | None = Field(default=None, max_length=120)
+    last_name: str | None = Field(default=None, max_length=120)
+    company: str | None = Field(default=None, max_length=180)
+    locale: Literal["fa", "en", "ar", "tr"] | None = None
+    preferred_currency: str | None = Field(default=None, max_length=8)
     birth_date: date | None = None
-    country: str | None = None
+    country: str | None = Field(default=None, max_length=2)
 
 
 class AddressIn(APIModel):
     label: str = Field(default="Home", min_length=1, max_length=80)
-    full_name: str
-    phone: str
-    country: str = "IR"
-    city: str
-    province: str | None = None
-    postal_code: str | None = None
-    line1: str
-    line2: str | None = None
-    delivery_instructions: str | None = None
+    full_name: str = Field(min_length=1, max_length=180)
+    phone: str = Field(min_length=1, max_length=32)
+    country: str = Field(default="IR", min_length=2, max_length=2)
+    city: str = Field(min_length=1, max_length=120)
+    province: str | None = Field(default=None, max_length=120)
+    postal_code: str | None = Field(default=None, max_length=32)
+    line1: str = Field(min_length=1, max_length=255)
+    line2: str | None = Field(default=None, max_length=255)
+    delivery_instructions: str | None = Field(default=None, max_length=2000)
     is_default: bool = False
 
 
@@ -248,11 +249,11 @@ class WholesaleRequestIn(APIModel):
     name: str = Field(min_length=1, max_length=180)
     company: str = Field(default="", max_length=180)
     email: EmailStr
-    phone: str
-    country: str
-    province: str = ""
-    city: str
-    address_line: str = ""
+    phone: str = Field(min_length=1, max_length=32)
+    country: str = Field(min_length=2, max_length=2)
+    province: str = Field(default="", max_length=120)
+    city: str = Field(min_length=1, max_length=120)
+    address_line: str = Field(default="", max_length=2000)
     buyer_type: str = Field(default="individual", max_length=64)
     product_slug: str = "damghan-baklava"
     packaging_code: str
@@ -260,10 +261,10 @@ class WholesaleRequestIn(APIModel):
     weight_g: int | None = Field(default=None, gt=0)
     weight_kg: Decimal | None = Field(default=None, gt=0, le=100000, decimal_places=3)
     quantity: int | None = Field(default=None, gt=0)
-    destination: str = ""
-    delivery_requirements: str | None = None
-    desired_delivery_date: str | None = None
-    notes: str | None = None
+    destination: str = Field(default="", max_length=255)
+    delivery_requirements: str | None = Field(default=None, max_length=4000)
+    desired_delivery_date: str | None = Field(default=None, max_length=32)
+    notes: str | None = Field(default=None, max_length=4000)
 
     @model_validator(mode="after")
     def resolve_measure(self) -> "WholesaleRequestIn":
@@ -275,14 +276,14 @@ class WholesaleRequestIn(APIModel):
 
 class ExportRequestIn(APIModel):
     business: Business | None = None
-    contact_name: str
-    company: str
+    contact_name: str = Field(min_length=1, max_length=180)
+    company: str = Field(max_length=180)
     email: EmailStr
-    phone: str
-    country: str
-    province: str = ""
-    city: str
-    address_line: str = ""
+    phone: str = Field(min_length=1, max_length=32)
+    country: str = Field(min_length=2, max_length=2)
+    province: str = Field(default="", max_length=120)
+    city: str = Field(min_length=1, max_length=120)
+    address_line: str = Field(default="", max_length=2000)
     product_slug: str = "damghan-baklava"
     packaging_code: str
     order_basis: Literal["weight", "quantity"] = "weight"
@@ -290,10 +291,10 @@ class ExportRequestIn(APIModel):
     weight_kg: Decimal | None = Field(default=None, gt=0, le=100000, decimal_places=3)
     quantity: int | None = Field(default=None, gt=0)
     currency: Literal["USD"] = "USD"
-    destination: str = ""
-    shipping_requirements: str | None = None
-    desired_delivery_date: str | None = None
-    additional_requirements: str | None = None
+    destination: str = Field(default="", max_length=255)
+    shipping_requirements: str | None = Field(default=None, max_length=4000)
+    desired_delivery_date: str | None = Field(default=None, max_length=32)
+    additional_requirements: str | None = Field(default=None, max_length=4000)
 
     @model_validator(mode="after")
     def resolve_measure(self) -> "ExportRequestIn":
@@ -400,14 +401,31 @@ class PriceCreateIn(APIModel):
 
 
 class PackageDetails(APIModel):
+    net_weight_g: int | None = Field(default=None, gt=0, le=100_000_000)
+    gross_weight_g: int | None = Field(default=None, gt=0, le=100_000_000)
     tare_g: int | None = Field(default=None, gt=0, le=100000)
     dimensions_cm: str = Field(default="", max_length=100)
     carton_cm: str = Field(default="", max_length=100)
     units_per_carton: int | None = Field(default=None, gt=0, le=100000)
     protection: str = Field(default="", max_length=500)
 
+    @field_validator("net_weight_g", "gross_weight_g", "tare_g", "units_per_carton", mode="before")
+    @classmethod
+    def empty_measurement(cls, value):
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def check_weights(self):
+        if self.net_weight_g is not None and self.gross_weight_g is not None:
+            if self.gross_weight_g < self.net_weight_g:
+                raise ValueError("Gross weight cannot be below net weight")
+            if self.tare_g is not None and self.gross_weight_g != self.net_weight_g + self.tare_g:
+                raise ValueError("Gross weight must include net and packaging weight")
+        return self
+
 
 class PackagingIn(APIModel):
+    image: str | None = Field(default=None, pattern=PACKAGING_IMAGE_PATH, max_length=250)
     details: PackageDetails | None = None
     code: str | None = None
     title_json: dict[str, str]

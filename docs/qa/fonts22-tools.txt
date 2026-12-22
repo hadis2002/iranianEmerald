@@ -1,0 +1,10 @@
+Collecting fonttools
+  Downloading fonttools-4.69.1-cp312-cp312-win_amd64.whl.metadata (150 kB)
+Collecting brotli
+  Downloading brotli-1.2.1-cp312-cp312-win_amd64.whl.metadata (6.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-win_amd64.whl (3.0 MB)
+   ---------------------------------------- 3.0/3.0 MB 2.6 MB/s  0:00:01
+Downloading brotli-1.2.1-cp312-cp312-win_amd64.whl (371 kB)
+Installing collected packages: brotli, fonttools
+
+Successfully installed brotli-1.2.1 fonttools-4.69.1

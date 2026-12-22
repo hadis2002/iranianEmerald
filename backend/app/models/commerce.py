@@ -58,3 +58,20 @@ class RefundRecord(Base):
     proof_key: Mapped[str] = mapped_column(String(64), unique=True)
     data_json: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GeneratedDocument(Base):
+    """Immutable rendered document; source access is rechecked on every download."""
+    __tablename__ = "generated_documents"
+    __table_args__ = (UniqueConstraint("kind", "source_id", "language", "revision", name="uq_generated_document"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    kind: Mapped[str] = mapped_column(String(24))
+    source_id: Mapped[str] = mapped_column(String(36), index=True)
+    language: Mapped[str] = mapped_column(String(2))
+    revision: Mapped[int] = mapped_column(Integer)
+    number: Mapped[str] = mapped_column(String(80))
+    template_version: Mapped[int] = mapped_column(Integer, default=1)
+    snapshot_json: Mapped[str] = mapped_column(Text)
+    digest: Mapped[str] = mapped_column(String(64))
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

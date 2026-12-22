@@ -1,6 +1,29 @@
+import { en as research } from "../research"
 import { en as ai } from "../ai"
+import { en as pdf } from "../documents"
+import { en as geo } from "../locations"
+import { en as repeat } from "../reorder"
+import { en as report } from "../reports"
+import { en as authDelivery } from "../auth-delivery"
+import { en as delivery } from "../delivery-rules"
+import { en as walletQr } from "../wallet-qr"
+import { en as voice } from "../voice"
+import { en as roomData } from "../room-data"
+import { en as media } from "../media"
 import { en as neg } from "../negotiation"
 export default {
+  research,
+  storeMoney:{toman:'toman'},
+  media,
+  roomData,
+  voice,
+  delivery,
+  walletQr,
+  pdf,
+  geo,
+  repeat,
+  report,
+  authDelivery,
   ai,
   neg,
   "packing": {

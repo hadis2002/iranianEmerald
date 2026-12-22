@@ -1,6 +1,8 @@
 import { test, expect, type Page, type Locator } from "@playwright/test"
 import { randomBytes } from "node:crypto"
 import { signInCustomer } from "./helpers/auth"
+import sharp from 'sharp'
+import jsQR from 'jsqr'
 
 // Requires a dedicated database, messaging disabled and TEST wallet settings.
 test.skip(process.env.SALES_SANDBOX !== "1", "Only run against a disposable sales sandbox")
@@ -125,6 +127,11 @@ for (const scenario of ["retail", "retail_foreign", "wholesale", "wholesale_fore
           await dialog.locator("[name=legal_review]").check()
           await submit(admin,dialog.getByRole("button",{name:"Submit",exact:true}),"/rate")
           await detail()
+          const qr=page.getByTestId('wallet-qr').getByRole('img')
+          await expect(qr).toBeVisible()
+          const rendered=await sharp(await qr.screenshot()).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+          const decoded=jsQR(new Uint8ClampedArray(rendered.data),rendered.info.width,rendered.info.height)
+          expect(decoded?.data).toBe('test-only-not-a-real-address')
           const txid = randomBytes(32).toString("hex")
           await page.locator("[name=txid]").fill(txid)
           await capture(page,"payment")
@@ -202,6 +209,7 @@ for (const scenario of ["retail", "retail_foreign", "wholesale", "wholesale_fore
       }
       await detail()
       await expect(page.locator(".order-detail-page")).toContainText(ref)
+      await expect(page.getByTestId('wallet-qr')).toHaveCount(0)
       await capture(page,"delivered")
       if (mode === "export") {
         await page.getByRole("link",{name:"Packing list"}).click()
@@ -214,7 +222,21 @@ for (const scenario of ["retail", "retail_foreign", "wholesale", "wholesale_fore
       await page.waitForURL(/\/invoices\/[^/]+$/)
       await expect(page.locator(".sheet article")).toContainText(paid.trade.invoice)
       await expect(page.locator(".sheet article")).not.toContainText("sha256")
+      const downloading=page.waitForEvent('download')
+      await page.getByRole('button',{name:'Download PDF',exact:true}).click()
+      const downloaded=await downloading
+      expect(downloaded.suggestedFilename()).toMatch(/-en\.pdf$/)
+      expect(await downloaded.path()).toBeTruthy()
       await page.pdf({path:info.outputPath(mode+"-invoice.pdf"),format:"A4"})
+      await detail()
+      await page.getByRole('button',{name:'Order again',exact:true}).click()
+      if(mode==='retail') {
+        await expect(page).toHaveURL(/\/cart$/)
+        await expect(page.locator('main')).toContainText('500')
+      } else {
+        await expect(page).toHaveURL(/\/request\?.*reorder=/)
+        await expect(page.getByPlaceholder('Email',{exact:true})).toHaveValue('customer@damghan.com')
+      }
     } finally { await admin.close() }
   })
 }

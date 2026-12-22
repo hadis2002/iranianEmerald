@@ -139,3 +139,26 @@ async def test_sales_flow(client, monkeypatch, channel, country, pack):
     refunded = await post(manage + "refunds", refund, admin)
     assert refunded["status"] == "refunded"
     await post(manage + "refunds", refund, admin, 409)
+    draft=await client.get('/api/v1/'+url+'reorder',headers=buyer)
+    assert draft.status_code==200,draft.text
+    assert draft.json()['items'][0]['weight_g']==line['weight_g']
+    assert draft.json()['items'][0]['quantity']==1
+    assert 'total' not in draft.json() and 'payments' not in draft.json()
+    assert (await client.get('/api/v1/'+url+'reorder',headers=admin)).status_code==404
+    report='/api/v1/admin/reports/orders.csv?q='+order['order_number']+'&language=fa'
+    assert (await client.get(report,headers=buyer)).status_code==403
+    csv=await client.get(report,headers=admin)
+    assert csv.status_code==200 and order['order_number'] in csv.text
+    assert identity['email'] not in csv.text
+    # Real PDF endpoints for every sale route, including immutable receipt archives.
+    for locale in ('fa','en','ar','tr'):
+        endpoint='/api/v1/invoices/'+refunded['trade']['invoice_id']+'/pdf?language='+locale
+        document=await client.get(endpoint,headers=buyer)
+        assert document.status_code==200 and document.content.startswith(b'%PDF-')
+        assert (await client.get(endpoint,headers=admin)).content==document.content
+        assert (await client.get(endpoint)).status_code==401
+    for kind in ['packing','payment_receipt','refund_receipt']+(['contract'] if sale.contract else []):
+        endpoint='/api/v1/'+url+'pdf/'+kind
+        document=await client.get(endpoint,headers=buyer)
+        assert document.status_code==200 and document.content.startswith(b'%PDF-'),document.text[:180]
+        assert (await client.get(endpoint,headers=buyer)).content==document.content

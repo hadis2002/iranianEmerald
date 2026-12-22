@@ -7,6 +7,7 @@ const { formatMoney } = useFormatMoney()
 const { formatDateTime } = useFormatDate()
 const doc = ref<any>()
 const failed = ref(false)
+const pdf=usePdfDownload()
 const { template: letterhead, loadTemplate } = useDocumentTemplate()
 onMounted(async () => {
   try {
@@ -19,8 +20,9 @@ onMounted(async () => {
 function printDocument() { window.print() }
 </script>
 <template>
-  <main class="sheet sales-paper">
-    <nav class="flex justify-between mb-8"><NuxtLinkLocale to="/orders">{{ t("nav.myOrders") }}</NuxtLinkLocale><button v-if="doc" class="btn btn-primary" @click="printDocument">{{ t("trade.print") }}</button></nav>
+  <section class="sheet sales-paper">
+    <nav class="flex flex-wrap items-center justify-between gap-3 mb-8"><NuxtLinkLocale to="/orders">{{ t("nav.myOrders") }}</NuxtLinkLocale><div v-if="doc" class="flex flex-wrap gap-2"><button class="btn btn-ghost" :disabled="pdf.busy.value" @click="pdf.download('/api/v1/invoices/'+doc.id+'/pdf',doc.number)">{{ t('pdf.download') }}</button><button class="btn btn-primary" @click="printDocument">{{ t("trade.print") }}</button></div></nav>
+    <p v-if="pdf.error.value" role="alert">{{ pdf.error.value }}</p>
     <p v-if="failed">{{ t("errors.notFound") }}</p>
     <article v-else-if="doc">
       <header class="flex flex-wrap items-center justify-between gap-4 pb-6">
@@ -58,7 +60,7 @@ function printDocument() { window.print() }
       <footer v-if="letterhead?.footer" dir="auto" class="whitespace-pre-wrap break-words mt-5 border-t pt-3">{{ letterhead.footer }}</footer>
     </article>
     <p v-else>{{ t("loading") }}</p>
-  </main>
+  </section>
 </template>
 <style scoped>
 .sheet{max-width:48rem;margin:auto;padding:clamp(1rem,5vw,3rem);overflow-wrap:anywhere;line-height:1.9}

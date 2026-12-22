@@ -329,6 +329,7 @@ async def admin_packaging(db: DbSession, admin: AdminUser):
             "id": p.id,
             "code": p.code,
             "title_i18n": loads(p.title_json, {}),
+            "image": p.image,
             "description_i18n": loads(p.description_json, {}),
             "material_i18n": loads(p.material_json, {}),
             "min_weight_g": p.min_weight_g,
@@ -351,6 +352,8 @@ async def update_packaging(pack_id: str, payload: PackagingIn, db: DbSession, ad
         raise NotFoundError("Packaging not found")
     if payload.details:
         pack.details_json = payload.details.model_dump_json()
+    if "image" in payload.model_fields_set:
+        pack.image = payload.image
     pack.title_json = dumps(payload.title_json)
     pack.description_json = dumps(payload.description_json)
     pack.material_json = dumps(payload.material_json)
@@ -376,6 +379,7 @@ async def create_packaging(payload: PackagingIn, db: DbSession, admin: AdminUser
     if existing:
         raise ConflictError("Packaging code already exists")
     pack = Packaging(
+        image=payload.image,
         details_json=payload.details.model_dump_json() if payload.details else None,
         code=code,
         title_json=dumps(payload.title_json),

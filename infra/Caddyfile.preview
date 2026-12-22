@@ -1,0 +1,37 @@
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+    default_sni {$PREVIEW_LAN_HOST}
+}
+
+https://{$PREVIEW_LAN_HOST}:13443 {
+    tls internal
+    handle_path /livekit/* {
+        reverse_proxy livekit:7880
+    }
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+    handle /ready {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy secure-web:3000
+    }
+}
+
+# Only the PUBLIC root certificate is downloadable. Never serve the CA directory
+# or its private key. Clients must explicitly trust this preview CA themselves.
+http://{$PREVIEW_LAN_HOST}:13440 {
+    handle /preview-ca.crt {
+        rewrite * /root.crt
+        root * /data/caddy/pki/authorities/local
+        header Content-Disposition "attachment; filename=IranianEmerald-Local-CA.crt"
+        header Cache-Control "no-store"
+        file_server
+    }
+    handle {
+        respond "Local certificate download only" 404
+    }
+}

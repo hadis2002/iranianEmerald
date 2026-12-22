@@ -11,6 +11,7 @@ const dir = computed(() => {
 })
 
 useHead({
+  link: computed(()=>[{rel:'preload',as:'font',type:'font/woff2',crossorigin:'anonymous' as const,href:'/fonts/'+(locale.value==='fa'?'font-9':locale.value==='ar'?'font-5':'font-1')+'.woff2'}]),
   htmlAttrs: {
     lang: locale,
     dir,

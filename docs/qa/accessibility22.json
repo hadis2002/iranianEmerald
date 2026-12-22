@@ -1,0 +1,198 @@
+[
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/product",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 15
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/shop",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/delivery-rules",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/account",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 9
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/orders",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 169
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/wholesale/request",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin/pricing",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin/packaging",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/product",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/shop",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/delivery-rules",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/account",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 9
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/orders",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 233
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/wholesale/request",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin/pricing",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin/packaging",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  }
+]

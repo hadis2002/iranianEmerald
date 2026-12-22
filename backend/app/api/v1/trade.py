@@ -212,11 +212,11 @@ async def packing_list(order_id: str, payload: PackingList, db: DbSession, admin
     ):
         raise BadRequestError("Check shipment weights and package details")
     data = {"order": order.order_number, **values, "net_g": net_g}
-    if trade.get("packing") == data:
+    if trade.get('packing') and {key:trade['packing'].get(key) for key in data} == data:
         return await serialize_order(order)
     if trade.get("packing"):
         trade.setdefault("previous_packing", []).append(trade["packing"])
-    trade["packing"] = data
+    trade["packing"] = {**data,'created':datetime.now(UTC).isoformat()}
     return await save_change(db, order, admin, "shipment.packing", trade)
 
 

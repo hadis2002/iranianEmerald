@@ -1,0 +1,14 @@
+# Opt-in local Wi-Fi preview. Does not expose DB, cache, Mailpit or AI ports.
+# PREVIEW_LAN_HOST belongs in ignored .env.preview.local; no router port forwarding.
+services:
+  api:
+    environment:
+      FRONTEND_URL: http://${PREVIEW_LAN_HOST:?Set the computer Wi-Fi IPv4}:13021
+      BACKEND_URL: http://${PREVIEW_LAN_HOST}:18021
+      CORS_ORIGINS: http://localhost:13021,http://127.0.0.1:13021,http://${PREVIEW_LAN_HOST}:13021
+    ports: ['${PREVIEW_LAN_HOST}:18021:8000']
+  web:
+    environment:
+      NUXT_PUBLIC_API_BASE: http://${PREVIEW_LAN_HOST}:18021
+      NUXT_PUBLIC_SITE_URL: http://${PREVIEW_LAN_HOST}:13021
+    ports: ['${PREVIEW_LAN_HOST}:13021:3000']

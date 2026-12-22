@@ -1,0 +1,18 @@
+ Container ieqa21-api-run-e2e98787cd40 Creating 
+ Container ieqa21-api-run-e2e98787cd40 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0008_commerce -> 0009_negotiation, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Running upgrade 0009_negotiation -> 0010_collaboration, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Running upgrade 0010_collaboration -> 0011_generated_documents, Add immutable multilingual PDF archives; no existing records are changed.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0011_generated_documents -> 0010_collaboration, Add immutable multilingual PDF archives; no existing records are changed.
+INFO  [alembic.runtime.migration] Running downgrade 0010_collaboration -> 0009_negotiation, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Running downgrade 0009_negotiation -> 0008_commerce, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0008_commerce -> 0009_negotiation, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Running upgrade 0009_negotiation -> 0010_collaboration, Add private collaboration tables; preserve data on rollback.
+INFO  [alembic.runtime.migration] Running upgrade 0010_collaboration -> 0011_generated_documents, Add immutable multilingual PDF archives; no existing records are changed.
+{"baseline": "0008_commerce", "head": "0011_generated_documents", "legacy_tables_preserved": 37, "tables": 45, "sentinel_preserved": true, "non_destructive_rollback_reupgrade": true}

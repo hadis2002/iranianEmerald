@@ -1,0 +1,190 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: checkpoint.spec.ts >> meeting language, presence and text reconnect recover missed private messages
+- Location: tests\e2e\checkpoint.spec.ts:40:1
+
+# Error details
+
+```
+Test timeout of 120000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=f2e3]:
+  - link "Skip to content" [ref=f2e4] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f2e5]:
+    - generic [ref=f2e6]:
+      - link "Negin Sabz Iran" [ref=f2e7] [cursor=pointer]:
+        - /url: /en
+      - navigation "Main" [ref=f2e9]:
+        - link "Baklava" [ref=f2e10] [cursor=pointer]:
+          - /url: /en/product
+        - link "Wholesale" [ref=f2e11] [cursor=pointer]:
+          - /url: /en/wholesale
+        - link "Export" [ref=f2e12] [cursor=pointer]:
+          - /url: /en/export
+        - link "Journal" [ref=f2e13] [cursor=pointer]:
+          - /url: /en/articles
+        - link "About" [ref=f2e14] [cursor=pointer]:
+          - /url: /en/about
+      - generic [ref=f2e15]:
+        - button "Appearance" [ref=f2e17] [cursor=pointer]
+        - link "Cart" [ref=f2e21] [cursor=pointer]:
+          - /url: /en/cart
+        - button "Notifications" [ref=f2e26] [cursor=pointer]:
+          - generic [ref=f2e29]: 9+
+        - button "L Leila Karimi" [ref=f2e31] [cursor=pointer]:
+          - generic [ref=f2e32]: L
+          - generic [ref=f2e33]: Leila Karimi
+  - main [ref=f2e36]:
+    - generic [ref=f2e37]:
+      - generic [ref=f2e38]:
+        - paragraph [ref=f2e39]: Negin Sabz Iran · WS-261222-657699
+        - heading "Your private trade room" [level=1] [ref=f2e40]
+        - paragraph [ref=f2e41]: Shape the details together. Every proposal keeps its own history.
+      - alert [ref=f2e42]:
+        - text: The atelier is temporarily unreachable.
+        - button "Refresh conversation" [ref=f2e43] [cursor=pointer]
+      - generic [ref=f2e44]:
+        - status [ref=f2e45]: ● Live updates connected
+        - link "My orders" [ref=f2e46] [cursor=pointer]:
+          - /url: /en/orders
+      - generic [ref=f2e47]:
+        - region [ref=f2e48]:
+          - generic [ref=f2e49]:
+            - generic [ref=f2e50]:
+              - heading "Private voice call" [level=2] [ref=f2e51]
+              - paragraph [ref=f2e52]: Audio is not recorded. Joining requests microphone access; you can leave at any time.
+            - status [ref=f2e53]: Not connected
+          - generic [ref=f2e54]:
+            - text: Microphone
+            - combobox "Microphone" [ref=f2e55]:
+              - option "Browser default microphone" [selected]
+          - button "Join voice call" [ref=f2e57] [cursor=pointer]
+          - group [ref=f2e58]:
+            - generic "Microphone and connection help" [ref=f2e59] [cursor=pointer]
+        - paragraph [ref=f2e60]:
+          - generic [ref=f2e61]: ● Buyer · Online recently
+          - generic [ref=f2e62]: ● Seller · Online recently
+        - region [ref=f2e63]:
+          - heading "Conversation" [level=2] [ref=f2e65]
+          - log [ref=f2e66]
+          - generic [ref=f2e67]:
+            - generic [ref=f2e68]:
+              - text: Write a message
+              - textbox "Write a message" [ref=f2e69]
+            - generic [ref=f2e70]:
+              - generic [ref=f2e71]:
+                - text: Original language
+                - combobox "Original language" [ref=f2e72]:
+                  - option "Automatic / original" [selected]
+                  - option "FA"
+                  - option "EN"
+                  - option "AR"
+                  - option "TR"
+              - button "Send message" [disabled] [ref=f2e73]
+            - group [ref=f2e74]:
+              - generic "Attach PDF or image · Suggest a meeting" [ref=f2e75] [cursor=pointer]
+        - region [ref=f2e76]:
+          - generic [ref=f2e77]:
+            - heading "Formal proposals" [level=2] [ref=f2e78]
+            - button "New proposal" [ref=f2e79] [cursor=pointer]
+          - paragraph [ref=f2e80]: Start with a proposal. A message alone never creates an agreement.
+      - region [ref=f2e81]:
+        - generic [ref=f2e82]:
+          - heading "Local language assistant" [level=2] [ref=f2e83]
+          - paragraph [ref=f2e84]: AI output is a draft. It never approves an agreement or replaces review by both parties.
+        - group [ref=f2e85]:
+          - generic "I consent to processing the selected text and audio on the store’s own servers." [ref=f2e86] [cursor=pointer]
+        - paragraph [ref=f2e87]:
+          - text: Buyer ☐ · Seller ☐
+          - generic [ref=f2e88]: Waiting for consent from both parties
+        - status
+      - generic [ref=f2e89]:
+        - heading "Your private room data" [level=2] [ref=f2e90]
+        - paragraph [ref=f2e91]: Live calls are not recorded. Voice notes are recorded only when you start the recorder and both parties consent. Selected text and audio are processed on the store’s servers. Original files, transcripts and edit versions remain in the private record; withdrawing consent stops new processing, without approving or changing a commercial agreement.
+        - paragraph [ref=f2e92]: The business operator must specify the applicable retention period. You can request a copy, correction or deletion review. Required contractual, payment or legal evidence may need to be retained; a request does not automatically erase records.
+        - group [ref=f2e93]:
+          - generic "Request a data review" [ref=f2e94] [cursor=pointer]
+          - option "Copy of my room data" [selected]
+          - option "Review a correction"
+          - option "Review deletion of my data"
+      - paragraph [ref=f2e96]: Only you and authorised store staff can access this room. Messages and proposals are retained with the trade record. Contact support for privacy and retention requests.
+  - contentinfo [ref=f2e97]:
+    - generic [ref=f2e99]:
+      - generic [ref=f2e100]:
+        - link "Negin Sabz Iran" [ref=f2e101] [cursor=pointer]:
+          - /url: /en
+        - paragraph [ref=f2e103]: A Taste of Authentic Iran
+        - paragraph [ref=f2e104]: Damghan baklava with pistachio and almond — for the table, gifting, and the world.
+      - navigation "Explore" [ref=f2e105]:
+        - paragraph [ref=f2e106]: Explore
+        - list [ref=f2e107]:
+          - listitem [ref=f2e108]:
+            - link "Home" [ref=f2e109] [cursor=pointer]:
+              - /url: /en
+          - listitem [ref=f2e110]:
+            - link "Sales terms and customer rights" [ref=f2e111] [cursor=pointer]:
+              - /url: /en/terms
+          - listitem [ref=f2e112]:
+            - link "About" [ref=f2e113] [cursor=pointer]:
+              - /url: /en/about
+          - listitem [ref=f2e114]:
+            - link "Journal" [ref=f2e115] [cursor=pointer]:
+              - /url: /en/articles
+          - listitem [ref=f2e116]:
+            - link "Contact" [ref=f2e117] [cursor=pointer]:
+              - /url: /en/contact
+          - listitem [ref=f2e118]:
+            - link "Support" [ref=f2e119] [cursor=pointer]:
+              - /url: /en/support
+      - navigation "Shop" [ref=f2e120]:
+        - paragraph [ref=f2e121]: Shop
+        - list [ref=f2e122]:
+          - listitem [ref=f2e123]:
+            - link "Baklava" [ref=f2e124] [cursor=pointer]:
+              - /url: /en/product
+          - listitem [ref=f2e125]:
+            - link "Cart" [ref=f2e126] [cursor=pointer]:
+              - /url: /en/cart
+          - listitem [ref=f2e127]:
+            - link "Track order" [ref=f2e128] [cursor=pointer]:
+              - /url: /en/track-order
+      - navigation "Services" [ref=f2e129]:
+        - paragraph [ref=f2e130]: Services
+        - list [ref=f2e131]:
+          - listitem [ref=f2e132]:
+            - link "Wholesale" [ref=f2e133] [cursor=pointer]:
+              - /url: /en/wholesale
+          - listitem [ref=f2e134]:
+            - link "Export" [ref=f2e135] [cursor=pointer]:
+              - /url: /en/export
+      - navigation "Your account" [ref=f2e136]:
+        - paragraph [ref=f2e137]: Your account
+        - list [ref=f2e138]:
+          - listitem [ref=f2e139]:
+            - link "My orders" [ref=f2e140] [cursor=pointer]:
+              - /url: /en/orders
+          - listitem [ref=f2e141]:
+            - link "Account" [ref=f2e142] [cursor=pointer]:
+              - /url: /en/account
+          - listitem [ref=f2e143]:
+            - link "Tickets" [ref=f2e144] [cursor=pointer]:
+              - /url: /en/tickets
+    - generic [ref=f2e146]:
+      - paragraph [ref=f2e147]:
+        - generic [ref=f2e148]: © 2026
+        - generic [ref=f2e149]: Negin Sabz Iran. All rights reserved.
+      - link "IP Geolocation by DB-IP" [ref=f2e150] [cursor=pointer]:
+        - /url: https://db-ip.com
+  - button "Quick access" [ref=f2e152] [cursor=pointer]
+```

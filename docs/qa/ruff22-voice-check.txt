@@ -1,0 +1,235 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:19:35
+   |
+17 |         async def token(email,password):
+18 |             row=await client.post('/auth/login',json={'email':email,'password':password})
+19 |             row.raise_for_status(); return {'Authorization':'Bearer '+row.json()['access_token']}
+   |                                   ^
+20 |         buyer=await token('customer@damghan.com','CustomerPass123!')
+21 |         seller=await token('admin@damghan.com','AdminPass123!')
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:27:32
+   |
+25 |         request.raise_for_status()
+26 |         room=await client.post('/negotiations/requests/wholesale/'+request.json()['id'],headers=buyer)
+27 |         room.raise_for_status(); base='/negotiations/'+room.json()['id']
+   |                                ^
+28 |         for revision,actor in enumerate((buyer,seller)):
+29 |             response=await client.post(base+'/consent',headers=actor,json={'revision':revision,'processing':True,'recording':True})
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:34:34
+   |
+32 |         queued=await client.post(base+'/audio',headers=buyer,data={'revision':2,'language':'auto'},
+33 |             files={'file':('synthetic.wav',Path('/evidence/voice21-synthetic.wav').read_bytes(),'audio/wav')})
+34 |         queued.raise_for_status(); job_id=queued.json()['id']
+   |                                  ^
+35 |         for _ in range(120):
+36 |             response=await client.get(base+'/collaboration',headers=buyer); response.raise_for_status()
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:36:75
+   |
+34 |         queued.raise_for_status(); job_id=queued.json()['id']
+35 |         for _ in range(120):
+36 |             response=await client.get(base+'/collaboration',headers=buyer); response.raise_for_status()
+   |                                                                           ^
+37 |             data=response.json(); job=next(j for j in data['jobs'] if j['id']==job_id)
+38 |             if job['status']=='failed': raise AssertionError(job['error_code'])
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:37:33
+   |
+35 |         for _ in range(120):
+36 |             response=await client.get(base+'/collaboration',headers=buyer); response.raise_for_status()
+37 |             data=response.json(); job=next(j for j in data['jobs'] if j['id']==job_id)
+   |                                 ^
+38 |             if job['status']=='failed': raise AssertionError(job['error_code'])
+39 |             if job['status']=='succeeded':
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_collaboration_qa.py:38:39
+   |
+36 |             response=await client.get(base+'/collaboration',headers=buyer); response.raise_for_status()
+37 |             data=response.json(); job=next(j for j in data['jobs'] if j['id']==job_id)
+38 |             if job['status']=='failed': raise AssertionError(job['error_code'])
+   |                                       ^
+39 |             if job['status']=='succeeded':
+40 |                 result=next(row for row in data['artifacts'] if row['id']==job['result_id'])
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:43:86
+   |
+41 |                 original=json.loads(result['content'])
+42 |                 assert original['language']=='en' and 'Istanbul' in original['content']
+43 |                 audio=await client.get(base+'/audio/'+job['audio_id'],headers=seller); audio.raise_for_status()
+   |                                                                                      ^
+44 |                 assert audio.content==Path('/evidence/voice21-synthetic.wav').read_bytes()
+45 |                 state=(await client.get(base,headers=buyer)).json()
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/check_collaboration_qa.py:48:42
+   |
+46 |                 edited=await client.post(base+'/artifacts',headers=buyer,json={'revision':state['revision'],
+47 |                     'source_id':result['id'],'content':original['content'].replace('backlava','baklava'),'language':'en'})
+48 |                 edited.raise_for_status(); assert edited.json()['version']==result['version']+1
+   |                                          ^
+49 |                 preserved=(await client.get(base+'/artifacts/'+result['id'],headers=buyer)).json()
+50 |                 assert preserved['content']==result['content']
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_collaboration_qa.py:59:24
+   |
+59 | if __name__=='__main__': asyncio.run(main())
+   |                        ^
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_migrations_qa.py:30:24
+   |
+28 |     if settings.app_env!='test' or engine.url.host!='db' or engine.url.database!='qa_migration22':
+29 |         raise RuntimeError('Only the new isolated migration rehearsal database is allowed')
+30 |     if await snapshot(): raise RuntimeError('Rehearsal database must be empty')
+   |                        ^
+31 |     with tarfile.open('/evidence/baseline22.tar') as archive:
+32 |         archive.extractall('/tmp/legacy',filter='data')
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_qa_worker.py:27:24
+   |
+27 | if __name__=='__main__': asyncio.run(main())
+   |                        ^
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts/check_text_model_qa.py:2:1
+   |
+ 1 |   """Exercise the real local model with synthetic, non-customer text only."""
+ 2 | / import asyncio
+ 3 | | import argparse
+ 4 | | import json
+ 5 | | import time
+ 6 | |
+ 7 | | import httpx
+ 8 | |
+ 9 | | from app.collaboration.worker import generate
+10 | | from app.config import settings
+   | |_______________________________^
+help: Organize imports
+  |
+1 | """Exercise the real local model with synthetic, non-customer text only."""
+2 + import argparse
+3 | import asyncio
+  - import argparse
+4 | import json
+  |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts/check_text_model_qa.py:39:16
+   |
+37 |             output=await generate(kind,source,language)
+38 |             result={'kind':kind,'language':language,'status':'schema_passed','output':output}
+39 |         except Exception as exc:
+   |                ^^^^^^^^^
+40 |             result={'kind':kind,'language':language,'status':'failed','error':type(exc).__name__,'reason':str(exc)[:160]}
+41 |             if candidate: result['rejected_synthetic_candidate']=candidate[:12000]
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_text_model_qa.py:41:25
+   |
+39 |         except Exception as exc:
+40 |             result={'kind':kind,'language':language,'status':'failed','error':type(exc).__name__,'reason':str(exc)[:160]}
+41 |             if candidate: result['rejected_synthetic_candidate']=candidate[:12000]
+   |                         ^
+42 |         result['seconds']=round(time.monotonic()-started,2)
+43 |         results.append(result)
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/check_text_model_qa.py:46:58
+   |
+44 |         print(json.dumps(result,ensure_ascii=False),flush=True)
+45 |     print(json.dumps({'schema_passed':sum(r['status']=='schema_passed' for r in results),'total':len(results),'model':settings.ollama_…
+46 |     if any(r['status']!='schema_passed' for r in results): raise SystemExit(1)
+   |                                                          ^
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> scripts/freeze_collaboration_migrations.py:2:1
+  |
+1 |   """Generate immutable schema declarations for the two new additive migrations, without DB access."""
+2 | / from pathlib import Path
+3 | |
+4 | | from sqlalchemy import UniqueConstraint
+5 | |
+6 | | from app.models import (CollaborationArtifact, CollaborationAudio, CollaborationConsent, CollaborationJob,
+7 | |                         NegotiationMessage, NegotiationOffer, NegotiationRoom)
+  | |______________________________________________________________________________^
+help: Organize imports
+   |
+5  |
+   - from app.models import (CollaborationArtifact, CollaborationAudio, CollaborationConsent, CollaborationJob,
+   -                         NegotiationMessage, NegotiationOffer, NegotiationRoom)
+6  + from app.models import (
+7  +     CollaborationArtifact,
+8  +     CollaborationAudio,
+9  +     CollaborationConsent,
+10 +     CollaborationJob,
+11 +     NegotiationMessage,
+12 +     NegotiationOffer,
+13 +     NegotiationRoom,
+14 + )
+15 |
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/provision_qa_worker.py:29:24
+   |
+29 | if __name__=='__main__': asyncio.run(main())
+   |                        ^
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests/unit/test_input_limits.py:1:1
+  |
+1 | / import pytest
+2 | | from pydantic import ValidationError
+3 | |
+4 | | from app.schemas.common import AddressIn, ExportRequestIn, ProfileUpdateIn, WholesaleRequestIn
+  | |______________________________________________________________________________________________^
+help: Organize imports
+   |
+3  |
+   - from app.schemas.common import AddressIn, ExportRequestIn, ProfileUpdateIn, WholesaleRequestIn
+4  + from app.schemas.common import (
+5  +     AddressIn,
+6  +     ExportRequestIn,
+7  +     ProfileUpdateIn,
+8  +     WholesaleRequestIn,
+9  + )
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests/unit/test_reports.py:1:1
+  |
+1 | / import pytest
+2 | | from app.api.v1.reports import cell
+  | |___________________________________^
+help: Organize imports
+  |
+1 | import pytest
+2 +
+3 | from app.api.v1.reports import cell
+  |
+
+Found 19 errors.
+[*] 4 fixable with `--fix`.

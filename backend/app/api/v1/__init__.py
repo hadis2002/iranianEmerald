@@ -6,17 +6,25 @@ from app.api.v1 import (
     auth,
     b2b,
     catalog,
+    collaboration,
     commerce,
     content,
+    document_pdf,
     misc,
     negotiation,
     orders,
     payments,
+    reorder,
+    reports,
+    research,
     trade,
 )
 
 api_router = APIRouter()
-from app.api.v1 import collaboration
+api_router.include_router(reports.router)
+api_router.include_router(research.router)
+api_router.include_router(reorder.router)
+api_router.include_router(document_pdf.router)
 api_router.include_router(collaboration.router)
 api_router.include_router(negotiation.router)
 api_router.include_router(negotiation.socket_router)

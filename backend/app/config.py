@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     ai_enabled: bool = False
     ai_runtime: Literal["ollama", "llama_cpp"] = "ollama"
     llama_cpp_url: str = "http://llama:8080"
+    ai_model_api_key: str = ""
     ollama_url: str = "http://ollama:11434"
     ollama_model: str = "qwen3:1.7b"
     whisper_model: str = "tiny"
@@ -75,6 +76,10 @@ class Settings(BaseSettings):
     telegram_enabled: bool = False
 
     email_enabled: bool = False
+    # Local preview only: explicitly opted-in recipients use the configured real
+    # provider; automated QA recipients stay in the isolated capture inbox.
+    email_preview_real_recipients: str = ""
+    sms_development_allowed_phones: str = ""
     email_provider: Literal["auto", "smtp", "resend", "mailpit", "elasticemail"] = "auto"
     elastic_email_api_key: str = ""
     elastic_email_sender_email: str = ""

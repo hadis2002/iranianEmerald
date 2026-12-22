@@ -33,9 +33,9 @@ onMounted(async () => {
       <article v-for="key in operations" :key="key" class="card p-5">
         <p>{{ t("workflow."+key) }}</p><strong class="font-display text-3xl">{{ metrics[key] ?? "—" }}</strong>
       </article>
-      <article v-for="(value,key) in metrics.stages" :key="key" class="card p-5">
+      <NuxtLinkLocale v-for="(value,key) in metrics.stages" :key="key" :to="{path:'/admin/orders',query:{status:String(key)}}" class="card p-5">
         <p>{{ t("status."+key) }}</p><strong class="font-display text-3xl">{{ value }}</strong>
-      </article>
+      </NuxtLinkLocale>
     </div>
   </div>
 </template>

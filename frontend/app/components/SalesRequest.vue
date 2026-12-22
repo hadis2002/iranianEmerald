@@ -81,8 +81,21 @@ onMounted(async () => {
         }
       } catch { error.value = t("errors.offline") }
     }
+    if(route.query.reorder) {
+      try {
+        const draft=await request<any>('/api/v1/orders/'+encodeURIComponent(String(route.query.reorder))+'/reorder')
+        if(draft.channel!==props.kind || !draft.review || draft.items.length!==1) throw new Error('Request route changed')
+        restoring=true
+        const line=draft.items[0]
+        Object.assign(form,{name:draft.customer.name || form.name,email:draft.customer.email || form.email,phone:draft.customer.phone || form.phone,
+          country:draft.country,province:draft.address.province || '',city:draft.address.city || '',address_line:draft.address.line1 || '',
+          packaging_code:line.packaging_code,weight_kg:line.weight_g/1000,quantity:line.quantity,order_basis:line.quantity>1?'quantity':'weight'})
+        business.value.company=draft.customer.company || business.value.company
+        await nextTick();restoring=false
+      } catch {error.value=t('repeat.failed')}
+    }
     try {
-      const saved = JSON.parse(sessionStorage.getItem(draftKey.value) || 'null')
+      const saved = route.query.reorder ? null : JSON.parse(sessionStorage.getItem(draftKey.value) || 'null')
       if (saved && saved.kind === props.kind && (!route.query.country || saved.form.country === route.query.country)) {
         restoring = true
         for (const key of Object.keys(form)) if (typeof saved.form?.[key] === typeof (form as any)[key]) (form as any)[key] = saved.form[key]
@@ -119,14 +132,13 @@ const maxKg = computed(() => (selectedPack.value?.max_weight_g || 30000) / 1000)
 function validateLocal() {
   fieldErrors.value = {}
   if (!form.country) fieldErrors.value.country = t("errors.countryRequired")
-  if (!form.province) fieldErrors.value.province = t("errors.provinceRequired")
+  if (form.country==='IR' && !form.province) fieldErrors.value.province = t("errors.provinceRequired")
   if (!form.city) fieldErrors.value.city = t("errors.cityRequired")
   if (!form.address_line.trim()) fieldErrors.value.address_line = t("errors.addressRequired")
-  if (form.order_basis === "weight") {
-    if (form.weight_kg < minKg.value || form.weight_kg > maxKg.value) {
+  if (form.weight_kg < minKg.value || form.weight_kg > maxKg.value) {
       fieldErrors.value.weight_kg = t("errors.weightRange", { field: t("product.weightKg"), min: minKg.value, max: maxKg.value })
-    }
-  } else if (!form.quantity || form.quantity < 1) {
+  }
+  if (form.order_basis==='quantity' && (!form.quantity || form.quantity < 1)) {
     fieldErrors.value.quantity = t("errors.quantityRequired")
   }
   return Object.keys(fieldErrors.value).length === 0
@@ -157,8 +169,8 @@ async function submit() {
       destination: [form.city, form.province, form.country].filter(Boolean).join(", "),
       notes: form.notes,
     }
-    if (form.order_basis === "weight") body.weight_kg = Number(form.weight_kg)
-    else body.quantity = Number(form.quantity)
+    body.weight_kg = Number(form.weight_kg)
+    if(form.order_basis==='quantity') body.quantity = Number(form.quantity)
     const path = props.kind === "export" ? "export" : "wholesale"
     if (props.kind === "export") {
       body.contact_name = body.name
@@ -236,18 +248,18 @@ async function submit() {
         <label class="flex items-center gap-2"><input v-model="form.order_basis" type="radio" value="weight" /> {{ t('b2b.byWeight') }}</label>
         <label class="flex items-center gap-2"><input v-model="form.order_basis" type="radio" value="quantity" /> {{ t('b2b.byQuantity') }}</label>
       </fieldset>
-      <label v-if="form.order_basis === 'weight'" class="text-sm">{{ t('product.weightKg') }}
+      <label class="text-sm">{{ t('product.baklavaPerPackage') }} · {{ t('product.weightKg') }}
         <input v-model.number="form.weight_kg" type="number" step="0.001" :min="minKg" :max="maxKg" required class="field mt-1" :class="{ 'field-invalid': fieldErrors.weight_kg }" />
         <span class="mt-1 block text-xs text-[var(--muted)]">{{ t('errors.weightRange', { field: t('product.weightKg'), min: minKg, max: maxKg }) }}</span>
       </label>
-      <label v-else class="text-sm">{{ t('product.quantityPackages') }}
+      <label v-if="form.order_basis==='quantity'" class="text-sm">{{ t('product.quantityPackages') }}
         <input v-model.number="form.quantity" type="number" :min="selectedPack?.min_qty" :max="selectedPack?.max_qty" required class="field mt-1" :class="{ 'field-invalid': fieldErrors.quantity }" />
       </label>
       <label class="text-sm sm:col-span-2">{{ t('wholesale.notes') }}
         <textarea v-model="form.notes" class="field mt-1" :placeholder="t('wholesale.notes')" />
       </label>
       </fieldset>
-      <section v-if="step===3" class="card p-5 space-y-3 sm:col-span-2"><h2 class="font-display text-2xl">{{ t('neg.review') }}</h2><p>{{ form.name }} · {{ form.email }} · {{ form.phone }}</p><p>{{ business.company }}</p><p>{{ form.country }} / {{ form.province }} / {{ form.city }} · {{ form.address_line }}</p><p>{{ selectedPack?.title }} · {{ form.order_basis==='weight' ? form.weight_kg+' '+t('product.kg') : form.quantity+' '+t('product.quantityPackages') }}</p><p class="whitespace-pre-wrap">{{ form.notes }}</p></section>
+      <section v-if="step===3" class="card p-5 space-y-3 sm:col-span-2"><h2 class="font-display text-2xl">{{ t('neg.review') }}</h2><p>{{ form.name }} · {{ form.email }} · {{ form.phone }}</p><p>{{ business.company }}</p><p>{{ form.country }} / {{ form.province }} / {{ form.city }} · {{ form.address_line }}</p><p>{{ selectedPack?.title }} · {{ form.order_basis==='weight' ? form.weight_kg+' '+t('product.kg') : form.quantity+' '+t('product.quantityPackages')+' × '+form.weight_kg+' '+t('product.kg') }}</p><p class="whitespace-pre-wrap">{{ form.notes }}</p></section>
       <p v-if="error" class="sm:col-span-2 text-sm text-rose-700">{{ error }}</p>
       <div class="sm:col-span-2 flex flex-wrap gap-3">
         <button v-if="step>0" type="button" class="btn btn-ghost" :disabled="loading" @click="step--">{{ t('neg.back') }}</button>

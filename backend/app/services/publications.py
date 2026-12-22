@@ -11,6 +11,7 @@ from sqlalchemy import select
 from app.config import settings
 from app.exceptions import BadRequestError, ConflictError
 from app.models import Publication
+from app.services.media import ReviewedMedia
 from app.utils.helpers import loads
 
 LOCALES = {"en", "fa", "tr", "ar"}
@@ -70,6 +71,7 @@ def blank_templates():
 
 
 class Content(Strict):
+    media: list[ReviewedMedia] = Field(default_factory=list, max_length=12)
     templates: dict[str, Templates] = Field(default_factory=blank_templates)
     terms: dict[str, dict[str, str]]
     labels: dict[str, Label]
@@ -115,6 +117,7 @@ async def publication(db, version=None):
         row = await db.get(Publication, version)
     if row:
         content = loads(row.data_json, {})
+        content.setdefault("media", [])
         if "templates" not in content:
             content["templates"] = {key: value.model_dump() for key, value in blank_templates().items()}
         return {"version": row.version, "content": content, "published_at": row.created_at}

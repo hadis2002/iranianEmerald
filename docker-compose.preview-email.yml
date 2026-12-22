@@ -1,0 +1,24 @@
+# Explicit local preview opt-in. Credentials remain in the existing ignored .env.
+# Automated QA recipients are captured locally; only opted-in recipients go out.
+# docker compose --env-file .env --env-file .env.preview.local -f docker-compose.qa.yml -f docker-compose.preview-email.yml up -d --no-deps api web
+services:
+  api:
+    environment:
+      EMAIL_ENABLED: 'true'
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-smtp}
+      EMAIL_PREVIEW_REAL_RECIPIENTS: ${EMAIL_PREVIEW_REAL_RECIPIENTS:?Set opted-in preview recipients in .env.preview.local}
+      SMTP_HOST: ${SMTP_HOST:?Existing SMTP host is required}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?Existing SMTP user is required}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Existing SMTP password is required}
+      SMTP_FROM: ${SMTP_FROM:?Existing sender is required}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      SMTP_ALLOW_FROM_ALIAS: ${SMTP_ALLOW_FROM_ALIAS:-false}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ELASTIC_EMAIL_API_KEY: ${ELASTIC_EMAIL_API_KEY:-}
+      ELASTIC_EMAIL_SENDER_EMAIL: ${ELASTIC_EMAIL_SENDER_EMAIL:-}
+      ELASTIC_EMAIL_SENDER_NAME: ${ELASTIC_EMAIL_SENDER_NAME:-}
+  web:
+    environment:
+      NUXT_PUBLIC_QA_MODE: 'false'

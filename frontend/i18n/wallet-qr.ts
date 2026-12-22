@@ -1,0 +1,4 @@
+export const fa={title:'QR نشانی دریافت',hint:'این QR فقط نشانی را دارد. شبکه، دارایی و مبلغ را با همین دستور پرداخت تطبیق دهید؛ اسکن به‌معنی پرداخت یا تأیید تراکنش نیست.',unavailable:'QR آماده نشد؛ نشانی را با دکمه کپی بردارید.'}
+export const en={title:'Receiving address QR',hint:'This QR contains only the address. Match the network, asset and amount to these payment instructions; scanning does not pay or confirm a transaction.',unavailable:'QR unavailable; use the copy address button.'}
+export const ar={title:'رمز QR لعنوان الاستلام',hint:'يتضمن الرمز العنوان فقط. طابق الشبكة والأصل والمبلغ مع تعليمات الدفع هذه؛ المسح لا يدفع ولا يؤكد معاملة.',unavailable:'الرمز غير متاح؛ استخدم زر نسخ العنوان.'}
+export const tr={title:'Alıcı adresi QR kodu',hint:'Bu QR yalnızca adresi içerir. Ağı, varlığı ve tutarı bu ödeme talimatlarıyla karşılaştırın; tarama ödeme yapmaz veya işlemi onaylamaz.',unavailable:'QR kullanılamıyor; adres kopyalama düğmesini kullanın.'}

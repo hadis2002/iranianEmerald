@@ -1,0 +1,31 @@
+
+Running 20 tests using 2 workers
+
+(node:13972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa light: responsive, locale, theme and hydration (11.8s)
+  ok  3 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface fa dark: responsive, locale, theme and hydration (6.4s)
+  ok  2 [chromium] › tests\e2e\sales.spec.ts:18:3 › retail through manual settlement and delivery (23.5s)
+  ok  4 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en light: responsive, locale, theme and hydration (7.5s)
+  ok  6 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface en dark: responsive, locale, theme and hydration (8.4s)
+  ok  7 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar light: responsive, locale, theme and hydration (5.7s)
+  ok  8 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface ar dark: responsive, locale, theme and hydration (6.2s)
+  ok  9 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr light: responsive, locale, theme and hydration (7.3s)
+  ok  5 [chromium] › tests\e2e\sales.spec.ts:18:3 › retail_foreign through manual settlement and delivery (30.1s)
+  ok 10 [chromium] › tests\e2e\matrix.spec.ts:5:3 › public interface tr dark: responsive, locale, theme and hydration (8.7s)
+(node:7376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale through manual settlement and delivery (25.3s)
+  ok 12 [chromium] › tests\e2e\negotiation.spec.ts:8:1 › private two-party room: live text, counterproposal, approvals and proforma (21.9s)
+  ok 14 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in fa (1.7s)
+  ok 15 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in en (1.8s)
+  ok 16 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in ar (1.4s)
+  ok 17 [chromium] › tests\e2e\negotiation.spec.ts:56:3 › smart entry routes personal, business and export in tr (1.2s)
+  ok 18 [chromium] › tests\e2e\negotiation.spec.ts:75:3 › self-hosted voice › two browsers exchange real audio RTP through the QA SFU (9.4s)
+  ok 13 [chromium] › tests\e2e\sales.spec.ts:18:3 › wholesale_foreign through manual settlement and delivery (33.5s)
+  ok 19 [chromium] › tests\e2e\sales.spec.ts:18:3 › export through manual settlement and delivery (24.6s)
+  ok 20 [chromium] › tests\e2e\sales.spec.ts:18:3 › cancel confirmed retail sale and refund in full (11.5s)
+
+  20 passed (2.5m)

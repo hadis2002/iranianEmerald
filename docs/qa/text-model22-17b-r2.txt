@@ -1,0 +1,7 @@
+ Container ieqa21-ai-worker-run-fe82394e6e43 Creating 
+ Container ieqa21-ai-worker-run-fe82394e6e43 Created 
+{"kind": "translation", "language": "fa", "status": "failed", "error": "ValueError", "reason": "unit_currency_or_delivery_rule_mismatch", "rejected_synthetic_candidate": "{\"content\": \"پروپوزه: 5 کیلوگرم باکلوا در دامغان برای 25 دولا از فو بار استان اسطنبول. نه احترام گذار شده است.\", \"language\": \"fa\", \"uncertain\": true, \"terms\": []}", "seconds": 75.86}
+{"kind": "translation", "language": "ar", "status": "failed", "error": "ValueError", "reason": "unit_currency_or_delivery_rule_mismatch", "rejected_synthetic_candidate": "{\"content\": \"تُقترح: 5 كيلوغرامات باكلاوا دامغان بـ25 دولارًا أميركيًا. FOB إسطنبول. لم يتفق.\",\"language\":\"ar\",\"uncertain\":true,\"terms\":[]}", "seconds": 18.37}
+{"kind": "draft", "language": "en", "status": "failed", "error": "ValueError", "reason": "numeric_mismatch", "rejected_synthetic_candidate": "{\n  \"content\": \"This is a draft reviewable agreement. It is not accepted by both parties. The proposed transaction is 5 kg Damghan baklava for 25 USD, shipped by FOB Istanbul. The terms are as follows: Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.\",\n  \"language\": \"en\",\n  \"uncertain\": true,\n  \"terms\": []\n}", "seconds": 26.64}
+{"schema_passed": 0, "total": 3, "model": "qwen3:1.7b", "human_language_review_required": true}
+

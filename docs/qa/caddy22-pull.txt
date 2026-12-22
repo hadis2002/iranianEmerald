@@ -1,0 +1,20 @@
+2-alpine: Pulling from docker/library/caddy
+4f4fb700ef54: Pulling fs layer
+c4d6974dbf71: Pulling fs layer
+881fc932939e: Pulling fs layer
+e3a802d3a0a9: Pulling fs layer
+5000c332a1cc: Pulling fs layer
+4f4fb700ef54: Already exists
+881fc932939e: Already exists
+4f4fb700ef54: Pull complete
+c4d6974dbf71: Download complete
+e3a802d3a0a9: Download complete
+5000c332a1cc: Download complete
+ed4aeb1ef3c3: Download complete
+c4d6974dbf71: Pull complete
+e3a802d3a0a9: Pull complete
+f4183d0ed1bf: Download complete
+5000c332a1cc: Pull complete
+Digest: sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+Status: Downloaded newer image for public.ecr.aws/docker/library/caddy:2-alpine
+public.ecr.aws/docker/library/caddy:2-alpine

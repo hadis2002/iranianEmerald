@@ -1,0 +1,293 @@
+[
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/product",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 15
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/shop",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "public",
+    "mode": "light",
+    "path": "/en/delivery-rules",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/account",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 9
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/orders",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(46) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(56) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(60) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(67) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(82) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "html": "<div data-v-d6eb31bd=\"\" class=\"order-card__attention\">Action needed</div>",
+            "target": [
+              ".order-card--action.order-card:nth-child(108) > .order-card__attention"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #2c241e, background color: #846234, font size: 8.0pt (10.72px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 168
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "light",
+    "path": "/en/wholesale/request",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin/pricing",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "light",
+    "path": "/en/admin/packaging",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/product",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ]
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/shop",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "public",
+    "mode": "dark",
+    "path": "/en/delivery-rules",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/account",
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": [
+          {
+            "html": "<button data-v-81ac7ce7=\"\" class=\"notification-trigger\" data-testid=\"notif-bell\" aria-label=\"Notifications\" aria-expanded=\"false\">",
+            "target": [
+              ".notification-trigger"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 9
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/orders",
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": [
+          {
+            "html": "<button data-v-81ac7ce7=\"\" class=\"notification-trigger\" data-testid=\"notif-bell\" aria-label=\"Notifications\" aria-expanded=\"false\">",
+            "target": [
+              ".notification-trigger"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 232
+      }
+    ]
+  },
+  {
+    "role": "customer",
+    "mode": "dark",
+    "path": "/en/wholesale/request",
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": [
+          {
+            "html": "<button data-v-81ac7ce7=\"\" class=\"notification-trigger\" data-testid=\"notif-bell\" aria-label=\"Notifications\" aria-expanded=\"false\">",
+            "target": [
+              ".notification-trigger"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin/pricing",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "mode": "dark",
+    "path": "/en/admin/packaging",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ]
+  }
+]

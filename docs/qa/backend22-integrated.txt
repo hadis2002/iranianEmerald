@@ -1,0 +1,1933 @@
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+...........FFFFF....................FFFFFFFFFFFFFFFFFFFFFFFFFFFF.....    [100%]
+=================================== FAILURES ===================================
+_____________________ test_sales_flow[retail-IR-economic] ______________________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_sales.py:145: in test_sales_flow
+    document=await client.get(endpoint,headers=buyer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:102: in invoice_pdf
+    return await download(db, payload, invoice.id, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:38: in download
+    data = await asyncio.to_thread(render, payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+______________________ test_sales_flow[retail-TR-export] _______________________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_sales.py:145: in test_sales_flow
+    document=await client.get(endpoint,headers=buyer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:102: in invoice_pdf
+    return await download(db, payload, invoice.id, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:38: in download
+    data = await asyncio.to_thread(render, payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+______________________ test_sales_flow[wholesale-IR-bulk] ______________________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_sales.py:145: in test_sales_flow
+    document=await client.get(endpoint,headers=buyer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:102: in invoice_pdf
+    return await download(db, payload, invoice.id, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:38: in download
+    data = await asyncio.to_thread(render, payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________________ test_sales_flow[wholesale-AE-export] _____________________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_sales.py:145: in test_sales_flow
+    document=await client.get(endpoint,headers=buyer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:102: in invoice_pdf
+    return await download(db, payload, invoice.id, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:38: in download
+    data = await asyncio.to_thread(render, payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+______________________ test_sales_flow[export-IT-export] _______________________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_sales.py:145: in test_sales_flow
+    document=await client.get(endpoint,headers=buyer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/usr/local/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:95: in rate_and_errors
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+/usr/local/lib/python3.12/site-packages/fastapi/routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:102: in invoice_pdf
+    return await download(db, payload, invoice.id, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/document_pdf.py:38: in download
+    data = await asyncio.to_thread(render, payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[proforma-fa] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[proforma-en] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[proforma-ar] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[proforma-tr] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[invoice-fa] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[invoice-en] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[invoice-ar] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[invoice-tr] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+___________ test_pdf_templates_embedded_fonts_and_a4[commercial-fa] ____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+___________ test_pdf_templates_embedded_fonts_and_a4[commercial-en] ____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+___________ test_pdf_templates_embedded_fonts_and_a4[commercial-ar] ____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+___________ test_pdf_templates_embedded_fonts_and_a4[commercial-tr] ____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[contract-fa] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[contract-en] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[contract-ar] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+____________ test_pdf_templates_embedded_fonts_and_a4[contract-tr] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[packing-fa] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[packing-en] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[packing-ar] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_____________ test_pdf_templates_embedded_fonts_and_a4[packing-tr] _____________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[payment_receipt-fa] _________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[payment_receipt-en] _________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[payment_receipt-ar] _________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[payment_receipt-tr] _________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[refund_receipt-fa] __________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[refund_receipt-en] __________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[refund_receipt-ar] __________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+_________ test_pdf_templates_embedded_fonts_and_a4[refund_receipt-tr] __________
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: unsupported operand type(s) for +: 'dict' and 'str'
+
+During handling of the above exception, another exception occurred:
+tests/unit/test_pdf.py:46: in test_pdf_templates_embedded_fonts_and_a4
+    data = render(payload, language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/pdf_renderer.py:454: in render
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1080: in build
+    self.clean_hanging()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:592: in clean_hanging
+    self.handle_flowable(self._hanging)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:926: in handle_flowable
+    f.apply(self)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:172: in apply
+    annotateException("\nhandle_%s args=%s"%(action,ascii(args)))
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:1214: in annotateException
+    rl_reraise(t,t(sep.join((_ for _ in (msg,str(v),postMsg) if _))),b)
+/usr/local/lib/python3.12/site-packages/reportlab/lib/utils.py:138: in rl_reraise
+    raise v.with_traceback(b)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:165: in apply
+    getattr(doc,arn)(*args)
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:1298: in handle_pageBegin
+    self._handle_pageBegin()
+/usr/local/lib/python3.12/site-packages/reportlab/platypus/doctemplate.py:621: in handle_pageBegin
+    self.pageTemplate.onPage(self.canv,self)
+app/services/pdf_renderer.py:296: in page
+    canvas.setTitle(title + " | " + payload["number"])
+                    ^^^^^^^^^^^^^
+E   TypeError: 
+E   handle_pageBegin args=() unsupported operand type(s) for +: 'dict' and 'str'
+=========================== short test summary info ============================
+FAILED tests/integration/test_sales.py::test_sales_flow[retail-IR-economic]
+FAILED tests/integration/test_sales.py::test_sales_flow[retail-TR-export] - T...
+FAILED tests/integration/test_sales.py::test_sales_flow[wholesale-IR-bulk] - ...
+FAILED tests/integration/test_sales.py::test_sales_flow[wholesale-AE-export]
+FAILED tests/integration/test_sales.py::test_sales_flow[export-IT-export] - T...
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[proforma-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[proforma-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[proforma-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[proforma-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[invoice-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[invoice-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[invoice-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[invoice-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[commercial-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[commercial-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[commercial-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[commercial-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[contract-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[contract-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[contract-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[contract-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[packing-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[packing-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[packing-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[packing-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[payment_receipt-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[payment_receipt-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[payment_receipt-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[payment_receipt-tr]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[refund_receipt-fa]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[refund_receipt-en]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[refund_receipt-ar]
+FAILED tests/unit/test_pdf.py::test_pdf_templates_embedded_fonts_and_a4[refund_receipt-tr]
+33 failed, 180 passed in 101.47s (0:01:41)

@@ -47,7 +47,12 @@ async def provision(email: str) -> tuple[User, bool, bool]:
                         entity_type="user",
                         entity_id=user.id,
                         before_json=dumps({"role": before}),
-                        after_json=dumps({"role": UserRole.ADMIN.value, "source": "management_command"}),
+                        after_json=dumps(
+                            {
+                                "role": UserRole.ADMIN.value,
+                                "source": "management_command",
+                            }
+                        ),
                     )
                 )
         if created:
@@ -57,7 +62,9 @@ async def provision(email: str) -> tuple[User, bool, bool]:
                     action="user.admin.provisioned",
                     entity_type="user",
                     entity_id=user.id,
-                    after_json=dumps({"role": UserRole.ADMIN.value, "source": "management_command"}),
+                    after_json=dumps(
+                        {"role": UserRole.ADMIN.value, "source": "management_command"}
+                    ),
                 )
             )
         await db.commit()

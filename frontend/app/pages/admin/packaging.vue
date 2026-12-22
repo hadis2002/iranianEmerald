@@ -5,6 +5,7 @@ const loc = useLocLabel()
 const { rows, loading, q, load, run, request, dialogOpen } = useAdminPage<any>()
 const form = reactive({
   code: "",
+  image: "",
   title_json: emptyI18n(),
   min_weight_g: 250,
   max_weight_g: 2000,
@@ -19,6 +20,7 @@ onMounted(() => load("/api/v1/admin/packaging"))
 function openCreate() {
   Object.assign(form, {
     code: "",
+    image: "",
     title_json: emptyI18n(),
     min_weight_g: 250,
     max_weight_g: 2000,
@@ -35,7 +37,7 @@ async function create() {
   await run(async () => {
     await request("/api/v1/admin/packaging", {
       method: "POST",
-      body: { ...form, extra_price: form.extra_price },
+      body: { ...form, image:form.image||null, extra_price: form.extra_price },
     })
     dialogOpen.value = false
     await load("/api/v1/admin/packaging")
@@ -48,6 +50,7 @@ async function save(row: any) {
       method: "PATCH",
       body: {
         title_json: row.title_i18n,
+        image:row.image||null,
         description_json: row.description_i18n || {},
         material_json: row.material_i18n || {},
         min_weight_g: row.min_weight_g,
@@ -74,6 +77,8 @@ async function save(row: any) {
         <label v-for="key in ['retail','retail_foreign','wholesale','wholesale_foreign','export']" :key="key"><input type="checkbox" v-model="row.allowed_channels" :value="key" /> {{ t('trade.' + key) }}</label>
       </div>
       <AdminLocaleFields v-model="row.title_i18n" class="md:col-span-4" />
+      <label class="md:col-span-4">{{t('media.path')}}<input v-model="row.image" class="field" maxlength="250" dir="ltr" /></label>
+      <label v-for="key in ['net_weight_g','gross_weight_g']" :key="key">{{t(key==='net_weight_g'?'media.netWeight':'media.grossWeight')}}<input v-model="row.details[key]" class="field" type="number" min="1" /></label>
       <input v-model.number="row.min_weight_g" class="field" :placeholder="t('admin.minWeight')" />
       <input v-model.number="row.max_weight_g" class="field" :placeholder="t('admin.maxWeight')" />
       <label v-for="key in ['tare_g','dimensions_cm','carton_cm','units_per_carton','protection']" :key="key">
@@ -89,6 +94,7 @@ async function save(row: any) {
       <form class="space-y-3" @submit.prevent="create">
         <input v-model="form.code" required class="field" :placeholder="t('admin.code')" />
         <AdminLocaleFields v-model="form.title_json" required />
+        <label>{{t('media.path')}}<input v-model="form.image" class="field" maxlength="250" dir="ltr" /></label>
         <label v-for="key in markets" :key="key"><input type="checkbox" v-model="form.allowed_channels" :value="key" /> {{ t('trade.'+key) }}</label>
         <input v-model="form.extra_price" class="field" :placeholder="t('admin.extraPrice')" />
         <input v-model.number="form.min_weight_g" class="field" :placeholder="t('admin.minWeight')" />

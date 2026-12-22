@@ -28,7 +28,7 @@ async function create() {
     <h1 class="font-display text-4xl">{{ t('admin.pricing') }}</h1>
 
     <form class="card mt-6 grid gap-3 p-5 md:grid-cols-2" @submit.prevent="create">
-      <select v-model="market" class="field">
+      <select v-model="market" class="field" :aria-label="t('research.subject')">
         <option v-for="key in ['retail','retail_foreign','wholesale','wholesale_foreign','export']" :key="key" :value="key">{{ t('trade.' + key) }}</option>
       </select>
       <input v-model="amount" required class="field" :placeholder="t('admin.newPrice')" />
@@ -43,5 +43,6 @@ async function create() {
         {{ t("orders.kind." + p.channel) }} · {{ p.amount }} {{ p.currency }} · {{ t(`status.${p.status}`) }} · {{ p.effective_from }}
       </li>
     </ul>
+    <ResearchProposals />
   </div>
 </template>

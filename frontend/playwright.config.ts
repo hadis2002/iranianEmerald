@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    launchOptions: {args: process.env.PLAYWRIGHT_LOCAL_CERT_PIN ? ['--ignore-certificate-errors-spki-list='+process.env.PLAYWRIGHT_LOCAL_CERT_PIN] : []},
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
   webServer: process.env.PLAYWRIGHT_BASE_URL

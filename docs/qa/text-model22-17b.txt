@@ -1,0 +1,11 @@
+ Container ieqa21-ai-worker-run-5be4f66349a5 Creating 
+ Container ieqa21-ai-worker-run-5be4f66349a5 Created 
+{"kind": "translation", "language": "fa", "status": "failed", "error": "ValueError", "reason": "unit_currency_or_delivery_rule_mismatch", "seconds": 27.35}
+{"kind": "translation", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": []}, "seconds": 15.38}
+{"kind": "translation", "language": "ar", "status": "failed", "error": "ValueError", "reason": "unit_currency_or_delivery_rule_mismatch", "seconds": 19.38}
+{"kind": "translation", "language": "tr", "status": "schema_passed", "output": {"content": "Proposit: 5 kg Damghan baklava 25 USD FOB İstanbul. Onaylanmamış.", "language": "tr", "uncertain": true, "terms": []}, "seconds": 18.46}
+{"kind": "summary", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": []}, "seconds": 17.31}
+{"kind": "extraction", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": [{"name": "Quantity", "value": "5 kg Damghan baklava", "state": "needs_review"}, {"name": "Price", "value": "25 USD", "state": "needs_review"}, {"name": "Shipping Term", "value": "FOB Istanbul", "state": "needs_review"}]}, "seconds": 43.03}
+{"kind": "draft", "language": "en", "status": "failed", "error": "ValueError", "reason": "numeric_mismatch", "seconds": 32.52}
+{"schema_passed": 4, "total": 7, "model": "qwen3:1.7b", "human_language_review_required": true}
+

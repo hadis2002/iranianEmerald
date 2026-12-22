@@ -24,7 +24,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown))
   <div v-if="!mounted || authStatus === 'booting'" class="account-trigger account-trigger--loading" aria-hidden="true" />
 
   <div v-else-if="!isLoggedIn" :class="variant === 'drawer' ? 'guest-actions guest-actions--drawer' : 'guest-actions'">
-    <NuxtLinkLocale to="/login" class="header-login" data-testid="nav-login">
+    <NuxtLinkLocale to="/login" class="header-login" data-testid="nav-login" :aria-label="t('nav.login')">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 10.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM4.5 16.25c.65-2.65 2.85-4 5.5-4s4.85 1.35 5.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
       <span>{{ t("nav.login") }}</span>
     </NuxtLinkLocale>

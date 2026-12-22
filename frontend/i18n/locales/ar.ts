@@ -1,6 +1,29 @@
+import { ar as research } from "../research"
 import { ar as ai } from "../ai"
+import { ar as pdf } from "../documents"
+import { ar as geo } from "../locations"
+import { ar as repeat } from "../reorder"
+import { ar as report } from "../reports"
+import { ar as authDelivery } from "../auth-delivery"
+import { ar as delivery } from "../delivery-rules"
+import { ar as walletQr } from "../wallet-qr"
+import { ar as voice } from "../voice"
+import { ar as roomData } from "../room-data"
+import { ar as media } from "../media"
 import { ar as neg } from "../negotiation"
 export default {
+  research,
+  storeMoney:{toman:'تومان'},
+  media,
+  roomData,
+  voice,
+  delivery,
+  walletQr,
+  pdf,
+  geo,
+  repeat,
+  report,
+  authDelivery,
   ai,
   neg,
   "purchaseGuide": {

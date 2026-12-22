@@ -123,6 +123,7 @@ async function copyTracking() {
         <div class="order-detail-grid">
           <div class="order-detail-main">
             <SettlementPanel :key="order.id" :order="order" @update="order = $event" />
+            <ReorderAction :order-id="order.id" class="card p-5" />
             <section class="detail-panel card">
               <div class="detail-panel__head"><div><p class="section-kicker">{{ order.items.length }} {{ c.package }}</p><h2>{{ c.items }}</h2></div></div>
               <article v-for="item in order.items" :key="item.id" class="order-line">

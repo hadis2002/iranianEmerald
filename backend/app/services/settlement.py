@@ -52,6 +52,7 @@ async def payable(db, order: Order, provider: str) -> dict:
 def issue_invoice(db, order: Order, tx: PaymentTransaction, trade: dict):
     lines = [{"weight_g": i.weight_g, "quantity": i.quantity, "unit_price": str(i.unit_price_per_kg),
               "packaging_code": loads(i.product_snapshot_json, {}).get("packaging_code"),
+              "packaging_title": loads(i.product_snapshot_json, {}).get("packaging_title"),
               "packaging_extra": str(i.packaging_extra), "line_total": str(i.line_total)} for i in order.items]
     number = generate_number("CI" if order.channel == "export" else "INV")
     details = {k: trade.get(k) for k in ("seller", "proforma", "incoterm", "named_place", "terms", "crypto", "transport_mode", "agreement")}

@@ -1,0 +1,9 @@
+{
+  "url": "https://raw.githubusercontent.com/pycountry/pycountry/e974d00d5ead823a48d6944a6df1696e95e507e3/src/pycountry/databases/iso3166-1.json",
+  "sourceRevision": "e974d00d5ead823a48d6944a6df1696e95e507e3",
+  "count": 249,
+  "localization": "ECMA-402 Intl.DisplayNames / Unicode CLDR",
+  "node": "24.11.0",
+  "icu": "77.1",
+  "cldr": "47.0"
+}

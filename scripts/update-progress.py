@@ -11,6 +11,7 @@ parser.add_argument("--next", required=True)
 parser.add_argument("--evidence", required=True)
 parser.add_argument("--last-completed")
 parser.add_argument("--results")
+parser.add_argument("--module")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 path = root / "docs/TODO.fa.md"
@@ -34,6 +35,8 @@ current = re.sub(r"- \*\*پیشرفت تأییدشده:.*", f"- **پیشرفت �
 current = re.sub(r"- کل بندها:.*", f"- کل بندها: ۱۴۰؛ تأییدشده: {verified}؛ باقی‌مانده: {140-verified}.", current)
 current = re.sub(r"- کار دقیق جاری:.*", "- کار دقیق جاری: " + args.task, current)
 current = re.sub(r"- کار بعدی:.*", "- کار بعدی: " + args.next, current)
+if args.module:
+    current = re.sub(r"- ماژول جاری:.*", "- ماژول جاری: " + args.module, current)
 if args.last_completed:
     current = re.sub(r"- آخرین کار تمام‌شده:.*", "- آخرین کار تمام‌شده: " + args.last_completed, current)
 if args.results:
@@ -42,6 +45,7 @@ for number in range(1, 21):
     count = len(re.findall(rf"^- \[x\] \*\*{number}\.\d+\*\*", current, re.M))
     current = re.sub(rf"(## {number}\. .*?) — [^\n]+", rf"\g<1> — {count/7*100:.2f}٪ ({count}/۷)", current)
 stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+current = re.sub(r"به‌روزرسانی: [^؛]+؛", f"به‌روزرسانی: {stamp[:10]}؛", current, count=1)
 entry = f"\n\nبه‌روزرسانی {stamp}: {args.evidence}\n"
 path.write_text(current + entry + "\n" + marker + history, encoding="utf-8")
 with (root / "docs/HANDOFF.md").open("a", encoding="utf-8") as handoff:

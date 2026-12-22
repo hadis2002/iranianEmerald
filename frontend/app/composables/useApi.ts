@@ -141,7 +141,7 @@ export function useApi() {
   const apiBase = import.meta.server ? (config.apiBase || config.public.apiBase) : config.public.apiBase
   const token = useState<string | null>("access-token", () => null)
 
-  async function request<T>(path: string, options: { method?: string; body?: unknown; query?: Record<string, string> } = {}): Promise<T> {
+  async function request<T>(path: string, options: { method?: string; body?: unknown; query?: Record<string, string>; responseType?: 'json'|'blob'|'text' } = {}): Promise<T> {
     const headers: Record<string, string> = { "Content-Type": "application/json" }
     if (token.value) headers.Authorization = `Bearer ${token.value}`
 
@@ -150,6 +150,7 @@ export function useApi() {
         method: (options.method || "GET") as "GET",
         body: options.body as Record<string, unknown>,
         query: options.query,
+        responseType:options.responseType,
         headers,
         credentials: "include",
       })

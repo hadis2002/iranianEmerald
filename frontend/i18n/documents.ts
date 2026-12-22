@@ -1,0 +1,4 @@
+export const en={download:'Download PDF',payment:'Payment receipt',refund:'Refund receipt',archive:'Document archive',packing:'Packing list',contract:'Sales contract',failed:'The document could not be downloaded. Try again.'}
+export const fa:Record<keyof typeof en,string>={download:'دانلود PDF',payment:'رسید پرداخت',refund:'رسید بازپرداخت',archive:'بایگانی اسناد',packing:'فهرست بسته‌بندی',contract:'قرارداد فروش',failed:'دانلود سند انجام نشد. دوباره تلاش کنید.'}
+export const ar:Record<keyof typeof en,string>={download:'تنزيل PDF',payment:'إيصال الدفع',refund:'إيصال الاسترداد',archive:'أرشيف المستندات',packing:'قائمة التعبئة',contract:'عقد البيع',failed:'تعذر تنزيل المستند. حاول مجدداً.'}
+export const tr:Record<keyof typeof en,string>={download:'PDF indir',payment:'Ödeme makbuzu',refund:'İade makbuzu',archive:'Belge arşivi',packing:'Çeki listesi',contract:'Satış sözleşmesi',failed:'Belge indirilemedi. Yeniden deneyin.'}

@@ -1,0 +1,60 @@
+Downloading Firefox 153.0 (playwright firefox v1538)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1538/firefox-win64.zip[22m
+|                                                                                |   0% of 119.9 MiB
+|■■■■■■■■                                                                        |  10% of 119.9 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 119.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 119.9 MiB
+Firefox 153.0 (playwright firefox v1538) downloaded to C:\Users\lohesama\AppData\Local\ms-playwright\firefox-1538
+Downloading FFmpeg (playwright ffmpeg v1011)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-win64.zip[22m
+|                                                                                |   1% of 1.3 MiB
+|■■■■■■■■                                                                        |  10% of 1.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.3 MiB
+FFmpeg (playwright ffmpeg v1011) downloaded to C:\Users\lohesama\AppData\Local\ms-playwright\ffmpeg-1011
+Downloading WebKit 26.5 (playwright webkit v2336)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2336/webkit-win64.zip[22m
+|                                                                                |   0% of 59.6 MiB
+|■■■■■■■■                                                                        |  10% of 59.6 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 59.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 59.6 MiB
+WebKit 26.5 (playwright webkit v2336) downloaded to C:\Users\lohesama\AppData\Local\ms-playwright\webkit-2336
+Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+|■■■■■■■■                                                                        |  12% of 0.1 MiB
+|■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  82% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+Winldd (playwright winldd v1007) downloaded to C:\Users\lohesama\AppData\Local\ms-playwright\winldd-1007
+Playwright Host validation warning: Host system is missing dependencies!
+
+Full list of missing libraries:
+    msvcp140_1.dll
+
+    at validateDependenciesWindows (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:31767:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Registry._validateHostRequirements (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:33282:18)
+    at async Registry._validateHostRequirementsForExecutableIfNeeded (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:33402:11)
+    at async Registry.validateHostRequirementsForExecutablesIfNeeded (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:33391:11)
+    at async installBrowsers (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:69417:5)
+    at async _Command.<anonymous> (C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\node_modules\playwright-core\lib\coreBundle.js:72930:7)

@@ -4,6 +4,7 @@ const props = defineProps<{ order: any, admin?: boolean }>()
 const emit = defineEmits<{ update: [order: any] }>()
 const { request, upload, token } = useApi()
 const { t } = useI18n()
+const pdf=usePdfDownload()
 const api = useRuntimeConfig().public.apiBase
 const { formatDateTime } = useFormatDate()
 const { show } = useToast()
@@ -69,7 +70,9 @@ function sendFile(action: string, event: Event) {
     <strong>{{ order.order_number }} · {{ order.total }} {{ order.currency }}</strong>
     <NuxtLinkLocale v-if="trade.proforma_id" :to="'/invoices/'+trade.proforma_id" class="underline">{{ trade.proforma }}</NuxtLinkLocale>
     <NuxtLinkLocale v-if="trade.invoice_id" :to="'/invoices/'+trade.invoice_id" class="underline">{{ trade.invoice }}</NuxtLinkLocale>
+    <details v-if="trade.contract || trade.packing || trade.invoice_id" class="border-y border-[var(--line)] py-3"><summary class="cursor-pointer font-semibold">{{ t('pdf.archive') }}</summary><div class="mt-3 flex flex-wrap gap-2"><button v-if="trade.contract && trade.contract.state!=='draft'" class="btn btn-ghost" :disabled="pdf.busy.value" @click="pdf.download(path+'pdf/contract',order.order_number+'-contract')">{{ t('pdf.contract') }} · PDF</button><button v-if="trade.packing" class="btn btn-ghost" :disabled="pdf.busy.value" @click="pdf.download(path+'pdf/packing',order.order_number+'-packing')">{{ t('pdf.packing') }} · PDF</button><button v-if="trade.invoice_id" class="btn btn-ghost" :disabled="pdf.busy.value" @click="pdf.download(path+'pdf/payment_receipt',order.order_number+'-payment')">{{ t('pdf.payment') }} · PDF</button><button v-for="refund in trade.refunds || []" :key="refund.number" class="btn btn-ghost" :disabled="pdf.busy.value" @click="pdf.download(path+'pdf/refund_receipt?reference='+encodeURIComponent(refund.number),refund.number)">{{ t('pdf.refund') }} · {{ refund.number }} · PDF</button></div><p v-if="pdf.error.value" class="mt-2" role="alert">{{ pdf.error.value }}</p></details>
     <p v-if="trade.incoterm">Incoterms® 2020 · {{ trade.incoterm }} · {{ trade.named_place }}</p>
+    <IncotermGuide v-if="trade.incoterm" :rule="trade.incoterm" />
     <p v-if="trade.terms && !trade.contract_required" class="whitespace-pre-wrap">{{ trade.terms }}</p>
     <div v-if="trade.contract_required" class="space-y-2">
       <AgreementPanel :order="order" :admin="admin" :busy="busy" @send="send" />
@@ -89,6 +92,7 @@ function sendFile(action: string, event: Event) {
           <CopyValue :value="crypto.address" :label="t('receiving.wallet')" />
           <CopyValue :value="crypto.amount" :label="t('receiving.copy')" />
         </div>
+        <WalletQr v-if="!admin && canPay && !expired" :address="crypto.address" />
         <p>{{ crypto.source }} · {{ crypto.rate }} USD / {{ crypto.asset }}</p>
         <p>{{ t('trade.until') }} {{ formatDateTime(crypto.expires) }}</p>
         <p>{{ t("trade.fee") }}</p>

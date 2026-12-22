@@ -1,4 +1,3 @@
-from app.models.collaboration import CollaborationArtifact, CollaborationAudio, CollaborationConsent, CollaborationJob
 from app.models.b2b import (
     ExportQuote,
     ExportQuoteVersion,
@@ -20,8 +19,15 @@ from app.models.cms import (
     Ticket,
     TicketMessage,
 )
+from app.models.collaboration import (
+    CollaborationArtifact,
+    CollaborationAudio,
+    CollaborationConsent,
+    CollaborationJob,
+)
 from app.models.commerce import (
     BusinessProfile,
+    GeneratedDocument,
     OrderDocument,
     Publication,
     RefundRecord,
@@ -59,6 +65,7 @@ __all__ = [
     "ArticleCategory",
     "AuditLog",
     "BusinessProfile",
+    "GeneratedDocument",
     "ContactMessage",
     "EmailOutbox",
     "ExportQuote",

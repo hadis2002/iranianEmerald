@@ -22,8 +22,16 @@ class MessageIn(ChangeIn):
     meeting_at: datetime | None = None
 
 
+class ProposalLine(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    weight_g: int = Field(gt=0,le=100_000_000)
+    quantity: int = Field(gt=0,le=1_000_000)
+    packaging_code: str = Field(min_length=1,max_length=80)
+
+
 class OfferIn(ChangeIn):
     terms: QuoteCreateIn
+    line: ProposalLine | None = None
 
 
 class DecisionIn(ChangeIn):

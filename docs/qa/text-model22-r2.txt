@@ -1,0 +1,21 @@
+ Container ieqa21-ai-worker-run-0e84cf047b5b Creating 
+ Container ieqa21-ai-worker-run-0e84cf047b5b Created 
+Traceback (most recent call last):
+  File "/check.py", line 29, in <module>
+    asyncio.run(main())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/check.py", line 11, in main
+    if settings.app_env!='test' or settings.llama_cpp_url!='http://llama:8080':
+                                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 994, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'Settings' object has no attribute 'llama_cpp_url'
+

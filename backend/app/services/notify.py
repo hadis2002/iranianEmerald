@@ -112,10 +112,14 @@ async def emit(
 
     # A multipart checkout stages both events on its request-scoped session.
     # No external effects should happen until its receipt is committed.
-    if defer_commit:
-        db.info.setdefault("deferred_notifications", []).append(_deliver_non_email)
-        return
-    for deliver in [*db.info.pop("deferred_notifications", []), _deliver_non_email]:
+    db.info.setdefault("deferred_notifications", []).append(_deliver_non_email)
+    if not defer_commit:
+        await deliver_deferred_notifications(db)
+
+
+async def deliver_deferred_notifications(db: AsyncSession) -> None:
+    """Flush existing non-email channels only after the caller commits its transaction."""
+    for deliver in db.info.pop("deferred_notifications", []):
         if settings.app_env == "test":
             await deliver()
         else:

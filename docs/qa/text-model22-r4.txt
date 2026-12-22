@@ -1,0 +1,11 @@
+ Container ieqa21-ai-worker-run-ea6505efd828 Creating 
+ Container ieqa21-ai-worker-run-ea6505efd828 Created 
+{"kind": "translation", "language": "fa", "status": "schema_passed", "output": {"content": "مقدار: 5 kg دامگان بکلواکا 25 USD. FOB یلیس. نه اتفق.", "language": "fa", "uncertain": true, "terms": []}, "seconds": 14.25}
+{"kind": "translation", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": []}, "seconds": 13.21}
+{"kind": "translation", "language": "ar", "status": "failed", "error": "ValueError", "reason": "unit_currency_or_delivery_rule_mismatch", "seconds": 22.72}
+{"kind": "translation", "language": "tr", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava 25 USD. FOB Istanbul. Not agreed.", "language": "tr", "uncertain": true, "terms": []}, "seconds": 7.19}
+{"kind": "summary", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": []}, "seconds": 6.78}
+{"kind": "extraction", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": [{"name": "FOB", "value": "Istanbul", "state": "needs_review"}]}, "seconds": 11.33}
+{"kind": "draft", "language": "en", "status": "schema_passed", "output": {"content": "Proposed: 5 kg Damghan baklava for 25 USD. FOB Istanbul. Not agreed.", "language": "en", "uncertain": true, "terms": []}, "seconds": 8.87}
+{"schema_passed": 6, "total": 7, "model": "qwen3:0.6b", "human_language_review_required": true}
+

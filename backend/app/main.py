@@ -166,6 +166,7 @@ async def readiness():
                 await db.execute(text("SELECT version FROM collaboration_consents LIMIT 0"))
                 await db.execute(text("SELECT status FROM collaboration_jobs LIMIT 0"))
                 await db.execute(text("SELECT version FROM collaboration_artifacts LIMIT 0"))
+                await db.execute(text("SELECT template_version FROM generated_documents LIMIT 0"))
             redis = await get_redis()
             if redis is not None:
                 await redis.ping()

@@ -68,7 +68,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="support-hub">
+  <section class="support-hub">
     <div class="container-page support-shell">
       <header class="support-header">
         <div class="support-header__copy">
@@ -122,7 +122,7 @@ async function submit() {
         </form>
       </div>
     </Transition>
-  </main>
+  </section>
 </template>
 
 <style scoped>

@@ -53,6 +53,7 @@ async def list_packaging(db: DbSession, channel: str = "retail", locale: str = "
                 "code": pack.code,
                 "title": localized(pack.title_json, locale),
                 "title_i18n": loads(pack.title_json, {}),
+                "image": pack.image,
                 "description": localized(pack.description_json, locale),
                 "material": localized(pack.material_json, locale),
                 "min_weight_g": pack.min_weight_g,

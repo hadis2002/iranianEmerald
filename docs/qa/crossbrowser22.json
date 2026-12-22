@@ -1,0 +1,63 @@
+[
+  {
+    "browser": "firefox",
+    "result": "failed_or_unavailable",
+    "error": "browserType.launch: Host system is missing dependencies!\n\nFull list of missing libraries:\n    msvcp140_1.dll\n"
+  },
+  {
+    "browser": "webkit",
+    "locale": "fa",
+    "mode": "light",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "fa",
+    "mode": "dark",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "en",
+    "mode": "light",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "en",
+    "mode": "dark",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "ar",
+    "mode": "light",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "ar",
+    "mode": "dark",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "tr",
+    "mode": "light",
+    "pages": 4,
+    "result": "passed"
+  },
+  {
+    "browser": "webkit",
+    "locale": "tr",
+    "mode": "dark",
+    "pages": 4,
+    "result": "passed"
+  }
+]

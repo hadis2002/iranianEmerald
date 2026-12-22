@@ -1,0 +1,93 @@
+
+Running 14 tests using 2 workers
+
+(node:25740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules fa light: all responsibilities and readable layout (6.4s)
+  ok  3 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules fa dark: all responsibilities and readable layout (4.5s)
+  ok  4 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules en light: all responsibilities and readable layout (3.8s)
+  ok  5 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules en dark: all responsibilities and readable layout (2.4s)
+  ok  6 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules ar light: all responsibilities and readable layout (2.2s)
+  ok  7 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules ar dark: all responsibilities and readable layout (2.7s)
+  ok  8 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules tr light: all responsibilities and readable layout (2.0s)
+  ok  9 [chromium] › tests\e2e\delivery-rules.spec.ts:4:3 › delivery rules tr dark: all responsibilities and readable layout (2.4s)
+  x   2 [chromium] › tests\e2e\sales.spec.ts:20:3 › retail through manual settlement and delivery (26.8s)
+(node:26384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 [chromium] › tests\e2e\sales.spec.ts:20:3 › retail_foreign through manual settlement and delivery (20.7s)
+  ok 11 [chromium] › tests\e2e\sales.spec.ts:20:3 › wholesale through manual settlement and delivery (17.9s)
+  ok 12 [chromium] › tests\e2e\sales.spec.ts:20:3 › wholesale_foreign through manual settlement and delivery (29.2s)
+  ok 13 [chromium] › tests\e2e\sales.spec.ts:20:3 › export through manual settlement and delivery (30.6s)
+  x  14 [chromium] › tests\e2e\sales.spec.ts:20:3 › cancel confirmed retail sale and refund in full (22.7s)
+
+
+  1) [chromium] › tests\e2e\sales.spec.ts:20:3 › retail through manual settlement and delivery ─────
+
+    TimeoutError: locator.selectOption: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('select[name=shipping]')
+        - locator resolved to <select required="" class="field" name="shipping">…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        29 × waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+
+
+      59 |         await page.getByTestId('loc-country').selectOption(foreign ? 'TR' : 'IR')
+      60 |       }
+    > 61 |       if (mode === "retail") await page.locator("select[name=shipping]").selectOption("iran-standard")
+         |                                                                          ^
+      62 |       await page.getByTestId("loc-province").selectOption(foreign ? "istanbul" : "tehran")
+      63 |       await page.getByTestId("loc-city").selectOption({index:1})
+      64 |       await page.getByPlaceholder("Address").fill("QA address")
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:61:74
+
+    Error Context: ..\docs\qa\browser22-qr-delivery\sales-retail-through-manual-settlement-and-delivery-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\sales.spec.ts:20:3 › cancel confirmed retail sale and refund in full ───
+
+    TimeoutError: locator.selectOption: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('select[name=shipping]')
+        - locator resolved to <select required="" class="field" name="shipping">…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        29 × waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+
+
+      59 |         await page.getByTestId('loc-country').selectOption(foreign ? 'TR' : 'IR')
+      60 |       }
+    > 61 |       if (mode === "retail") await page.locator("select[name=shipping]").selectOption("iran-standard")
+         |                                                                          ^
+      62 |       await page.getByTestId("loc-province").selectOption(foreign ? "istanbul" : "tehran")
+      63 |       await page.getByTestId("loc-city").selectOption({index:1})
+      64 |       await page.getByPlaceholder("Address").fill("QA address")
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\sales.spec.ts:61:74
+
+    Error Context: ..\docs\qa\browser22-qr-delivery\sales-cancel-confirmed-retail-sale-and-refund-in-full-chromium\error-context.md
+
+  2 failed
+    [chromium] › tests\e2e\sales.spec.ts:20:3 › retail through manual settlement and delivery ──────
+    [chromium] › tests\e2e\sales.spec.ts:20:3 › cancel confirmed retail sale and refund in full ────
+  12 passed (2.6m)

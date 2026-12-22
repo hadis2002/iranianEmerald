@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t,locale } = useI18n()
+const {request}=useApi()
+const packs=ref<any[]>([])
 const { room, messages, offers, more, moreOffers, seller, error, busy, connected, presence, refresh, mutate, older, download } = useNegotiation()
 const { formatDateTime } = useFormatDate()
 const { formatMoney } = useFormatMoney()
@@ -12,12 +14,17 @@ const clientId = ref('')
 const proposalOpen = ref(false)
 const reviewed = ref(false)
 const current = computed(() => offers.value.find(o => o.version === room.value?.current_offer))
+watch([()=>room.value?.packaging_channel,locale],async([channel])=>{
+  if(!channel) return
+  try {packs.value=await request<any[]>('/api/v1/packaging',{query:{channel,locale:locale.value}})}
+  catch {packs.value=[]}
+},{immediate:true})
 const fresh = () => ({unit_price:'', shipping:'0', packaging_cost:'0', additional_costs:'0', currency:room.value?.currency,
-  notes:'', terms:'', valid_days:14, incoterm:'', transport_mode:'road', named_place:''})
+  notes:'', terms:'', valid_days:14, incoterm:'', transport_mode:'road', named_place:'',weight_g:room.value?.weight_g || 5000,quantity:room.value?.quantity || 1,packaging_code:room.value?.packaging_code || ''})
 const form = ref(fresh())
 const costKeys = ['unit_price','packaging_cost','shipping','additional_costs'] as const
-const diffKeys = [...costKeys,'currency','terms','notes','incoterm','named_place','transport_mode','expiry']
-const heading = (key: string) => key === 'notes' ? t('admin.notes') : key === 'transport_mode' ? t('neg.transport') : key === 'named_place' ? t('trade.place') : key === 'expiry' ? t('neg.expiry') : key === 'currency' ? t('admin.currency') : key === 'incoterm' ? 'Incoterms® 2020' : t('trade.'+key)
+const diffKeys = [...costKeys,'weight_g','quantity','packaging_code','currency','terms','notes','incoterm','named_place','transport_mode','expiry']
+const heading = (key: string) => key === 'weight_g' ? t('product.weight') : key === 'quantity' ? t('product.quantity') : key === 'packaging_code' ? t('product.packaging') : key === 'notes' ? t('admin.notes') : key === 'transport_mode' ? t('neg.transport') : key === 'named_place' ? t('trade.place') : key === 'expiry' ? t('neg.expiry') : key === 'currency' ? t('admin.currency') : key === 'incoterm' ? 'Incoterms® 2020' : t('trade.'+key)
 function changes(offer: any) {
   const previous = offers.value.find(o => o.version === offer.version - 1)
   return previous ? diffKeys.filter(key => String(previous.terms[key] ?? '') !== String(offer.terms[key] ?? '')).map(key => ({key, before:previous.terms[key], after:offer.terms[key]})) : []
@@ -28,14 +35,14 @@ function openProposal(offer?: any) {
   proposalOpen.value = true
 }
 async function propose() {
-  const {incoterm, transport_mode, named_place, ...rest} = form.value
-  const result = await mutate('/offers', {terms:{...rest, currency:room.value.currency,
+  const {weight_g,quantity,packaging_code,incoterm, transport_mode, named_place, ...rest} = form.value
+  const result = await mutate('/offers', {line:{weight_g,quantity,packaging_code},terms:{...rest, currency:room.value.currency,
     ...(room.value.contract_required ? {incoterm,transport_mode,named_place} : {})}})
   if (result) proposalOpen.value = false
 }
 async function send() {
   if (!text.value.trim() || busy.value) return
-  clientId.value ||= crypto.randomUUID().replaceAll('-','')
+  clientId.value ||= createRequestId().replaceAll('-','')
   const payload = {client_id:clientId.value, body:text.value.trim(), language:language.value,
     ...(meetingAt.value ? {meeting_at:new Date(meetingAt.value).toISOString()} : {})}
   let result
@@ -55,7 +62,7 @@ async function publish() {
 }
 </script>
 <template>
-  <main class="container-page py-10 lg:py-16">
+  <section class="container-page py-10 lg:py-16">
     <header class="mb-8 space-y-3"><p class="section-kicker">{{ t('brand.name') }} · {{ room?.number }}</p><h1 class="font-display text-3xl sm:text-5xl">{{ t('neg.title') }}</h1><p class="text-[var(--muted)]">{{ t('neg.intro') }}</p></header>
     <p v-if="error" class="card p-4 mb-4" role="alert">{{ error }} <button type="button" class="underline" @click="refresh">{{ t('neg.retry') }}</button></p>
     <p v-if="!room && !error" role="status">{{ t('loading') }}</p>
@@ -91,7 +98,7 @@ async function publish() {
           <article v-for="offer in offers" :key="offer.version" class="card p-5 sm:p-6 space-y-4">
             <header class="flex justify-between gap-3"><strong>{{ t('neg.version') }} {{ offer.version }} · {{ t('neg.'+offer.role) }}</strong><span class="text-sm">{{ offer.status === 'agreed' ? '✓ ' : '' }}{{ t('neg.'+offer.status) }}</span></header>
             <p class="font-display text-3xl" dir="auto">{{ formatMoney(offer.terms.total, room.currency) }}</p>
-            <p class="text-sm text-[var(--muted)]">{{ room.quantity }} × {{ room.weight_g / 1000 }} {{ t('product.kg') }} · {{ t('neg.expiry') }} {{ formatDateTime(offer.expires_at) }}</p>
+            <p class="text-sm text-[var(--muted)]">{{ offer.terms.quantity }} × {{ offer.terms.weight_g / 1000 }} {{ t('product.kg') }} · {{ offer.terms.packaging_code }} · {{ t('neg.expiry') }} {{ formatDateTime(offer.expires_at) }}</p>
             <dl class="grid grid-cols-2 gap-3 text-sm"><div v-for="key in costKeys" :key="key"><dt class="text-[var(--muted)]">{{ heading(key) }}</dt><dd>{{ formatMoney(offer.terms[key], room.currency) }}</dd></div></dl>
             <p v-if="offer.terms.incoterm" class="text-sm">Incoterms® 2020 · {{ offer.terms.incoterm }} · {{ offer.terms.named_place }} · {{ t('neg.'+offer.terms.transport_mode) }}</p>
             <p v-if="offer.terms.terms" class="whitespace-pre-wrap text-sm" dir="auto">{{ offer.terms.terms }}</p><p v-if="offer.terms.notes" class="whitespace-pre-wrap text-sm" dir="auto">{{ offer.terms.notes }}</p>
@@ -107,8 +114,9 @@ async function publish() {
         </section>
       </div>
       <NegotiationAssistant v-if="room.capabilities.ai" :room="room" :messages="messages" :seller="seller" class="mt-6" @changed="refresh" />
+      <NegotiationData :room-id="room.id" :revision="room.revision" class="mt-6" @changed="refresh" />
       <footer class="mt-8 grid gap-3 text-sm text-[var(--muted)]"><p>{{ t('neg.privacy') }}</p><p v-if="!room.capabilities.voice">{{ t('neg.unavailable') }}</p></footer>
-      <AdminDialog :open="proposalOpen" :title="t('neg.proposal')" @close="proposalOpen = false"><form class="grid gap-4 sm:grid-cols-2" @submit.prevent="propose"><p class="sm:col-span-2">{{ room.quantity }} × {{ room.weight_g/1000 }} {{ t('product.kg') }} · {{ room.currency }}</p><label v-for="key in costKeys" :key="key">{{ heading(key) }}<input v-model="form[key]" :name="key" required type="number" :min="key==='unit_price' ? (room.currency==='IRR' ? 1 : 0.01) : 0" :step="room.currency==='IRR' ? 1 : 0.01" class="field" /></label><label>{{ t('trade.validity') }}<input v-model.number="form.valid_days" class="field" required type="number" min="1" max="365" /></label><template v-if="room.contract_required"><IncotermFields v-model:rule="form.incoterm" v-model:mode="form.transport_mode" /><label>{{ t('trade.place') }}<input v-model="form.named_place" required minlength="2" maxlength="250" class="field" /></label></template><label class="sm:col-span-2">{{ t('trade.terms') }}<textarea v-model="form.terms" :required="room.contract_required" maxlength="12000" class="field" /></label><label class="sm:col-span-2">{{ t('admin.notes') }}<textarea v-model="form.notes" :required="Number(form.additional_costs)>0" maxlength="2000" class="field" /></label><p v-if="error" role="alert" class="sm:col-span-2">{{ error }}</p><button class="btn btn-primary sm:col-span-2" :disabled="busy">{{ t('actions.submit') }}</button></form></AdminDialog>
+      <AdminDialog :open="proposalOpen" :title="t('neg.proposal')" @close="proposalOpen = false"><form class="grid gap-4 sm:grid-cols-2" @submit.prevent="propose"><label>{{ t('product.packaging') }}<select v-model="form.packaging_code" required class="field" name="packaging_code"><option v-for="pack in packs" :key="pack.code" :value="pack.code">{{ pack.title }}</option></select></label><label>{{ t('product.weight') }} · {{ t('product.g') }}<input v-model.number="form.weight_g" name="weight_g" class="field" required type="number" min="1" step="1" /></label><label>{{ t('product.quantity') }}<input v-model.number="form.quantity" name="quantity" class="field" required type="number" min="1" step="1" /></label><p class="text-sm">{{ room.currency }}</p><label v-for="key in costKeys" :key="key">{{ heading(key) }}<input v-model="form[key]" :name="key" required type="number" :min="key==='unit_price' ? (room.currency==='IRR' ? 1 : 0.01) : 0" :step="room.currency==='IRR' ? 1 : 0.01" class="field" /></label><label>{{ t('trade.validity') }}<input v-model.number="form.valid_days" class="field" required type="number" min="1" max="365" /></label><template v-if="room.contract_required"><IncotermFields v-model:rule="form.incoterm" v-model:mode="form.transport_mode" /><label>{{ t('trade.place') }}<input v-model="form.named_place" required minlength="2" maxlength="250" class="field" /></label></template><label class="sm:col-span-2">{{ t('trade.terms') }}<textarea v-model="form.terms" :required="room.contract_required" maxlength="12000" class="field" /></label><label class="sm:col-span-2">{{ t('admin.notes') }}<textarea v-model="form.notes" :required="Number(form.additional_costs)>0" maxlength="2000" class="field" /></label><p v-if="error" role="alert" class="sm:col-span-2">{{ error }}</p><button class="btn btn-primary sm:col-span-2" :disabled="busy">{{ t('actions.submit') }}</button></form></AdminDialog>
     </template>
-  </main>
+  </section>
 </template>

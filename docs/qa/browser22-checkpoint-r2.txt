@@ -1,0 +1,58 @@
+
+Running 17 tests using 2 workers
+
+(node:18084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [chromium] › tests\e2e\localization.spec.ts:17:1 › four locale files share the same keys (64ms)
+  ok  3 [chromium] › tests\e2e\localization.spec.ts:24:1 › persian default is rtl before any cookie is set (7.5s)
+  ok  1 [chromium] › tests\e2e\checkpoint.spec.ts:6:1 › saved address and profile prefill, request draft survives reload and review/back (10.8s)
+  ok  4 [chromium] › tests\e2e\localization.spec.ts:31:1 › switching languages updates chrome and direction (10.0s)
+  ok  6 [chromium] › tests\e2e\localization.spec.ts:51:1 › product packaging labels follow locale (3.8s)
+  ok  7 [chromium] › tests\e2e\localization.spec.ts:58:1 › cart line uses translated packaging, not the raw code (2.8s)
+  ok  5 [chromium] › tests\e2e\checkpoint.spec.ts:40:1 › meeting language, presence and text reconnect recover missed private messages (15.8s)
+  ok  8 [chromium] › tests\e2e\packaging-details.spec.ts:4:1 › admin manages four titles, image, price and complete package measurements; modal keyboard works (6.5s)
+  ok  9 [chromium] › tests\e2e\research.spec.ts:5:1 › admin research creates, independently reviews and revises without activating prices (5.2s)
+  ok 10 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive fa light (3.7s)
+  ok 11 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive fa dark (3.9s)
+  ok 12 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive en light (3.3s)
+  ok 13 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive en dark (3.1s)
+  ok 14 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar light (3.3s)
+  x  15 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar dark (8.8s)
+(node:7236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive tr light (5.8s)
+  ok 17 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive tr dark (3.6s)
+
+
+  1) [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar dark ───────────────────
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('html')
+    Expected pattern: /dark/
+    Received string:  "light"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" with timeout 5000ms
+      - waiting for locator('html')
+        14 × locator resolved to <html lang="ar" dir="rtl" class="light">…</html>
+           - unexpected value "light"
+
+
+      42 |   const panel=page.getByTestId('pricing-research')
+      43 |   await expect(panel.locator('article').first()).toBeVisible()
+    > 44 |   await expect(page.locator('html')).toHaveClass(new RegExp(mode))
+         |                                      ^
+      45 |   await expect(page.locator('html')).toHaveAttribute('dir',['fa','ar'].includes(locale)?'rtl':'ltr')
+      46 |   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2)
+      47 |   expect(await panel.innerText()).not.toMatch(/research\.[a-zA-Z]+/)
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\research.spec.ts:44:38
+
+    Error Context: ..\docs\qa\browser22-checkpoint-r2\research-research-responsive-ar-dark-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar dark ────────────────────
+  16 passed (1.3m)

@@ -1,0 +1,46 @@
+
+Running 9 tests using 1 worker
+
+(node:12972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › tests\e2e\research.spec.ts:5:1 › admin research creates, independently reviews and revises without activating prices (13.6s)
+(node:12652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive fa light (3.2s)
+  ok 3 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive fa dark (3.9s)
+  ok 4 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive en light (2.4s)
+  ok 5 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive en dark (3.1s)
+  ok 6 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar light (5.2s)
+  ok 7 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive ar dark (5.1s)
+  ok 8 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive tr light (4.5s)
+  ok 9 [chromium] › tests\e2e\research.spec.ts:36:78 › research responsive tr dark (4.9s)
+
+
+  1) [chromium] › tests\e2e\research.spec.ts:5:1 › admin research creates, independently reviews and revises without activating prices 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('pricing-research').locator('article').filter({ has: getByTestId('pricing-research').getByRole('heading', { name: 'Synthetic QA comparison 1797942625183', exact: true }) })
+    Expected substring: "Awaiting review"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" with timeout 5000ms
+      - waiting for getByTestId('pricing-research').locator('article').filter({ has: getByTestId('pricing-research').getByRole('heading', { name: 'Synthetic QA comparison 1797942625183', exact: true }) })
+
+
+      18 |   expect((await saved).status()).toBe(200)
+      19 |   const row=panel.locator('article').filter({has:panel.getByRole('heading',{name:title,exact:true})})
+    > 20 |   await expect(row).toContainText('Awaiting review')
+         |                     ^
+      21 |   await expect(row.getByRole('button',{name:'Approve research',exact:true})).toBeDisabled()
+      22 |   await row.getByLabel('Review rationale').fill('Reviewed QA fixture, not an active sale price.')
+      23 |   await row.getByRole('checkbox').check()
+        at C:\Users\lohesama\Desktop\iranian\iranianEmerald\frontend\tests\e2e\research.spec.ts:20:21
+
+    Error Context: ..\docs\qa\browser22-research\research-admin-research-cr-1bc1f-s-without-activating-prices-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\research.spec.ts:5:1 › admin research creates, independently reviews and revises without activating prices 
+  8 passed (53.3s)

@@ -37,7 +37,7 @@ async function markAll() { marking.value=true; try { await request("/api/v1/noti
 </script>
 
 <template>
-  <main class="notifications-page"><div class="container-page notifications-shell">
+  <section class="notifications-page"><div class="container-page notifications-shell">
     <header class="notifications-hero"><div><p class="section-kicker">{{ c.eyebrow }}</p><h1>{{ c.title }}</h1><p>{{ c.subtitle }}</p></div><button v-if="unread" class="mark-all" :disabled="marking" @click="markAll"><svg viewBox="0 0 20 20" fill="none"><path d="m3.5 10 3 3L12 7.5M8.5 13l2 2L17 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ c.mark }}</button></header>
     <nav class="notification-tabs"><button :class="{active:filter==='all'}" @click="filter='all'">{{ c.all }}<span>{{ items.length }}</span></button><button :class="{active:filter==='unread'}" @click="filter='unread'">{{ c.unread }}<span>{{ unread }}</span></button></nav>
     <div v-if="loading" class="notification-skeleton"><i v-for="n in 4" :key="n" /></div>
@@ -49,7 +49,7 @@ async function markAll() { marking.value=true; try { await request("/api/v1/noti
       </button>
     </section>
     <section v-else class="notifications-empty"><span><svg viewBox="0 0 24 24" fill="none"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Zm4 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><h2>{{ c.empty }}</h2><p>{{ c.emptyHint }}</p></section>
-  </div></main>
+  </div></section>
 </template>
 
 <style scoped>

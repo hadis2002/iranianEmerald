@@ -1,0 +1,9 @@
+time="2026-12-22T16:25:56+03:30" level=warning msg="Found orphan containers (ieqa21-secure-web-1, ieqa21-preview-tls-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ieqa21-ai-worker-1 Recreate 
+ Container ieqa21-llama-1 Recreate 
+ Container ieqa21-ai-worker-1 Recreated 
+ Container ieqa21-llama-1 Recreated 
+ Container ieqa21-llama-1 Starting 
+ Container ieqa21-ai-worker-1 Starting 
+ Container ieqa21-llama-1 Started 
+ Container ieqa21-ai-worker-1 Started 

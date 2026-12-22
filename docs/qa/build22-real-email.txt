@@ -1,0 +1,54 @@
+ Image ieaudit-api21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 566B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 866B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#3 DONE 1.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 156B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 37.41kB 0.1s done
+#5 DONE 0.2s
+
+#6 [base 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#6 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.1s done
+#6 DONE 0.1s
+
+#7 [base 2/5] WORKDIR /app
+#7 CACHED
+
+#8 [base 3/5] RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources     && apt-get update -o APT::Update::Error-Mode=any     && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [base 4/5] COPY requirements.txt .
+#9 CACHED
+
+#10 [base 5/5] RUN pip install --no-cache-dir --upgrade pip==26.3.1 && pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [runtime 1/1] COPY . .
+#11 DONE 0.2s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 0.2s done
+#12 exporting manifest sha256:f1b1fd1b4004708cc6fb038f381598c46980d77063fb7b6349e5792557d07019 0.0s done
+#12 exporting config sha256:82bbd417a837604ab9c381240fe07a877045de82083a0c1d99c14a4c73b90ea2 0.0s done
+#12 exporting attestation manifest sha256:a2722e6b98ef31969762ff1db0528c7b77c7612f3e46cfde3585b05d960008bf 0.0s done
+#12 exporting manifest list sha256:2637888b497de6f5ee86ea33d1df359ea724d7f9c2f3589a4dbcd61a3b5020ea
+#12 exporting manifest list sha256:2637888b497de6f5ee86ea33d1df359ea724d7f9c2f3589a4dbcd61a3b5020ea 0.0s done
+#12 naming to docker.io/library/ieaudit-api21:latest done
+#12 unpacking to docker.io/library/ieaudit-api21:latest 0.1s done
+#12 DONE 0.6s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.1s
+ Image ieaudit-api21 Built 

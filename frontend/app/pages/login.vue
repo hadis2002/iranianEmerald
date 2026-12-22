@@ -15,6 +15,8 @@ const firstName=ref(""), lastName=ref(""), developmentCode=ref("")
 const errors=reactive<Record<ErrorScope,string>>({google:"",phone:"",email:"",otp:"",profile:""})
 const digits=ref(["","","","","",""]), otpInputs=ref<HTMLInputElement[]>([])
 const loading=ref(false), resendRemaining=ref(0)
+const qaPreview=ref(false)
+const config=useRuntimeConfig()
 let resendTimer: ReturnType<typeof setInterval>|undefined
 let attemptEpoch=0
 const destination=computed(()=>channel.value==="phone"?phone.value.trim():email.value.trim())
@@ -23,6 +25,7 @@ const activeError=computed(()=>step.value==="code"?errors.otp:step.value==="new"
 const resendLabel=computed(()=>resendRemaining.value>0?t("signInForm.resendIn", {seconds:resendRemaining.value}):t("signInForm.resend"))
 
 onMounted(async()=>{
+  qaPreview.value=String(config.public.qaMode)==='true' && ['localhost','127.0.0.1'].includes(window.location.hostname)
   const consumed=route.query.error
   if(consumed){errors.google=authError({code:String(Array.isArray(consumed)?consumed[0]:consumed)},"google");const query={...route.query};delete query.error;await router.replace({query})}
   await loadMe(); if(user.value) await navigateTo(afterAuthHome(user.value.role),{replace:true})
@@ -50,8 +53,9 @@ async function createAccount(){if(loading.value)return;const epoch=++attemptEpoc
 </script>
 
 <template>
-  <main class="auth-page login-shell"><article class="login-card auth-panel" aria-labelledby="login-title">
+  <section class="auth-page login-shell"><article class="login-card auth-panel" aria-labelledby="login-title">
     <header class="login-heading"><span>{{t('signInForm.eyebrow')}}</span><h1 id="login-title">{{step==='code'?t('signInForm.codeTitle'):step==='new'?t('signInForm.newTitle'):t('signInForm.title')}}</h1><p v-if="step==='identify'">{{t('signInForm.intro')}}</p><p v-else-if="step==='new'">{{t('signInForm.newHint')}}</p></header>
+    <p v-if="qaPreview" class="mt-4 text-xs text-[var(--muted)]" role="note">{{t('authDelivery.qaNotice')}} <a href="http://localhost:18025" target="_blank" rel="noopener noreferrer" class="underline">{{t('authDelivery.qaInbox')}}</a></p>
     <section v-if="step==='identify'" class="login-flow">
       <AuthGoogleButton :loading="loading" :label="t('signInForm.google')" :loading-label="t('signInForm.google')" @click="startGoogle"/><div class="error-slot" aria-live="polite"><div v-if="errors.google" class="auth-alert auth-alert--error" role="alert">{{errors.google}}</div></div><AuthOrDivider :label="t('signInForm.divider')"/>
       <div class="channel-tabs" role="tablist"><button type="button" role="tab" :aria-selected="channel==='phone'" :class="{active:channel==='phone'}" @click="channel='phone'">{{t('signInForm.mobile')}}</button><button type="button" role="tab" :aria-selected="channel==='email'" :class="{active:channel==='email'}" @click="channel='email'">{{t('signInForm.email')}}</button></div>
@@ -65,7 +69,7 @@ async function createAccount(){if(loading.value)return;const epoch=++attemptEpoc
       <button class="btn btn-primary auth-submit" :disabled="loading||otpCode.length!==6" @click="confirmCode">{{loading?'…':t('signInForm.verify')}}</button><button class="resend-action" type="button" :disabled="loading||resendRemaining>0" @click="sendCode">{{resendLabel}}</button><button class="back-action" type="button" @click="reset">{{t('signInForm.back')}}</button>
     </section>
     <section v-else class="login-flow"><form class="auth-form profile-form" @submit.prevent="createAccount"><label class="auth-field"><span class="auth-label">{{t('signInForm.first')}}</span><input v-model="firstName" class="field" autocomplete="given-name"/></label><label class="auth-field"><span class="auth-label">{{t('signInForm.last')}}</span><input v-model="lastName" class="field" autocomplete="family-name"/></label><div class="error-slot wide" aria-live="polite"><div v-if="activeError" class="auth-alert auth-alert--error" role="alert">{{activeError}}</div></div><button class="btn btn-primary auth-submit wide" :disabled="loading">{{loading?'…':t('signInForm.finish')}}</button></form><button class="back-action" type="button" @click="reset">{{t('signInForm.back')}}</button></section>
-  </article></main>
+  </article></section>
 </template>
 
 <style scoped>

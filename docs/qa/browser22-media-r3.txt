@@ -1,0 +1,12 @@
+
+Running 5 tests using 1 worker
+
+(node:26564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in fa (2.8s)
+  ok 2 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in en (3.0s)
+  ok 3 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in ar (2.6s)
+  ok 4 [chromium] › tests\e2e\media.spec.ts:4:43 › reviewed video is gesture-loaded and labelled in tr (2.6s)
+  ok 5 [chromium] › tests\e2e\media.spec.ts:31:1 › storefront shows toman while authoritative quote remains IRR and gallery supports keyboard (1.2s)
+
+  5 passed (14.0s)

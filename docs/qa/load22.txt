@@ -1,0 +1,2 @@
+{"concurrency": 8, "requests": 128, "failures": [], "seconds": 3.89, "rps": 32.88, "p50_ms": 193.6, "p95_ms": 516.92, "p99_ms": 1021.32}
+{"concurrency": 32, "requests": 256, "failures": [], "seconds": 11.23, "rps": 22.79, "p50_ms": 1048.9, "p95_ms": 3277.28, "p99_ms": 3955.66}

@@ -11,7 +11,8 @@ for (const item of await readdir(source, { recursive: true, withFileTypes: true 
   const base = join(output, relative(source, path))
   await mkdir(dirname(base), {recursive:true})
   const width = /ingredients|packaging/.test(path) ? 700 : 1440
-  for (const [suffix, size] of [["",width],[".thumb",240]]) {
+  const variants=[["",width],[".thumb",240],...(/product/.test(path)?[[".mobile",640],[".medium",960]]:/ingredients/.test(path)?[[".medium",480]]:[])]
+  for (const [suffix, size] of variants) {
     const target = base + suffix + ".webp"
     const existing = await stat(target).catch(() => null)
     if (existing && existing.mtimeMs > (await stat(path)).mtimeMs) continue

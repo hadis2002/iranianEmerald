@@ -166,6 +166,20 @@ function createCartApi(store: CartStore) {
     persist()
   }
 
+  async function addReviewed(lines:CartLine[]) {
+    const snapshot=JSON.stringify(store.items.value)
+    const merged=store.items.value.map(item=>({...item}))
+    for(const line of lines) {
+      const existing=merged.find(item=>cartLineKey(item)===cartLineKey(line))
+      if(existing) existing.quantity+=line.quantity
+      else merged.push({...line})
+    }
+    const quote=await apiRequest('/api/v1/cart/validate',{method:'POST',body:{items:merged,country:'IR',channel:'retail'}})
+    if(JSON.stringify(store.items.value)!==snapshot) throw new Error('Cart changed during validation')
+    store.revision=(store.revision??0)+1
+    store.items.value=merged; store.quote.value=quote; store.hydrated.value=true; persist()
+  }
+
   function updateQuantity(index: number, delta: number) {
     const row = store.items.value[index]
     if (!row) return
@@ -205,6 +219,7 @@ function createCartApi(store: CartStore) {
     loading: store.loading,
     hydrated: store.hydrated,
     add,
+    addReviewed,
     updateQuantity,
     remove,
     clear,
